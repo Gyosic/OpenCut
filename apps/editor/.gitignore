@@ -12,3 +12,5 @@
 next-env.d.ts
 
 *.tsbuildinfo
+# content-collections build output
+.content-collections
