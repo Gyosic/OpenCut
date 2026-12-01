@@ -1,4 +1,18 @@
 export const ko = {
+	projectFile: "프로젝트 파일",
+	backupProject: "프로젝트 백업 저장",
+	restoreProject: "프로젝트 백업 가져오기",
+	backupBusy: "프로젝트 파일 처리 중…",
+	backupInvalid: "손상되었거나 올바르지 않은 프로젝트 백업입니다.",
+	backupVersion: "지원하지 않는 백업 또는 프로젝트 버전입니다.",
+	backupMissing: "백업에 필요한 미디어가 없습니다.",
+	backupExternal:
+		"외부 사운드·스티커가 있는 프로젝트는 아직 백업할 수 없습니다.",
+	backupStorage: "복원할 브라우저 저장 공간이 부족합니다.",
+	backupFailed: "프로젝트 파일 처리에 실패했습니다.",
+	backupRestoreFailed:
+		"복원과 임시 데이터 정리에 실패했습니다. 브라우저 저장소를 확인해 주세요.",
+
 	language: "언어",
 	projectMenu: "프로젝트 메뉴",
 	projectName: "프로젝트 이름",
@@ -60,6 +74,20 @@ export type Locale = "ko" | "en";
 export const LOCALE_STORAGE_KEY = "opencut-locale";
 
 export const en = {
+	projectFile: "Project file",
+	backupProject: "Save project backup",
+	restoreProject: "Import project backup",
+	backupBusy: "Processing project file…",
+	backupInvalid: "This project backup is damaged or invalid.",
+	backupVersion: "This backup or project version is not supported.",
+	backupMissing: "Media required by the backup is missing.",
+	backupExternal:
+		"Backups with external sounds or stickers are not supported yet.",
+	backupStorage: "Not enough browser storage to restore this project.",
+	backupFailed: "Could not process the project file.",
+	backupRestoreFailed:
+		"Restore and temporary data cleanup failed. Check browser storage.",
+
 	language: "Language",
 	projectMenu: "Project menu",
 	projectName: "Project name",

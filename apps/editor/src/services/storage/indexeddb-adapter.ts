@@ -45,9 +45,17 @@ export class IndexedDBAdapter<T> implements StorageAdapter<T> {
 		const store = transaction.objectStore(this.storeName);
 
 		return new Promise((resolve, reject) => {
+			transaction.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			transaction.onabort = () => {
+				db.close();
+				reject(transaction.error ?? new Error("Storage transaction aborted"));
+			};
+			transaction.onerror = () => reject(transaction.error);
 			const request = store.put({ id: key, ...value });
 			request.onerror = () => reject(request.error);
-			request.onsuccess = () => resolve();
 		});
 	}
 
@@ -57,9 +65,17 @@ export class IndexedDBAdapter<T> implements StorageAdapter<T> {
 		const store = transaction.objectStore(this.storeName);
 
 		return new Promise((resolve, reject) => {
+			transaction.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			transaction.onabort = () => {
+				db.close();
+				reject(transaction.error ?? new Error("Storage transaction aborted"));
+			};
+			transaction.onerror = () => reject(transaction.error);
 			const request = store.delete(key);
 			request.onerror = () => reject(request.error);
-			request.onsuccess = () => resolve();
 		});
 	}
 
@@ -93,9 +109,17 @@ export class IndexedDBAdapter<T> implements StorageAdapter<T> {
 		const store = transaction.objectStore(this.storeName);
 
 		return new Promise((resolve, reject) => {
+			transaction.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			transaction.onabort = () => {
+				db.close();
+				reject(transaction.error ?? new Error("Storage transaction aborted"));
+			};
+			transaction.onerror = () => reject(transaction.error);
 			const request = store.clear();
 			request.onerror = () => reject(request.error);
-			request.onsuccess = () => resolve();
 		});
 	}
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjectArchiveControls } from "@/project/components/project-archive-controls";
 import { LanguageSelect, useI18n } from "@/i18n/provider";
 import { Button } from "../ui/button";
 import { useRef, useState } from "react";
@@ -30,6 +31,7 @@ import Image from "next/image";
 import { cn } from "@/utils/ui";
 
 export function EditorHeader() {
+	const { locale } = useI18n();
 	return (
 		<header className="bg-background flex h-[3.4rem] items-center justify-between px-3 pt-0.5">
 			<div className="flex items-center gap-1">
@@ -37,6 +39,7 @@ export function EditorHeader() {
 				<EditableProjectName />
 			</div>
 			<nav className="flex items-center gap-2">
+				<ProjectArchiveControls locale={locale} canExport />
 				<LanguageSelect />
 				<AgentStatusPopover />
 				<FeedbackPopover />

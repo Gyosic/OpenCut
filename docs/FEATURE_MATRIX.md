@@ -45,7 +45,8 @@
 | 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |
 | 실행 취소·다시 실행 | IMPLEMENTED | `CommandManager`. Ctrl+Z / Ctrl+Shift+Z E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). AI 편집 undo는 `mcp-bridge.e2e.ts` |
 | 키보드 단축키 | PARTIAL | S, Delete, Space, Ctrl+Z, Ctrl+Shift+Z와 언어 선택 중 편집 단축키 제외는 E2E로 확인. 나머지와 재지정은 미검증 |
-| 프로젝트 저장·불러오기 | PARTIAL | IndexedDB 자동 저장 후 새로고침해도 유지됨(E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01)). 마이그레이션 v0→v28 단위 테스트 있음. 파일 내보내기/가져오기는 없음(T1.5) |
+| 프로젝트 저장·불러오기 | PARTIAL | IndexedDB 자동 저장 후 새로고침해도 유지됨(E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01)). 마이그레이션 v0→v28 단위 테스트 있음. T1.5에서 로컬 미디어 포함 `.opencut` 백업/새 프로젝트 복원을 구현·검증. 외부 자산 등 제한은 K-022 |
+| 프로젝트 파일 백업·복원 | PARTIAL | `project/archive/`, `project/components/project-archive-controls.tsx`. 미디어 포함 `.opencut` v1, SHA-256·구조·참조 검증, 새 ID로 복원, 실패 정리. 단위·E2E로 새 브라우저 복원/원본 바이트/재생/undo 분리 확인. 외부 사운드·스티커·폰트 파일은 미지원(K-022) |
 
 ## 4.2 오디오 편집
 
@@ -144,7 +145,7 @@
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증 |
+| 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증. 프로젝트 파일 백업/복원은 T1.5에서 제공 |
 | 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
 | 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

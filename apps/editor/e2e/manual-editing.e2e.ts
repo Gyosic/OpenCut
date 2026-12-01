@@ -22,7 +22,7 @@ test("import, add, split, delete, undo and persist after reload", async ({
 
 	// Import through the assets panel file input.
 	await page
-		.locator('input[type="file"]')
+		.locator('input[type="file"]:not([accept=".opencut"])')
 		.first()
 		.setInputFiles(fixture("test-4s.webm"));
 	await expect
@@ -108,7 +108,7 @@ test("audio import adds a clip on an audio track", async ({
 }) => {
 	await openNewProject({ page, request });
 	await page
-		.locator('input[type="file"]')
+		.locator('input[type="file"]:not([accept=".opencut"])')
 		.first()
 		.setInputFiles(fixture("tone-3s.wav"));
 	await expect

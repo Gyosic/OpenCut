@@ -15,7 +15,10 @@ import {
 } from "./helpers";
 
 async function importClip({ page, name }: { page: Page; name: string }) {
-	await page.locator('input[type="file"]').first().setInputFiles(fixture(name));
+	await page
+		.locator('input[type="file"]:not([accept=".opencut"])')
+		.first()
+		.setInputFiles(fixture(name));
 	const tile = page
 		.locator("div.group", { has: page.locator(`span[title="${name}"]`) })
 		.first();
@@ -155,11 +158,9 @@ for (const format of ["mp4", "webm"] as const) {
 			.toBe(1);
 		const before = await mainClips({ request });
 		await page.getByRole("button", { name: "Export", exact: true }).click();
-		const exportPanel = page
-			.getByRole("dialog")
-			.filter({
-				has: page.getByRole("heading", { name: "Export project", exact: true }),
-			});
+		const exportPanel = page.getByRole("dialog").filter({
+			has: page.getByRole("heading", { name: "Export project", exact: true }),
+		});
 		if (format === "webm") {
 			await exportPanel
 				.getByRole("button", { name: "Format", exact: true })

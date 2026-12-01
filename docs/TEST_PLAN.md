@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 30개 파일, 238개 통과 (classic 174 + 에이전트 도구 27 + LLM provider 16 + MCP 브리지 16 + 활동 기록 5) |
+| Unit | bun test | 32개 파일, 266개 통과 (기존 238 + 백업 22 + IndexedDB 커밋 회귀 6) |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 10개 시나리오. 기존 4개(`agent-status`, `manual-editing` 2개, `mcp-bridge`) + `export-playback` 3개(양쪽 트림, 소스 오프셋, undo/redo, 재생·정지·재시작, 트림 후 MP4/WebM 실제 출력) + `i18n` 3개(ko/en 전환·저장·프로젝트 무변경, 잘못된 언어 값, 선택 상자 단축키 보호). 전체 20/20(2회 반복), 이후 강화한 출력 검증 4/4 추가 통과. PROGRESS.md 참조 |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 12개 시나리오. 기존 4개(`agent-status`, `manual-editing` 2개, `mcp-bridge`) + `export-playback` 3개(양쪽 트림, 소스 오프셋, undo/redo, 재생·정지·재시작, 트림 후 MP4/WebM 실제 출력) + `i18n` 3개(ko/en 전환·저장·프로젝트 무변경, 잘못된 언어 값, 선택 상자 단축키 보호). `project-backup` 2개(동일/새 브라우저 복원·미디어 해시·재생·undo 분리, 손상 파일 재시도와 기존 상태 보존) 추가. 최종 실행 결과는 PROGRESS.md 참조 |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -35,7 +35,7 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 | 7 | 대본 삭제 시 정확한 구간 제거 | `remove_time_range` 소스 오프셋 검증 | 기반 통과. 대본 기능은 미구현 |
 | 8 | 무음 제거 후 A/V 싱크 | `remove_time_range` 다중 트랙 테스트 | 기반 통과. 무음 감지는 미구현 |
 | 9 | 그래픽·모자이크 미리보기=출력 | 렌더 비교 | 미구현 |
-| 10 | 저장 후 재열기 상태 유지 | E2E (IndexedDB, 새로고침) | 통과 |
+| 10 | 저장 후 재열기 상태 유지 | E2E (IndexedDB, 새로고침, `.opencut` 새 브라우저 복원) | 통과. 강제 종료 복구는 별도 미검증 |
 | 11 | AI 비활성 시 수동 편집 정상 | 빌드·서버 실행 (Provider 없음) | Provider 없는 프로덕션 서버에서 수동 편집·재생·출력 E2E 통과 |
 | 12 | AI 실패·취소 시 프로젝트 무손상 | 롤백 테스트 (트랜잭션, batch) | 통과 |
 | 13 | 기존 기능 회귀 없음 | classic 테스트 174개 | 통과 |
@@ -53,3 +53,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - MP4는 H.264 + 오디오 제외, WebM은 VP9 + Opus 오디오 포함이다. 두 경우 모두 UI 핸들로 먼저 영상을 트림하고 결과 길이와 비교한다. 두 프로젝트 모두 3초 WAV 트랙을 추가해 MP4의 오디오 제외 옵션과 WebM의 오디오 포함을 검증한다.
 - 언어 선택 상자 포커스에서 ArrowRight를 누르면 재생헤드가 0 → 0.033초로 이동하는 실패를 먼저 확인했다. `isTypableDOMElement`의 SELECT 처리로 해결하고 ArrowRight 및 K 재생 단축키가 실행되지 않는지 검증한다.
 - 단위 테스트의 `Bun.serve`와 Chrome E2E는 포트 개방이 필요하다. 네트워크 제한 환경에서는 빌드의 Inter 폰트 다운로드도 실패한다(K-021). 샌드박스 제한으로 실패한 결과를 제품 실패나 통과로 혼동하지 않는다.
+
+## 6. 프로젝트 백업 검증 (T1.5)
+
+- `src/project/archive/__tests__/archive.test.ts`: 편집/한국어/날짜/미디어 바이트, 비동기 전 스냅샷, 모든 기본 마스크·효과·이미지·그래픽·키프레임 보존, 청크 경계, 손상·잘림·후행 바이트, 잘못된 버전·참조·중복 ID·경로·캔버스, 저장 용량, 실패 롤백과 정리 실패 표시.
+- `src/services/storage/__tests__/indexeddb-adapter.test.ts`: set/remove/clear가 요청 성공만으로 완료되지 않고 트랜잭션 완료/abort를 기다리는지 확인. 각 연산의 수정 전에 실패를 재현했다(set 2개 실패, 이후 remove/clear 4개 실패). 수정 후 6개 모두 통과했다.
+- `e2e/project-backup.e2e.ts`: WebM+WAV 가져오기 → 분할+한국어 텍스트 → 실제 백업 다운로드 → 새 ID로 복원 → 이전 undo 거부 → 새로고침/원본 재열기 → 저장소가 비어 있는 브라우저로 복원 → OPFS 원본 SHA-256 일치 → 재생. 손상 백업의 실패/재시도는 현재 프로젝트·revision을 보존한다.
+- 프로젝트 전환 후 이전 편집의 undo가 성공하는 실패를 E2E로 먼저 재현했다. 로드/생성 경계의 세션 상태 분리로 해결했다.

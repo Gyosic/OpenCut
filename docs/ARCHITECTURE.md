@@ -28,6 +28,7 @@ Chromium 브라우저 — apps/editor
 
 - API 키는 로컬 서버 `.env.local`에만 둔다(D-005). MCP 경로에는 키가 필요 없다(D-012).
 - 브라우저 UI 언어는 `src/i18n/`의 ko/en 카탈로그와 React Context로 처리한다(D-013). 프로젝트 데이터와 독립된 `localStorage` 설정이다.
+- 프로젝트 백업: `project/archive/`가 `.opencut` manifest/미디어 청크 무결성을 검증하고 새 ID 아래 미디어 → 프로젝트 순서로 복원한다. UI는 `ProjectManager.exportBackup/importBackup`을 호출한다. [PROJECT_BACKUP.md](PROJECT_BACKUP.md).
 - 내장 AgentRunner와 채팅은 아직 미구현(T2.7/T2.8)이다. 외부 MCP 클라이언트는 구현된 브리지를 통해 같은 도구를 실행한다.
 
 ## 2. 계층별 책임

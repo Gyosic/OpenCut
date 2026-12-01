@@ -15,7 +15,10 @@ import { UpdateProjectSettingsCommand } from "@/commands/project";
 import { DEFAULT_BACKGROUND_COLOR } from "@/background/color";
 import { DEFAULT_CANVAS_SIZE } from "@/canvas/sizes";
 import { DEFAULT_FPS } from "@/fps/defaults";
-import { buildDefaultScene, getProjectDurationFromScenes } from "@/timeline/scenes";
+import {
+	buildDefaultScene,
+	getProjectDurationFromScenes,
+} from "@/timeline/scenes";
 import { buildScene } from "@/services/renderer/scene-builder";
 import { CanvasRenderer } from "@/services/renderer/canvas-renderer";
 import {
@@ -29,6 +32,10 @@ import { DEFAULTS } from "@/timeline/defaults";
 import { getElementFontFamilies } from "@/timeline/element-utils";
 import { getRaisedProjectFpsForImportedMedia } from "@/fps/utils";
 import type { MediaAsset } from "@/media/types";
+import { ZERO_MEDIA_TIME } from "@/wasm";
+
+import { createProjectArchive } from "@/project/archive/archive";
+import { restoreProjectArchive } from "@/project/archive/restore";
 
 export interface MigrationState {
 	isMigrating: boolean;
@@ -105,6 +112,10 @@ export class ProjectManager {
 			version: CURRENT_PROJECT_VERSION,
 		};
 
+		this.editor.command.clear();
+		this.editor.selection.clearSelection();
+		this.editor.playback.pause();
+		this.editor.playback.seek({ time: ZERO_MEDIA_TIME });
 		this.active = newProject;
 		this.notify();
 
@@ -143,6 +154,12 @@ export class ProjectManager {
 			}
 
 			const project = result.project;
+			if (this.active?.metadata.id !== project.metadata.id) {
+				this.editor.command.clear();
+				this.editor.selection.clearSelection();
+				this.editor.playback.pause();
+				this.editor.playback.seek({ time: ZERO_MEDIA_TIME });
+			}
 
 			this.active = project;
 			this.notify();
@@ -207,6 +224,44 @@ export class ProjectManager {
 		} catch (error) {
 			console.error("Failed to save project:", error);
 		}
+	}
+
+	async exportBackup(): Promise<Blob> {
+		const active = this.getActive();
+		const scenes = this.editor.scenes.getScenes();
+		return createProjectArchive({
+			project: {
+				...active,
+				scenes,
+				currentSceneId: this.editor.scenes.getActiveScene().id,
+				metadata: {
+					...active.metadata,
+					duration: getProjectDurationFromScenes({ scenes }),
+				},
+			},
+			mediaAssets: [...this.editor.media.getAssets()],
+		});
+	}
+
+	async importBackup({ file }: { file: Blob }): Promise<string> {
+		// Persist the current live snapshot before navigating to the new project.
+		// Unlike saveCurrentProject, propagate storage errors to the caller.
+		if (this.active) {
+			const scenes = this.editor.scenes.getScenes();
+			await storageService.saveProject({
+				project: {
+					...this.active,
+					scenes,
+					metadata: {
+						...this.active.metadata,
+						duration: getProjectDurationFromScenes({ scenes }),
+					},
+				},
+			});
+		}
+		const restored = await restoreProjectArchive({ file });
+		this.updateMetadata(restored);
+		return restored.metadata.id;
 	}
 
 	async export({ options }: { options: ExportOptions }): Promise<ExportResult> {
