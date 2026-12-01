@@ -24,7 +24,7 @@
 | 에이전트 루프 (반복, 취소, 진행률) | 예정 (T2.7) | `apps/editor/src/agent/runner.ts` |
 | AI 패널 UI | 예정 (T2.8) | `apps/editor/src/components/editor/panels/agent/` |
 | 편집 계획 | 예정 (T2.9) | `apps/editor/src/agent/plan.ts` |
-| MCP 브리지 | 예정 (Phase 2 이후) | 별도 패키지 |
+| MCP 브리지 | **구현됨** (T2.11) | `apps/editor/scripts/opencut-mcp.ts`, `src/agent/mcp/`, `src/agent/bridge/`, `src/app/api/agent/bridge/` |
 
 ## 3. 안전성 설계 (프롬프트 §5.4 대응)
 
@@ -80,6 +80,25 @@
 | Phase 5 | `analyze_video`, `detect_scenes`, `find_highlights` |
 | 공통 | `save_project`, `render_video` (장시간 작업: 진행률, 취소) |
 
-## 6. MCP 확장 (예정)
+## 6. MCP 브리지 (T2.11 구현, D-012)
 
-`AgentToolRegistry.definitions()`가 MCP 도구 스키마와 같은 JSON Schema를 내보낸다. 외부 에이전트(Claude Code, Codex)용 MCP 서버를 브리지로 만들어 편집기 탭(또는 Electron 렌더러)과 WebSocket으로 연결하고, 같은 `registry.execute`를 호출하게 한다. 브라우저 밖에서 상태를 복제하지 않는다.
+구독형 AI 앱(Claude Desktop, Claude Code, Codex)이 편집기를 도구로 쓴다. 설정 방법은 [MCP_SETUP.md](MCP_SETUP.md)에 있다.
+
+```
+MCP 클라이언트 ─stdio─► opencut-mcp (bun) ─POST /api/agent/bridge/call─► Next 서버 BridgeHub
+                                                                          │ SSE `call` 이벤트
+                        편집기 탭 AgentBridge ◄───────────────────────────┘
+                          handleBridgeRequest → AgentToolRegistry → Command → EditorCore
+                          └─ POST /api/agent/bridge/result ─► BridgeHub가 대기 중인 call에 응답
+```
+
+- **도구 목록**: `tool-definitions.generated.json`(레지스트리에서 생성, 테스트로 동기화 검사)과 `apply_edit_batch`다. MCP 프로세스는 편집기 코드나 WASM을 로드하지 않는다.
+- **편집 도구 공통 필드**: `expectedRevision`(선택)이 붙는다. MCP 계층이 이 값을 도구 입력에서 떼어 `registry.execute`의 인자로 넘긴다.
+- **annotations**: 조회 도구는 `readOnlyHint`, 편집 도구는 `destructiveHint`를 단다.
+- **instructions**: 공용 시스템 프롬프트에 MCP용 규칙(NO_EDITOR, revision, batch)을 덧붙인다.
+- **BridgeHub**: `globalThis`에 하나만 둔다.
+  - 연결된 탭은 하나뿐이고, 새 탭이 연결되면 이전 탭에 `superseded`를 보낸다.
+  - 연결된 탭이 없으면 큐잉하지 않고 즉시 `NO_EDITOR`를 반환한다.
+  - 30초 안에 응답이 없으면 `TIMEOUT`, 탭 연결이 끊기면 `EDITOR_DISCONNECTED`다.
+- **보안**: 모든 브리지 라우트는 Host가 루프백인 요청만 받는다(DNS 리바인딩 차단). Origin이 있으면 같은 출처여야 한다. POST는 JSON 요청만 받는다. `OPENCUT_URL`은 로컬 주소만 허용한다.
+- **도구 실행**: 탭은 EventSource 이벤트 순서대로 하나씩 동기 실행한다. 상태를 브라우저 밖에 복제하지 않는다.

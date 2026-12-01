@@ -14,7 +14,8 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 28개 파일, 217개 통과 (classic 174 + 에이전트 도구 27 + LLM provider 16) |
+| Unit | bun test | 29개 파일, 233개 통과 (classic 174 + 에이전트 도구 27 + LLM provider 16 + MCP 브리지 16) |
+| MCP 브리지 E2E (수동) | 프로덕션 서버 + 시스템 Chrome(playwright-core) + MCP stdio 클라이언트 | 2026-12-01 통과. 확인 항목: NO_EDITOR, 탭 연결, add_text(한국어), STALE_REVISION, split, 배치 롤백, undo, 탭 종료 후 NO_EDITOR. 스크립트는 T1.2 하네스에 편입 예정 |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
 | E2E | Playwright + 로컬 Chrome | **미구축** (T1.2) |

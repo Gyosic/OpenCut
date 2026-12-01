@@ -84,3 +84,22 @@
   - Anthropic 기본 모델은 `claude-opus-5-5`, effort는 high다.
   - 서버 측 거절 폴백을 기본으로 켠다.
   - OpenAI 호환은 SDK 없이 fetch로 호출한다. 의존성을 추가하지 않고, 아무 base URL에서나 동작하게 하기 위해서다.
+
+## D-012. 구독형 AI 앱은 MCP 브리지로 연결한다 (구독 토큰을 프록시에 쓰지 않는다)
+
+- 날짜: 2026-12-01 / 상태: **승인됨 (사용자 결정: "MCP 브리지 먼저")**
+- 배경: 사용자는 API 종량 과금 대신 구독(Claude Pro/Max 등)으로 에이전트를 쓰고 싶어 한다. 구독 로그인 토큰을 외부 앱이 대신 쓰는 것은 제공사 정책상 허용되지 않으므로 `/api/agent/turn` 프록시에 붙일 수 없다.
+- 결정:
+  - 편집기를 MCP 도구 서버로 노출한다. 구독형 앱이 에이전트 루프를 돌고, 편집기는 도구만 제공한다.
+  - 경로: stdio MCP 프로세스 `scripts/opencut-mcp.ts` → 로컬 Next 서버 릴레이(`/api/agent/bridge/*`, SSE + POST) → 편집기 탭의 `AgentToolRegistry`.
+  - API 경로(D-011)는 키가 있을 때 쓰는 선택 기능으로 유지한다.
+  - 작업 순서를 바꿔 T2.11을 T2.7보다 먼저 했다.
+- 근거:
+  - 도구, 트랜잭션, undo, revision 검사를 그대로 재사용한다.
+  - 상태는 브라우저 한 곳에만 둔다(D-005).
+  - MCP를 지원하는 앱이면 어느 것이든 쓸 수 있다.
+- 대안:
+  - (a) WebSocket: Next 라우트 핸들러가 지원하지 않아 별도 서버가 필요하므로 기각. SSE + POST로 충분하다.
+  - (b) Next 안의 Streamable HTTP MCP 엔드포인트: Claude Desktop은 로컬 stdio 설정이 기본이므로 stdio를 먼저 구현했다. 필요하면 추가한다.
+  - (c) 서버에서 헤드리스로 도구 실행: 상태 복제가 필요하므로 기각.
+- 의존성: `@modelcontextprotocol/sdk` 1.32.2(MIT)와 하위 의존성(MIT/BSD/ISC). 저수준 `Server` API를 쓴다. 이미 JSON Schema가 있어서 zod 기반 `McpServer`를 쓸 필요가 없다.

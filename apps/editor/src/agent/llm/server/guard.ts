@@ -23,3 +23,40 @@ export function isSameOriginJsonRequest({
 		return false;
 	}
 }
+
+const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/**
+ * The MCP bridge can edit the open project, so it only answers requests
+ * addressed to a loopback host (blocks DNS-rebinding pages that resolve their
+ * own domain to 127.0.0.1) and, when an Origin is present, the same origin.
+ */
+export function isLoopbackSameOriginRequest({
+	request,
+}: {
+	request: Request;
+}): boolean {
+	const host = request.headers.get("host");
+	if (!host) return false;
+	let hostname: string;
+	try {
+		hostname = new URL(`http://${host}`).hostname;
+	} catch {
+		return false;
+	}
+	if (!LOOPBACK_HOSTNAMES.has(hostname)) return false;
+
+	const origin = request.headers.get("origin");
+	if (!origin) return true;
+	try {
+		return new URL(origin).host === host;
+	} catch {
+		return false;
+	}
+}
+
+export function isJsonRequest({ request }: { request: Request }): boolean {
+	return (request.headers.get("content-type") ?? "")
+		.toLowerCase()
+		.startsWith("application/json");
+}

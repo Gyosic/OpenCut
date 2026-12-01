@@ -1,0 +1,458 @@
+[
+	{
+		"name": "get_project_state",
+		"description": "Summary of the open project: name, frame rate, canvas size, total duration (seconds), track/clip counts, undo availability and the current revision. Pass the revision back as expectedRevision when editing to detect concurrent changes.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_timeline",
+		"description": "All tracks in display order (overlay tracks top to bottom, then the main video track, then audio tracks) with their clips. Clip times are seconds on the timeline; sourceIn is the offset into the source media. Text clips include their text and style.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_media_assets",
+		"description": "Media files imported into the project library (video, audio, image) with id, name, type, duration (seconds), resolution and fps. Library assets are not on the timeline until inserted.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_selected_clips",
+		"description": "Clips the user currently has selected in the timeline. Use this to resolve requests like 'this clip' or 'the selected part'.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_current_playhead",
+		"description": "Current playhead position in seconds. Use it to resolve 'here' or 'the current position'.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "split_clip",
+		"description": "Split one clip into two at a timeline time (seconds). The time must fall strictly inside the clip. Returns the ids of the left and right parts.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"time": {
+					"type": "number",
+					"minimum": 0,
+					"description": "Timeline time in seconds"
+				}
+			},
+			"required": ["clipId", "time"]
+		}
+	},
+	{
+		"name": "split_at_time",
+		"description": "Split every clip that spans the given timeline time (seconds), optionally limited to some tracks. Like a razor cut across the timeline.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"time": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackIds": {
+					"description": "Limit to these tracks; default all tracks",
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": ["time"]
+		}
+	},
+	{
+		"name": "delete_clips",
+		"description": "Delete whole clips by id. With ripple=true, later clips on the same track move left to close each gap. To cut a time range instead of whole clips, use remove_time_range.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Clip id from get_timeline"
+					}
+				},
+				"ripple": {
+					"default": false,
+					"type": "boolean"
+				}
+			},
+			"required": ["clipIds"]
+		}
+	},
+	{
+		"name": "remove_time_range",
+		"description": "Cut a time range [start, end) (seconds) out of the timeline: clips crossing the range are split at its edges, the parts inside are removed and, with closeGap=true (default), everything after the range moves left so audio and video stay in sync. Applies to all tracks unless trackIds is given. Use for removing silences, mistakes or unwanted sections. Source media is never modified.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"end": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackIds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"closeGap": {
+					"default": true,
+					"type": "boolean"
+				}
+			},
+			"required": ["start", "end"]
+		}
+	},
+	{
+		"name": "move_clip",
+		"description": "Move a clip to a new start time (seconds), optionally onto another compatible track. Fails with CONFLICT instead of overlapping another clip. The main track's first clip always starts at 0.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackId": {
+					"description": "Target track; default the current one",
+					"type": "string"
+				}
+			},
+			"required": ["clipId", "start"]
+		}
+	},
+	{
+		"name": "set_clip_speed",
+		"description": "Change playback speed of a video or audio clip (rate 0.01–5; 2 = twice as fast, 0.5 = slow motion). The clip's timeline duration changes accordingly. With ripple=true (default) later clips on the same track move to follow; with ripple=false the call fails if the clip would overlap the next one.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"rate": {
+					"type": "number",
+					"minimum": 0.01,
+					"maximum": 5
+				},
+				"maintainPitch": {
+					"default": true,
+					"type": "boolean"
+				},
+				"ripple": {
+					"default": true,
+					"type": "boolean"
+				}
+			},
+			"required": ["clipId", "rate"]
+		}
+	},
+	{
+		"name": "set_clip_properties",
+		"description": "Set visual/audio properties of a clip. volume (0–2, 1 = original) and muted apply to video/audio clips; opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees) apply to visual clips. Only the given fields change.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"volume": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2
+				},
+				"muted": {
+					"type": "boolean"
+				},
+				"opacity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"hidden": {
+					"type": "boolean"
+				},
+				"position": {
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": ["x", "y"]
+				},
+				"scale": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				}
+			},
+			"required": ["clipId"]
+		}
+	},
+	{
+		"name": "add_text",
+		"description": "Add a text/caption clip showing `text` from `start` for `duration` seconds. Placed on a free text track (created if needed) unless trackId is given. Returns the new clip.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"minLength": 1
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"duration": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600
+				},
+				"trackId": {
+					"type": "string"
+				},
+				"fontSize": {
+					"type": "number",
+					"minimum": 1,
+					"maximum": 500
+				},
+				"fontFamily": {
+					"type": "string",
+					"minLength": 1
+				},
+				"color": {
+					"type": "string",
+					"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+				},
+				"fontWeight": {
+					"type": "string",
+					"enum": ["normal", "bold"]
+				},
+				"fontStyle": {
+					"type": "string",
+					"enum": ["normal", "italic"]
+				},
+				"textAlign": {
+					"type": "string",
+					"enum": ["left", "center", "right"]
+				},
+				"backgroundColor": {
+					"description": "Box behind the text; null removes it",
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": ["x", "y"]
+				}
+			},
+			"required": ["text", "start", "duration"]
+		}
+	},
+	{
+		"name": "update_text",
+		"description": "Change the text and/or style of existing text clips. Pass several clipIds to restyle many captions at once (e.g. all subtitles white with a black box). Changing text never cuts video.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Clip id from get_timeline"
+					}
+				},
+				"text": {
+					"type": "string",
+					"minLength": 1
+				},
+				"fontSize": {
+					"type": "number",
+					"minimum": 1,
+					"maximum": 500
+				},
+				"fontFamily": {
+					"type": "string",
+					"minLength": 1
+				},
+				"color": {
+					"type": "string",
+					"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+				},
+				"fontWeight": {
+					"type": "string",
+					"enum": ["normal", "bold"]
+				},
+				"fontStyle": {
+					"type": "string",
+					"enum": ["normal", "italic"]
+				},
+				"textAlign": {
+					"type": "string",
+					"enum": ["left", "center", "right"]
+				},
+				"backgroundColor": {
+					"description": "Box behind the text; null removes it",
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": ["x", "y"]
+				}
+			},
+			"required": ["clipIds"]
+		}
+	},
+	{
+		"name": "remove_track",
+		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": ["trackId"]
+		}
+	},
+	{
+		"name": "undo",
+		"description": "Undo the most recent edit (manual or AI). An AI tool call or applied edit plan is a single undo step.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "redo",
+		"description": "Redo the most recently undone edit.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	}
+]

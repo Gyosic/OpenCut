@@ -126,7 +126,7 @@
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·UI 미구현(T2.7, T2.8) |
 | Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
-| MCP | MISSING | |
+| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, 실제 Chrome + MCP stdio E2E 수동 확인(스크립트는 아직 저장소에 없음, T1.2). Claude Desktop/Code/Codex 앱 자체와의 연동은 UNVERIFIED |
 
 ## 6. UI
 

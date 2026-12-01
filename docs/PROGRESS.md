@@ -2,6 +2,35 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — 세션 1 (계속): T2.11 MCP 브리지 완료
+
+### 완료
+
+- **T2.11 MCP 브리지** (D-012, 사용자 요청으로 T2.7보다 먼저 진행): 구독형 AI 앱(Claude Desktop/Code, Codex)이 API 키 없이 편집기를 편집한다. 설정 방법은 `docs/MCP_SETUP.md`.
+  - 구성 요소:
+    - `scripts/opencut-mcp.ts`: stdio MCP 서버.
+    - `src/agent/mcp/server.ts`: 도구 18종 = 레지스트리 17 + `apply_edit_batch`. 편집 도구에 `expectedRevision`을 추가하고 annotations와 instructions를 단다.
+    - `src/agent/bridge/`: hub, client, AgentBridge 컴포넌트, protocol.
+    - `/api/agent/bridge/{events,call,result,status}`.
+    - 루프백 Host 검사와 same-origin 검사.
+  - 고친 점: 도구 설명은 `expectedRevision`을 넘기라고 했지만 실제로 전달할 경로가 없었다. 이제 MCP와 브리지가 이 값을 전달한다.
+  - 검증:
+    - typecheck 통과, 테스트 233/233, 린트 오류 0, 빌드 성공.
+    - 뮤테이션 2건(revision 전달, 루프백 검사)을 검출했다.
+    - **실제 Chrome E2E**(프로덕션 서버 + MCP stdio): 탭 연결, 한국어 자막 추가, 분할, STALE_REVISION, 배치 롤백, undo, 탭 종료 후 NO_EDITOR를 확인했다. 스크린샷으로 미리보기와 타임라인 반영도 확인했다.
+    - 다른 cwd에서 MCP 서버를 실행해도 동작한다.
+
+### 미검증
+
+- Claude Desktop, Claude Code, Codex 앱 자체에 등록해 쓰는 경로(K-018).
+
+### 다음 작업 (우선순위)
+
+1. 사용자: `docs/MCP_SETUP.md`대로 Claude Desktop/Code에 등록해 실사용 확인.
+2. T1.2 Playwright E2E 하네스 (이번 MCP E2E 스크립트 편입).
+3. T2.10 편집기 내 MCP 연결 상태 표시(K-015).
+4. T2.7, T2.8 내장 채팅(API 키 사용자용), T1.4 i18n.
+
 ## 2026-12-01 — 세션 1 (계속): T2.6 LLM Provider 완료
 
 브랜치: `feat/ai-native-editor` (원격 push 승인됨)
