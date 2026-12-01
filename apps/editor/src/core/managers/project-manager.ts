@@ -36,6 +36,7 @@ import { ZERO_MEDIA_TIME } from "@/wasm";
 
 import { createProjectArchive } from "@/project/archive/archive";
 import { restoreProjectArchive } from "@/project/archive/restore";
+import { translateActive as tr } from "@/i18n/messages";
 
 export interface MigrationState {
 	isMigrating: boolean;
@@ -131,7 +132,7 @@ export class ProjectManager {
 
 			return newProject.metadata.id;
 		} catch (error) {
-			toast.error("Failed to save new project");
+			toast.error(tr("projectSaveFailed"));
 			throw error;
 		}
 	}
@@ -380,8 +381,8 @@ export class ProjectManager {
 		try {
 			const result = await storageService.loadProject({ id });
 			if (!result) {
-				toast.error("Project not found", {
-					description: "Please try again",
+				toast.error(tr("projectNotFound"), {
+					description: tr("tryAgain"),
 				});
 				return;
 			}
@@ -405,9 +406,8 @@ export class ProjectManager {
 			this.updateMetadata(updatedProject);
 		} catch (error) {
 			console.error("Failed to rename project:", error);
-			toast.error("Failed to rename project", {
-				description:
-					error instanceof Error ? error.message : "Please try again",
+			toast.error(tr("renameFailed"), {
+				description: error instanceof Error ? error.message : tr("tryAgain"),
 			});
 		}
 	}
@@ -438,13 +438,13 @@ export class ProjectManager {
 			if (missingProjectIds.length > 0) {
 				toast.error(
 					missingProjectIds.length === 1
-						? "Project not found"
-						: "Projects not found",
+						? tr("projectNotFound")
+						: tr("projectsNotFound"),
 					{
 						description:
 							missingProjectIds.length === 1
-								? "Please try again"
-								: "Some projects could not be found",
+								? tr("tryAgain")
+								: tr("someProjectsMissing"),
 					},
 				);
 				throw new Error(`Projects not found: ${missingProjectIds.join(", ")}`);
@@ -530,9 +530,8 @@ export class ProjectManager {
 			return duplicationPlans.map((plan) => plan.newProjectId);
 		} catch (error) {
 			console.error("Failed to duplicate projects:", error);
-			toast.error("Failed to duplicate projects", {
-				description:
-					error instanceof Error ? error.message : "Please try again",
+			toast.error(tr("duplicateFailed"), {
+				description: error instanceof Error ? error.message : tr("tryAgain"),
 			});
 			throw error;
 		}

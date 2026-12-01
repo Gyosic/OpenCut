@@ -24,8 +24,10 @@ import {
 import { canDeleteScene, getMainScene } from "@/timeline/scenes";
 import { toast } from "sonner";
 import { useEditor } from "@/editor/use-editor";
+import { useI18n } from "@/i18n/provider";
 
 export function ScenesView({ children }: { children: React.ReactNode }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const scenes = editor.scenes.getScenes();
 	const currentScene = editor.scenes.getActiveScene();
@@ -135,9 +137,7 @@ export function ScenesView({ children }: { children: React.ReactNode }) {
 						)}
 					</div>
 					{scenes.length === 0 ? (
-						<div className="text-muted-foreground text-sm">
-							No scenes available
-						</div>
+						<div className="text-muted-foreground text-sm">{t("noScenes")}</div>
 					) : (
 						<div className="space-y-2">
 							{scenes.map((scene) => (
@@ -183,6 +183,7 @@ function DeleteDialog({
 	disabled?: boolean;
 	trigger: React.ReactNode;
 }) {
+	const { t } = useI18n();
 	const [open, setOpen] = useState(false);
 
 	const handleDelete = () => {
@@ -195,7 +196,7 @@ function DeleteDialog({
 			<DialogTrigger asChild>{trigger}</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Delete Scenes</DialogTitle>
+					<DialogTitle>{t("deleteScenes")}</DialogTitle>
 					<DialogDescription>
 						Are you sure you want to delete {count} scene
 						{count === 1 ? "" : "s"}? This action cannot be undone.
@@ -203,14 +204,14 @@ function DeleteDialog({
 				</DialogHeader>
 				<DialogFooter>
 					<Button variant="outline" onClick={() => setOpen(false)}>
-						Cancel
+						{t("cancel")}
 					</Button>
 					<Button
 						variant="destructive"
 						onClick={handleDelete}
 						disabled={disabled}
 					>
-						Delete
+						{t("delete")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

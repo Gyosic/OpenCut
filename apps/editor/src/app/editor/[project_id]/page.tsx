@@ -1,6 +1,5 @@
 "use client";
 
-import { I18nProvider } from "@/i18n/provider";
 import { useParams } from "next/navigation";
 import {
 	ResizablePanelGroup,
@@ -36,46 +35,46 @@ import {
 	bookmarkNotesPreviewOverlay,
 	getBookmarkPreviewOverlaySource,
 } from "@/timeline/bookmarks/index";
+import { useI18n } from "@/i18n/provider";
 
 export default function Editor() {
 	const params = useParams();
 	const projectId = params.project_id as string;
 
 	return (
-		<I18nProvider>
-			<MobileGate>
-				<EditorProvider projectId={projectId}>
-					<div className="bg-background flex h-screen w-screen flex-col overflow-hidden">
-						<DegradedRendererBanner />
-						<EditorHeader />
-						<div className="min-h-0 min-w-0 flex-1">
-							<EditorLayout />
-						</div>
-						<Onboarding />
-						<MigrationDialog />
-						<ChangelogNotification />
-						<AgentBridge />
+		<MobileGate>
+			<EditorProvider projectId={projectId}>
+				<div className="bg-background flex h-screen w-screen flex-col overflow-hidden">
+					<DegradedRendererBanner />
+					<EditorHeader />
+					<div className="min-h-0 min-w-0 flex-1">
+						<EditorLayout />
 					</div>
-				</EditorProvider>
-			</MobileGate>
-		</I18nProvider>
+					<Onboarding />
+					<MigrationDialog />
+					<ChangelogNotification />
+					<AgentBridge />
+				</div>
+			</EditorProvider>
+		</MobileGate>
 	);
 }
 
 function DegradedRendererBanner() {
+	const { t } = useI18n();
 	const isDegraded = useEditor((e) => e.renderer.isDegraded);
 	const [dismissed, setDismissed] = useState(false);
 	if (!isDegraded || dismissed) return null;
 
 	return (
 		<div className="bg-accent border-b h-9 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-			<span>For the best experience, open OpenCut in Chrome.</span>
+			<span>{t("chromeHint")}</span>
 			<Button
 				variant="text"
 				size="icon"
 				className="p-0 w-auto [&_svg]:size-3.5"
 				onClick={() => setDismissed(true)}
-				aria-label="Dismiss"
+				aria-label={t("dismiss")}
 			>
 				<HugeiconsIcon icon={Cancel01Icon} />
 			</Button>

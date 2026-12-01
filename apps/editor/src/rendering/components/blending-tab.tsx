@@ -31,6 +31,8 @@ import { resolveOpacityAtTime } from "@/animation/values";
 import { DEFAULTS } from "@/timeline/defaults";
 import { isPropertyAtDefault } from "./transform-tab";
 import type { MediaTime } from "@/wasm";
+import { useI18n } from "@/i18n/provider";
+import type { MessageKey } from "@/i18n/messages";
 
 type BlendingElement = {
 	id: string;
@@ -42,33 +44,33 @@ type BlendingElement = {
 	animations?: ElementAnimations;
 };
 
-const BLEND_MODE_GROUPS: { value: BlendMode; label: string }[][] = [
-	[{ value: "normal", label: "Normal" }],
+const BLEND_MODE_GROUPS: { value: BlendMode; label: MessageKey }[][] = [
+	[{ value: "normal", label: "blendNormal" }],
 	[
-		{ value: "darken", label: "Darken" },
-		{ value: "multiply", label: "Multiply" },
-		{ value: "color-burn", label: "Color Burn" },
+		{ value: "darken", label: "blendDarken" },
+		{ value: "multiply", label: "blendMultiply" },
+		{ value: "color-burn", label: "blendColorBurn" },
 	],
 	[
-		{ value: "lighten", label: "Lighten" },
-		{ value: "screen", label: "Screen" },
-		{ value: "plus-lighter", label: "Plus Lighter" },
-		{ value: "color-dodge", label: "Color Dodge" },
+		{ value: "lighten", label: "blendLighten" },
+		{ value: "screen", label: "blendScreen" },
+		{ value: "plus-lighter", label: "blendPlusLighter" },
+		{ value: "color-dodge", label: "blendColorDodge" },
 	],
 	[
-		{ value: "overlay", label: "Overlay" },
-		{ value: "soft-light", label: "Soft Light" },
-		{ value: "hard-light", label: "Hard Light" },
+		{ value: "overlay", label: "blendOverlay" },
+		{ value: "soft-light", label: "blendSoftLight" },
+		{ value: "hard-light", label: "blendHardLight" },
 	],
 	[
-		{ value: "difference", label: "Difference" },
-		{ value: "exclusion", label: "Exclusion" },
+		{ value: "difference", label: "blendDifference" },
+		{ value: "exclusion", label: "blendExclusion" },
 	],
 	[
-		{ value: "hue", label: "Hue" },
-		{ value: "saturation", label: "Saturation" },
-		{ value: "color", label: "Color" },
-		{ value: "luminosity", label: "Luminosity" },
+		{ value: "hue", label: "blendHue" },
+		{ value: "saturation", label: "blendSaturation" },
+		{ value: "color", label: "blendColor" },
+		{ value: "luminosity", label: "blendLuminosity" },
 	],
 ];
 
@@ -79,6 +81,7 @@ export function BlendingTab({
 	element: BlendingElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const isPreviewActive = useEditor((e) => e.timeline.isPreviewActive());
 	const blendMode = element.blendMode ?? DEFAULTS.element.blendMode;
@@ -148,18 +151,18 @@ export function BlendingTab({
 	return (
 		<Section collapsible sectionKey={`${element.id}:blending`}>
 			<SectionHeader>
-				<SectionTitle>Blending</SectionTitle>
+				<SectionTitle>{t("blending")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
 				<div className="flex items-start gap-2">
 					<SectionField
-						label="Opacity"
+						label={t("opacity")}
 						className="w-1/2"
 						beforeLabel={
 							<KeyframeToggle
 								isActive={opacity.isKeyframedAtTime}
 								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle opacity keyframe"
+								title={t("kfOpacity")}
 								onToggle={opacity.toggleKeyframe}
 							/>
 						}
@@ -190,7 +193,7 @@ export function BlendingTab({
 							dragSensitivity="slow"
 						/>
 					</SectionField>
-					<SectionField label="Blend mode" className="w-1/2">
+					<SectionField label={t("blendMode")} className="w-1/2">
 						<Select
 							value={committedBlendModeRef.current}
 							onOpenChange={handleBlendModeOpenChange}
@@ -200,7 +203,7 @@ export function BlendingTab({
 								icon={<HugeiconsIcon icon={RainDropIcon} />}
 								className="w-full"
 							>
-								<SelectValue placeholder="Select blend mode" />
+								<SelectValue placeholder={t("selectBlendMode")} />
 							</SelectTrigger>
 							<SelectContent className="w-36" onPointerLeave={onPointerLeave}>
 								{BLEND_MODE_GROUPS.map((group, groupIndex) => (
@@ -213,7 +216,7 @@ export function BlendingTab({
 													previewBlendMode({ value: option.value })
 												}
 											>
-												{option.label}
+												{t(option.label)}
 											</SelectItem>
 										))}
 										{groupIndex < BLEND_MODE_GROUPS.length - 1 ? (

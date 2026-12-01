@@ -104,3 +104,44 @@ test("language selector keeps navigation and typing keys out of editor shortcuts
 	});
 	expect(afterTyping.output.time).toBe(0);
 });
+
+test("detail panels, dialogs and the projects list follow the language", async ({
+	page,
+	request,
+}) => {
+	await openNewProject({ page, request, locale: "ko" });
+	const added = await bridgeTool({
+		request,
+		name: "add_text",
+		input: { text: "자막", start: 0, duration: 2 },
+	});
+	await page
+		.locator(`[data-element-id="${(added.output as { id: string }).id}"]`)
+		.click();
+	await expect(page.getByText("타이포그래피", { exact: true })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "변형", exact: true }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "요소 분할", exact: true }),
+	).toBeVisible();
+
+	await page.getByRole("button", { name: "프로젝트 메뉴" }).click();
+	await page.getByRole("menuitem", { name: "단축키" }).click();
+	await expect(
+		page.getByRole("heading", { name: "키보드 단축키" }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "기본값으로 재설정" }),
+	).toBeVisible();
+	await page.keyboard.press("Escape");
+
+	await page.goto("/projects");
+	await expect(page.getByText("모든 프로젝트", { exact: true })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "프로젝트 백업 가져오기" }).first(),
+	).toBeVisible();
+	await page.screenshot({
+		path: test.info().outputPath("korean-projects.png"),
+	});
+});

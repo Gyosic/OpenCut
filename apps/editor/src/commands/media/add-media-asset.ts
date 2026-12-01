@@ -8,6 +8,7 @@ import type { FrameRate } from "opencut-wasm";
 import { hasMediaId } from "@/timeline/element-utils";
 import { frameRatesEqual, getHighestImportedVideoFps } from "@/fps/utils";
 import { UpdateProjectSettingsCommand } from "@/commands/project";
+import { translateActive as tr } from "@/i18n/messages";
 
 export class AddMediaAssetCommand extends Command {
 	private assetId: string;
@@ -36,7 +37,8 @@ export class AddMediaAssetCommand extends Command {
 		editor.media.setAssets({
 			assets: [...this.savedAssets, this.createdAsset],
 		});
-		this.previousProjectFps = editor.project.getActiveOrNull()?.settings.fps ?? null;
+		this.previousProjectFps =
+			editor.project.getActiveOrNull()?.settings.fps ?? null;
 		this.appliedProjectFps = editor.project.ratchetFpsForImportedMedia({
 			importedAssets: [this.createdAsset],
 		});
@@ -80,7 +82,7 @@ export class AddMediaAssetCommand extends Command {
 				this.restoreProjectFpsAfterFailedSave({ editor });
 
 				if (storageService.isQuotaExceededError({ error })) {
-					toast.error("Not enough browser storage", {
+					toast.error(tr("storageFull"), {
 						description: error instanceof Error ? error.message : undefined,
 					});
 				}
@@ -113,16 +115,22 @@ export class AddMediaAssetCommand extends Command {
 	}: {
 		editor: EditorCore;
 	}): void {
-		if (this.previousProjectFps === null || this.appliedProjectFps === null) return;
+		if (this.previousProjectFps === null || this.appliedProjectFps === null)
+			return;
 
 		const activeProject = editor.project.getActiveOrNull();
 		if (!activeProject) return;
-		if (!this.appliedProjectFps || !frameRatesEqual(activeProject.settings.fps, this.appliedProjectFps)) return;
+		if (
+			!this.appliedProjectFps ||
+			!frameRatesEqual(activeProject.settings.fps, this.appliedProjectFps)
+		)
+			return;
 
 		const highestRemainingVideoFps = getHighestImportedVideoFps({
 			mediaAssets: editor.media.getAssets(),
 		});
-		const appliedFpsFloat = this.appliedProjectFps.numerator / this.appliedProjectFps.denominator;
+		const appliedFpsFloat =
+			this.appliedProjectFps.numerator / this.appliedProjectFps.denominator;
 		if (
 			highestRemainingVideoFps !== null &&
 			highestRemainingVideoFps >= appliedFpsFloat
@@ -130,6 +138,8 @@ export class AddMediaAssetCommand extends Command {
 			return;
 		}
 
-		new UpdateProjectSettingsCommand({ fps: this.previousProjectFps }).execute();
+		new UpdateProjectSettingsCommand({
+			fps: this.previousProjectFps,
+		}).execute();
 	}
 }

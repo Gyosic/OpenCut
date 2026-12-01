@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/i18n/provider";
 
 const STORAGE_KEY = "mobile-acknowledged";
 
@@ -14,6 +15,7 @@ interface MobileGateProps {
 }
 
 export function MobileGate({ children }: MobileGateProps) {
+	const { t } = useI18n();
 	const router = useRouter();
 	const [show, setShow] = useState<boolean | null>(null);
 
@@ -43,7 +45,7 @@ export function MobileGate({ children }: MobileGateProps) {
 				onClick={handleGoBack}
 			>
 				<HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" />
-				<span className=" text-sm">Go back</span>
+				<span className=" text-sm">{t("goBack")}</span>
 			</Button>
 
 			<div className="flex flex-1 flex-col justify-center gap-5 px-7">
@@ -58,10 +60,10 @@ export function MobileGate({ children }: MobileGateProps) {
 					</p>
 				</div>
 				<div className="flex items-center gap-3">
-					<Button onClick={handleContinue}>Take a look anyway</Button>
+					<Button onClick={handleContinue}>{t("lookAnyway")}</Button>
 					<Button variant="ghost" asChild>
 						<Link href="/roadmap" className="flex items-center gap-1">
-							Roadmap
+							{t("roadmap")}
 							<HugeiconsIcon icon={ArrowRight01Icon} size={14} />
 						</Link>
 					</Button>

@@ -30,10 +30,7 @@ import { useKeyframedNumberProperty } from "@/components/editor/panels/propertie
 import { useElementPlayhead } from "@/components/editor/panels/properties/hooks/use-element-playhead";
 import { KeyframeToggle } from "@/components/editor/panels/properties/components/keyframe-toggle";
 import { isPropertyAtDefault } from "@/rendering/components/transform-tab";
-import {
-	resolveColorAtTime,
-	resolveNumberAtTime,
-} from "@/animation/values";
+import { resolveColorAtTime, resolveNumberAtTime } from "@/animation/values";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	MinusSignIcon,
@@ -43,6 +40,7 @@ import {
 import { OcTextHeightIcon, OcTextWidthIcon } from "@/components/icons";
 import { DEFAULTS } from "@/timeline/defaults";
 import { cn } from "@/utils/ui";
+import { useI18n } from "@/i18n/provider";
 
 export function TextTab({
 	element,
@@ -68,6 +66,7 @@ function ContentSection({
 	element: TextElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 
 	const content = usePropertyDraft({
@@ -85,11 +84,11 @@ function ContentSection({
 	return (
 		<Section collapsible sectionKey={`${element.id}:content`}>
 			<SectionHeader>
-				<SectionTitle>Content</SectionTitle>
+				<SectionTitle>{t("content")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
 				<Textarea
-					placeholder="Name"
+					placeholder={t("name")}
 					value={content.displayValue}
 					className="min-h-20"
 					onFocus={content.onFocus}
@@ -108,6 +107,7 @@ function TypographySection({
 	element: TextElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const { localTime, isPlayheadWithinElementRange } = useElementPlayhead({
 		startTime: element.startTime,
@@ -154,11 +154,11 @@ function TypographySection({
 	return (
 		<Section collapsible sectionKey={`${element.id}:typography`}>
 			<SectionHeader>
-				<SectionTitle>Typography</SectionTitle>
+				<SectionTitle>{t("typography")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
 				<SectionFields>
-					<SectionField label="Font">
+					<SectionField label={t("font")}>
 						<FontPicker
 							defaultValue={element.fontFamily}
 							onValueChange={(value) =>
@@ -174,7 +174,7 @@ function TypographySection({
 							}
 						/>
 					</SectionField>
-					<SectionField label="Size">
+					<SectionField label={t("size")}>
 						<NumberField
 							value={fontSize.displayValue}
 							min={MIN_FONT_SIZE}
@@ -202,12 +202,12 @@ function TypographySection({
 						/>
 					</SectionField>
 					<SectionField
-						label="Color"
+						label={t("color")}
 						beforeLabel={
 							<KeyframeToggle
 								isActive={textColor.isKeyframedAtTime}
 								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle text color keyframe"
+								title={t("kfTextColor")}
 								onToggle={textColor.toggleKeyframe}
 							/>
 						}
@@ -233,6 +233,7 @@ function SpacingSection({
 	element: TextElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 
 	const letterSpacing = usePropertyDraft({
@@ -275,11 +276,11 @@ function SpacingSection({
 	return (
 		<Section collapsible sectionKey={`${element.id}:spacing`}>
 			<SectionHeader>
-				<SectionTitle>Spacing</SectionTitle>
+				<SectionTitle>{t("spacing")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
 				<div className="flex items-start gap-2">
-					<SectionField label="Letter spacing" className="w-1/2">
+					<SectionField label={t("letterSpacing")} className="w-1/2">
 						<NumberField
 							value={letterSpacing.displayValue}
 							onFocus={letterSpacing.onFocus}
@@ -305,7 +306,7 @@ function SpacingSection({
 							icon={<OcTextWidthIcon size={14} />}
 						/>
 					</SectionField>
-					<SectionField label="Line height" className="w-1/2">
+					<SectionField label={t("lineHeight")} className="w-1/2">
 						<NumberField
 							value={lineHeight.displayValue}
 							onFocus={lineHeight.onFocus}
@@ -344,6 +345,7 @@ function BackgroundSection({
 	element: TextElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const lastSelectedColor = useRef(DEFAULT_TEXT_COLOR);
 	const { localTime, isPlayheadWithinElementRange } = useElementPlayhead({
@@ -549,7 +551,7 @@ function BackgroundSection({
 					</Button>
 				}
 			>
-				<SectionTitle>Background</SectionTitle>
+				<SectionTitle>{t("background")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent
 				className={cn(
@@ -558,12 +560,12 @@ function BackgroundSection({
 			>
 				<SectionFields>
 					<SectionField
-						label="Color"
+						label={t("color")}
 						beforeLabel={
 							<KeyframeToggle
 								isActive={bgColor.isKeyframedAtTime}
 								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle background color keyframe"
+								title={t("kfBackgroundColor")}
 								onToggle={bgColor.toggleKeyframe}
 							/>
 						}
@@ -587,13 +589,13 @@ function BackgroundSection({
 					</SectionField>
 					<div className="flex items-start gap-2">
 						<SectionField
-							label="Width"
+							label={t("width")}
 							className="w-1/2"
 							beforeLabel={
 								<KeyframeToggle
 									isActive={paddingX.isKeyframedAtTime}
 									isDisabled={!isPlayheadWithinElementRange}
-									title="Toggle background width keyframe"
+									title={t("kfBackgroundWidth")}
 									onToggle={paddingX.toggleKeyframe}
 								/>
 							}
@@ -622,13 +624,13 @@ function BackgroundSection({
 							/>
 						</SectionField>
 						<SectionField
-							label="Height"
+							label={t("height")}
 							className="w-1/2"
 							beforeLabel={
 								<KeyframeToggle
 									isActive={paddingY.isKeyframedAtTime}
 									isDisabled={!isPlayheadWithinElementRange}
-									title="Toggle background height keyframe"
+									title={t("kfBackgroundHeight")}
 									onToggle={paddingY.toggleKeyframe}
 								/>
 							}
@@ -659,13 +661,13 @@ function BackgroundSection({
 					</div>
 					<div className="flex items-start gap-2">
 						<SectionField
-							label="X-offset"
+							label={t("xOffset")}
 							className="w-1/2"
 							beforeLabel={
 								<KeyframeToggle
 									isActive={offsetX.isKeyframedAtTime}
 									isDisabled={!isPlayheadWithinElementRange}
-									title="Toggle x-offset keyframe"
+									title={t("kfXOffset")}
 									onToggle={offsetX.toggleKeyframe}
 								/>
 							}
@@ -693,13 +695,13 @@ function BackgroundSection({
 							/>
 						</SectionField>
 						<SectionField
-							label="Y-offset"
+							label={t("yOffset")}
 							className="w-1/2"
 							beforeLabel={
 								<KeyframeToggle
 									isActive={offsetY.isKeyframedAtTime}
 									isDisabled={!isPlayheadWithinElementRange}
-									title="Toggle y-offset keyframe"
+									title={t("kfYOffset")}
 									onToggle={offsetY.toggleKeyframe}
 								/>
 							}
@@ -728,12 +730,12 @@ function BackgroundSection({
 						</SectionField>
 					</div>
 					<SectionField
-						label="Corner radius"
+						label={t("cornerRadius")}
 						beforeLabel={
 							<KeyframeToggle
 								isActive={cornerRadius.isKeyframedAtTime}
 								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle corner radius keyframe"
+								title={t("kfCornerRadius")}
 								onToggle={cornerRadius.toggleKeyframe}
 							/>
 						}

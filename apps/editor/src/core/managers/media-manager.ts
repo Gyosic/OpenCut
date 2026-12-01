@@ -6,6 +6,7 @@ import { generateUUID } from "@/utils/id";
 import { videoCache } from "@/services/video-cache/service";
 import { waveformCache } from "@/services/waveform-cache/service";
 import { BatchCommand, RemoveMediaAssetCommand } from "@/commands";
+import { translateActive as tr } from "@/i18n/messages";
 
 export class MediaManager {
 	private assets: MediaAsset[] = [];
@@ -41,7 +42,7 @@ export class MediaManager {
 			this.notify();
 
 			if (storageService.isQuotaExceededError({ error })) {
-				toast.error("Not enough browser storage", {
+				toast.error(tr("storageFull"), {
 					description: error instanceof Error ? error.message : undefined,
 				});
 			}

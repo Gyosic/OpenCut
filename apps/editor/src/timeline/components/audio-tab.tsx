@@ -26,6 +26,7 @@ import {
 	SectionHeader,
 	SectionTitle,
 } from "@/components/section";
+import { useI18n } from "@/i18n/provider";
 
 const VOLUME_STEP = 0.1;
 const VOLUME_FRACTION_DIGITS = getFractionDigitsForStep({ step: VOLUME_STEP });
@@ -37,6 +38,7 @@ export function AudioTab({
 	element: AudioElement | VideoElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const { localTime, isPlayheadWithinElementRange } = useElementPlayhead({
 		startTime: element.startTime,
@@ -91,7 +93,7 @@ export function AudioTab({
 		<>
 			{isSeparated && (
 				<div className="mx-4 mt-4 rounded-md border bg-muted/30 p-3">
-					<p className="text-sm">Audio has been separated.</p>
+					<p className="text-sm">{t("audioSeparated")}</p>
 					<Button
 						className="mt-3"
 						size="sm"
@@ -103,23 +105,23 @@ export function AudioTab({
 							})
 						}
 					>
-						Recover audio
+						{t("recoverAudio")}
 					</Button>
 				</div>
 			)}
 			<Section collapsible sectionKey={`${element.id}:audio`}>
 				<SectionHeader>
-					<SectionTitle>Audio</SectionTitle>
+					<SectionTitle>{t("audio")}</SectionTitle>
 				</SectionHeader>
 				<SectionContent>
 					<SectionFields>
 						<SectionField
-							label="Volume"
+							label={t("volume")}
 							beforeLabel={
 								<KeyframeToggle
 									isActive={volume.isKeyframedAtTime}
 									isDisabled={!isPlayheadWithinElementRange}
-									title="Toggle volume keyframe"
+									title={t("kfVolume")}
 									onToggle={volume.toggleKeyframe}
 								/>
 							}

@@ -10,6 +10,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/i18n/provider";
 
 export function DeleteProjectDialog({
 	isOpen,
@@ -22,6 +23,7 @@ export function DeleteProjectDialog({
 	onConfirm: () => void;
 	projectNames: string[];
 }) {
+	const { t } = useI18n();
 	const count = projectNames.length;
 	const isSingle = count === 1;
 	const singleName = isSingle ? projectNames[0] : null;
@@ -51,7 +53,7 @@ export function DeleteProjectDialog({
 				</DialogHeader>
 				<DialogBody>
 					<Alert variant="destructive">
-						<AlertTitle>Warning</AlertTitle>
+						<AlertTitle>{t("warning")}</AlertTitle>
 						<AlertDescription>
 							This will permanently delete{" "}
 							{singleName ? `"${singleName}"` : `${count} projects`} and all
@@ -72,10 +74,10 @@ export function DeleteProjectDialog({
 				</DialogBody>
 				<DialogFooter>
 					<Button variant="outline" onClick={() => onOpenChange(false)}>
-						Cancel
+						{t("cancel")}
 					</Button>
 					<Button variant="destructive" onClick={onConfirm}>
-						Delete project
+						{t("deleteProject")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

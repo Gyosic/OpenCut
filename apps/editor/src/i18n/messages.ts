@@ -1,4 +1,6 @@
-export const ko = {
+import { detailEn, detailKo } from "./catalog/detail";
+
+const shellKo = {
 	projectFile: "프로젝트 파일",
 	backupProject: "프로젝트 백업 저장",
 	restoreProject: "프로젝트 백업 가져오기",
@@ -69,11 +71,16 @@ export const ko = {
 	noProviders: "설정 없음 (선택 사항, MCP는 API 키 불필요).",
 } as const;
 
+/** Every catalog part, merged. A test checks that no part redefines a key. */
+export const catalogParts = { shell: shellKo, detail: detailKo } as const;
+
+export const ko = { ...shellKo, ...detailKo } as const;
+
 export type MessageKey = keyof typeof ko;
 export type Locale = "ko" | "en";
 export const LOCALE_STORAGE_KEY = "opencut-locale";
 
-export const en = {
+const shellEn = {
 	projectFile: "Project file",
 	backupProject: "Save project backup",
 	restoreProject: "Import project backup",
@@ -143,9 +150,45 @@ export const en = {
 	noActivity: "No AI activity in this tab yet.",
 	apiProviders: "API providers",
 	noProviders: "None configured (optional; MCP needs no API key).",
-} satisfies Record<MessageKey, string>;
+} satisfies Record<keyof typeof shellKo, string>;
+
+export const en = { ...shellEn, ...detailEn } satisfies Record<
+	MessageKey,
+	string
+>;
 
 export const messages = { ko, en };
+
+export type MessageVars = Record<string, string | number>;
+
+let activeLocale: Locale = "ko";
+
+/** Called by I18nProvider so code outside React (stores, managers) follows the UI language. */
+export function setActiveLocale({ locale }: { locale: Locale }): void {
+	activeLocale = locale;
+}
+
+/** Translates with the UI language for toasts raised outside React components. */
+export function translateActive(key: MessageKey, vars?: MessageVars): string {
+	return translate({ locale: activeLocale, key, vars });
+}
+
+/** Looks up a message and fills `{name}` placeholders from `vars`. */
+export function translate({
+	locale,
+	key,
+	vars,
+}: {
+	locale: Locale;
+	key: MessageKey;
+	vars?: MessageVars;
+}): string {
+	const template: string = messages[locale][key];
+	if (!vars) return template;
+	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+		name in vars ? String(vars[name]) : match,
+	);
+}
 
 export function isLocale(value: unknown): value is Locale {
 	return value === "ko" || value === "en";

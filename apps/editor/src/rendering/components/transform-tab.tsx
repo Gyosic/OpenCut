@@ -17,16 +17,14 @@ import {
 	Link05Icon,
 	RotateClockwiseIcon,
 } from "@hugeicons/core-free-icons";
-import {
-	getGroupKeyframesAtTime,
-	hasGroupKeyframeAtTime,
-} from "@/animation";
+import { getGroupKeyframesAtTime, hasGroupKeyframeAtTime } from "@/animation";
 import { resolveTransformAtTime } from "@/rendering/animation-values";
 import { DEFAULTS } from "@/timeline/defaults";
 import { useElementPlayhead } from "@/components/editor/panels/properties/hooks/use-element-playhead";
 import { KeyframeToggle } from "@/components/editor/panels/properties/components/keyframe-toggle";
 import { useKeyframedNumberProperty } from "@/components/editor/panels/properties/hooks/use-keyframed-number-property";
 import { usePropertiesStore } from "@/components/editor/panels/properties/stores/properties-store";
+import { useI18n } from "@/i18n/provider";
 
 export function parseNumericInput({ input }: { input: string }): number | null {
 	const parsed = parseFloat(input);
@@ -63,6 +61,7 @@ export function TransformTab({
 	element: VisualElement;
 	trackId: string;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const isScaleLocked = usePropertiesStore((s) => s.isTransformScaleLocked);
 	const setTransformScaleLocked = usePropertiesStore(
@@ -287,7 +286,7 @@ export function TransformTab({
 	return (
 		<Section collapsible sectionKey={`${element.id}:transform`}>
 			<SectionHeader>
-				<SectionTitle>Transform</SectionTitle>
+				<SectionTitle>{t("transform")}</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
 				<SectionFields>
@@ -295,13 +294,13 @@ export function TransformTab({
 						{isScaleLocked ? (
 							<>
 								<SectionField
-									label="Scale"
+									label={t("scale")}
 									className="min-w-0 flex-1"
 									beforeLabel={
 										<KeyframeToggle
 											isActive={hasScaleKeyframe}
 											isDisabled={!isPlayheadWithinElementRange}
-											title="Toggle scale keyframe"
+											title={t("kfScale")}
 											onToggle={toggleScaleKeyframe}
 										/>
 									}
@@ -316,13 +315,13 @@ export function TransformTab({
 						) : (
 							<>
 								<SectionField
-									label="Width"
+									label={t("width")}
 									className="min-w-0 flex-1"
 									beforeLabel={
 										<KeyframeToggle
 											isActive={scaleX.isKeyframedAtTime}
 											isDisabled={!isPlayheadWithinElementRange}
-											title="Toggle width scale keyframe"
+											title={t("kfWidthScale")}
 											onToggle={scaleX.toggleKeyframe}
 										/>
 									}
@@ -331,13 +330,13 @@ export function TransformTab({
 								</SectionField>
 								{scaleLockButton}
 								<SectionField
-									label="Height"
+									label={t("height")}
 									className="min-w-0 flex-1"
 									beforeLabel={
 										<KeyframeToggle
 											isActive={scaleY.isKeyframedAtTime}
 											isDisabled={!isPlayheadWithinElementRange}
-											title="Toggle height scale keyframe"
+											title={t("kfHeightScale")}
 											onToggle={scaleY.toggleKeyframe}
 										/>
 									}
@@ -347,84 +346,84 @@ export function TransformTab({
 							</>
 						)}
 					</div>
-				<div className="flex items-end gap-2">
-					<SectionField
-						label="X"
-						className="min-w-0 flex-1"
-						beforeLabel={
-							<KeyframeToggle
-								isActive={positionX.isKeyframedAtTime}
-								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle X position keyframe"
-								onToggle={positionX.toggleKeyframe}
-							/>
-						}
-					>
-					<NumberField
-						icon="X"
-						value={positionX.displayValue}
-							onFocus={positionX.onFocus}
-							onChange={positionX.onChange}
-							onBlur={positionX.onBlur}
-							onScrub={positionX.scrubTo}
-							onScrubEnd={positionX.commitScrub}
-							onReset={() =>
-								positionX.commitValue({
-									value: DEFAULTS.element.transform.position.x,
-								})
+					<div className="flex items-end gap-2">
+						<SectionField
+							label="X"
+							className="min-w-0 flex-1"
+							beforeLabel={
+								<KeyframeToggle
+									isActive={positionX.isKeyframedAtTime}
+									isDisabled={!isPlayheadWithinElementRange}
+									title={t("kfPositionX")}
+									onToggle={positionX.toggleKeyframe}
+								/>
 							}
-							isDefault={isPropertyAtDefault({
-								hasAnimatedKeyframes: positionX.hasAnimatedKeyframes,
-								isPlayheadWithinElementRange,
-								resolvedValue: resolvedTransform.position.x,
-								staticValue: element.transform.position.x,
-								defaultValue: DEFAULTS.element.transform.position.x,
-							})}
-						/>
-					</SectionField>
-					<SectionField
-						label="Y"
-						className="min-w-0 flex-1"
-						beforeLabel={
-							<KeyframeToggle
-								isActive={positionY.isKeyframedAtTime}
-								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle Y position keyframe"
-								onToggle={positionY.toggleKeyframe}
+						>
+							<NumberField
+								icon="X"
+								value={positionX.displayValue}
+								onFocus={positionX.onFocus}
+								onChange={positionX.onChange}
+								onBlur={positionX.onBlur}
+								onScrub={positionX.scrubTo}
+								onScrubEnd={positionX.commitScrub}
+								onReset={() =>
+									positionX.commitValue({
+										value: DEFAULTS.element.transform.position.x,
+									})
+								}
+								isDefault={isPropertyAtDefault({
+									hasAnimatedKeyframes: positionX.hasAnimatedKeyframes,
+									isPlayheadWithinElementRange,
+									resolvedValue: resolvedTransform.position.x,
+									staticValue: element.transform.position.x,
+									defaultValue: DEFAULTS.element.transform.position.x,
+								})}
 							/>
-						}
-					>
-					<NumberField
-						icon="Y"
-						value={positionY.displayValue}
-							onFocus={positionY.onFocus}
-							onChange={positionY.onChange}
-							onBlur={positionY.onBlur}
-							onScrub={positionY.scrubTo}
-							onScrubEnd={positionY.commitScrub}
-							onReset={() =>
-								positionY.commitValue({
-									value: DEFAULTS.element.transform.position.y,
-								})
+						</SectionField>
+						<SectionField
+							label="Y"
+							className="min-w-0 flex-1"
+							beforeLabel={
+								<KeyframeToggle
+									isActive={positionY.isKeyframedAtTime}
+									isDisabled={!isPlayheadWithinElementRange}
+									title={t("kfPositionY")}
+									onToggle={positionY.toggleKeyframe}
+								/>
 							}
-							isDefault={isPropertyAtDefault({
-								hasAnimatedKeyframes: positionY.hasAnimatedKeyframes,
-								isPlayheadWithinElementRange,
-								resolvedValue: resolvedTransform.position.y,
-								staticValue: element.transform.position.y,
-								defaultValue: DEFAULTS.element.transform.position.y,
-							})}
-						/>
-					</SectionField>
-				</div>
+						>
+							<NumberField
+								icon="Y"
+								value={positionY.displayValue}
+								onFocus={positionY.onFocus}
+								onChange={positionY.onChange}
+								onBlur={positionY.onBlur}
+								onScrub={positionY.scrubTo}
+								onScrubEnd={positionY.commitScrub}
+								onReset={() =>
+									positionY.commitValue({
+										value: DEFAULTS.element.transform.position.y,
+									})
+								}
+								isDefault={isPropertyAtDefault({
+									hasAnimatedKeyframes: positionY.hasAnimatedKeyframes,
+									isPlayheadWithinElementRange,
+									resolvedValue: resolvedTransform.position.y,
+									staticValue: element.transform.position.y,
+									defaultValue: DEFAULTS.element.transform.position.y,
+								})}
+							/>
+						</SectionField>
+					</div>
 
 					<SectionField
-						label="Rotation"
+						label={t("rotation")}
 						beforeLabel={
 							<KeyframeToggle
 								isActive={rotation.isKeyframedAtTime}
 								isDisabled={!isPlayheadWithinElementRange}
-								title="Toggle rotation keyframe"
+								title={t("kfRotation")}
 								onToggle={rotation.toggleKeyframe}
 							/>
 						}

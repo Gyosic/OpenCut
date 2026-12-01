@@ -10,6 +10,7 @@ import type { TProjectMetadata } from "@/project/types";
 import { formatDate } from "@/utils/date";
 import { formatTimecode, mediaTimeToSeconds } from "opencut-wasm";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/provider";
 
 function InfoRow({
 	label,
@@ -35,11 +36,15 @@ export function ProjectInfoDialog({
 	onOpenChange: (open: boolean) => void;
 	project: TProjectMetadata;
 }) {
+	const { t, locale } = useI18n();
 	const durationSeconds = mediaTimeToSeconds({ time: project.duration });
 	const durationFormatted =
 		project.duration > 0
-		? (formatTimecode({ time: project.duration, format: durationSeconds >= 3600 ? "HH:MM:SS" : "MM:SS" }) ?? "")
-		: "0:00";
+			? (formatTimecode({
+					time: project.duration,
+					format: durationSeconds >= 3600 ? "HH:MM:SS" : "MM:SS",
+				}) ?? "")
+			: "0:00";
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -51,17 +56,17 @@ export function ProjectInfoDialog({
 				</DialogHeader>
 
 				<DialogBody className="flex flex-col">
-					<InfoRow label="Duration" value={durationFormatted} />
+					<InfoRow label={t("duration")} value={durationFormatted} />
 					<InfoRow
-						label="Created"
-						value={formatDate({ date: project.createdAt })}
+						label={t("created")}
+						value={formatDate({ date: project.createdAt, locale })}
 					/>
 					<InfoRow
-						label="Modified"
-						value={formatDate({ date: project.updatedAt })}
+						label={t("modified")}
+						value={formatDate({ date: project.updatedAt, locale })}
 					/>
 					<InfoRow
-						label="Project ID"
+						label={t("projectId")}
 						value={
 							<code className="text-xs bg-muted px-1.5 py-0.5 rounded">
 								{project.id.slice(0, 8)}
@@ -71,9 +76,9 @@ export function ProjectInfoDialog({
 				</DialogBody>
 				<DialogFooter>
 					<Button variant="outline" onClick={() => onOpenChange(false)}>
-						Close
+						{t("close")}
 					</Button>
-					<Button onClick={() => onOpenChange(false)}>Done</Button>
+					<Button onClick={() => onOpenChange(false)}>{t("done")}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

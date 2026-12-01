@@ -11,15 +11,19 @@ import {
 import {
 	isLocale,
 	LOCALE_STORAGE_KEY,
-	messages,
 	type Locale,
 	type MessageKey,
+	type MessageVars,
+	setActiveLocale,
+	translate,
 } from "./messages";
+
+export type Translate = (key: MessageKey, vars?: MessageVars) => string;
 
 const I18nContext = createContext<{
 	locale: Locale;
 	setLocale: (locale: Locale) => void;
-	t: (key: MessageKey) => string;
+	t: Translate;
 } | null>(null);
 
 /** UI preference only: never written into project data or command history. */
@@ -34,6 +38,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 		}
 	}, []);
 	useEffect(() => {
+		setActiveLocale({ locale });
 		const previous = document.documentElement.lang;
 		document.documentElement.lang = locale;
 		return () => {
@@ -50,7 +55,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 	};
 	return (
 		<I18nContext.Provider
-			value={{ locale, setLocale, t: (key) => messages[locale][key] }}
+			value={{
+				locale,
+				setLocale,
+				t: (key, vars) => translate({ locale, key, vars }),
+			}}
 		>
 			{children}
 		</I18nContext.Provider>

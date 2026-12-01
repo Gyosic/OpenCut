@@ -14,8 +14,10 @@ import { usePropertiesStore } from "./stores/properties-store";
 import { getPropertiesConfig } from "./registry";
 import { cn } from "@/utils/ui";
 import { EmptyView } from "./empty-view";
+import { useI18n } from "@/i18n/provider";
 
 export function PropertiesPanel() {
+	const { t } = useI18n();
 	const editor = useEditor();
 	useEditor((e) => e.scenes.getActiveSceneOrNull());
 	useEditor((e) => e.media.getAssets());
@@ -72,7 +74,7 @@ export function PropertiesPanel() {
 									variant={tab.id === activeTab.id ? "secondary" : "ghost"}
 									size="icon"
 									onClick={() => setActiveTab(element.type, tab.id)}
-									aria-label={tab.label}
+									aria-label={t(tab.label)}
 									className={cn(
 										"shrink-0",
 										"h-8 w-8",
@@ -82,7 +84,7 @@ export function PropertiesPanel() {
 									{tab.icon}
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent side="right">{tab.label}</TooltipContent>
+							<TooltipContent side="right">{t(tab.label)}</TooltipContent>
 						</Tooltip>
 					))}
 				</div>

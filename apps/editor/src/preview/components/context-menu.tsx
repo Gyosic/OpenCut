@@ -10,6 +10,7 @@ import { usePreviewViewport } from "@/preview/components/preview-viewport";
 import { useEditor } from "@/editor/use-editor";
 import type { PreviewOverlayControl } from "@/preview/overlays";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/provider";
 
 export function PreviewContextMenu({
 	onToggleFullscreen,
@@ -25,6 +26,7 @@ export function PreviewContextMenu({
 		isVisible: boolean;
 	}) => void;
 }) {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const viewport = usePreviewViewport();
 
@@ -32,7 +34,7 @@ export function PreviewContextMenu({
 		const result = await editor.renderer.copySnapshot();
 
 		if (!result.success) {
-			toast.error("Failed to copy snapshot", {
+			toast.error(t("snapshotCopyFailed"), {
 				description: result.error ?? "Please try again",
 			});
 			return;
@@ -43,7 +45,7 @@ export function PreviewContextMenu({
 		const result = await editor.renderer.saveSnapshot();
 
 		if (!result.success) {
-			toast.error("Failed to save snapshot", {
+			toast.error(t("snapshotSaveFailed"), {
 				description: result.error ?? "Please try again",
 			});
 			return;
@@ -53,17 +55,17 @@ export function PreviewContextMenu({
 	return (
 		<ContextMenuContent className="w-56" container={containerRef.current}>
 			<ContextMenuItem onClick={viewport.fitToScreen} inset>
-				Fit to screen
+				{t("fitToScreen")}
 			</ContextMenuItem>
 			<ContextMenuSeparator />
 			<ContextMenuItem onClick={onToggleFullscreen} inset>
-				Full screen
+				{t("fullScreen")}
 			</ContextMenuItem>
 			<ContextMenuItem onClick={handleSaveSnapshot} inset>
-				Save snapshot
+				{t("saveSnapshot")}
 			</ContextMenuItem>
 			<ContextMenuItem onClick={handleCopySnapshot} inset>
-				Copy snapshot
+				{t("copySnapshot")}
 			</ContextMenuItem>
 			{overlayControls.length > 0 ? <ContextMenuSeparator /> : null}
 			{overlayControls.map((overlayControl) => (

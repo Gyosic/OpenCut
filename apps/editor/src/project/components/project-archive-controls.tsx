@@ -10,7 +10,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useEditor } from "@/editor/use-editor";
-import { messages, type Locale, type MessageKey } from "@/i18n/messages";
+import type { MessageKey } from "@/i18n/messages";
+import { useI18n } from "@/i18n/provider";
 import { ProjectArchiveError } from "@/project/archive/archive";
 import { downloadBlob } from "@/utils/browser";
 
@@ -24,10 +25,8 @@ const ERROR_MESSAGES: Record<ProjectArchiveError["code"], MessageKey> = {
 };
 
 export function ProjectArchiveControls({
-	locale = "en",
 	canExport = false,
 }: {
-	locale?: Locale;
 	canExport?: boolean;
 }) {
 	const editor = useEditor();
@@ -36,7 +35,7 @@ export function ProjectArchiveControls({
 	const running = useRef(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const t = messages[locale];
+	const { t } = useI18n();
 	const run = async (action: () => Promise<void>) => {
 		if (running.current) return;
 		running.current = true;
@@ -46,11 +45,11 @@ export function ProjectArchiveControls({
 			await action();
 		} catch (failure) {
 			setError(
-				t[
+				t(
 					failure instanceof ProjectArchiveError
 						? ERROR_MESSAGES[failure.code]
-						: "backupFailed"
-				],
+						: "backupFailed",
+				),
 			);
 		} finally {
 			running.current = false;
@@ -72,7 +71,7 @@ export function ProjectArchiveControls({
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<Button variant="outline" size="sm" disabled={busy}>
-							{busy ? t.backupBusy : t.projectFile}
+							{busy ? t("backupBusy") : t("projectFile")}
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end">
@@ -81,10 +80,10 @@ export function ProjectArchiveControls({
 								void save();
 							}}
 						>
-							{t.backupProject}
+							{t("backupProject")}
 						</DropdownMenuItem>
 						<DropdownMenuItem onSelect={() => input.current?.click()}>
-							{t.restoreProject}
+							{t("restoreProject")}
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
@@ -94,7 +93,7 @@ export function ProjectArchiveControls({
 					disabled={busy}
 					onClick={() => input.current?.click()}
 				>
-					{busy ? t.backupBusy : t.restoreProject}
+					{busy ? t("backupBusy") : t("restoreProject")}
 				</Button>
 			)}
 			<input
@@ -103,7 +102,7 @@ export function ProjectArchiveControls({
 				accept=".opencut"
 				className="sr-only"
 				tabIndex={-1}
-				aria-label={t.restoreProject}
+				aria-label={t("restoreProject")}
 				disabled={busy}
 				onChange={(event) => {
 					const file = event.target.files?.[0];

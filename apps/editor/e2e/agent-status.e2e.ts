@@ -32,7 +32,9 @@ test("header shows bridge state, AI activity and lets a tab take the bridge back
 	await expect(activity.locator("li").first()).toContainText("split_clip");
 	await expect(activity.locator("li").first()).toContainText("NOT_FOUND");
 	await expect(activity.locator("li").nth(1)).toContainText("add_text");
-	await expect(activity.locator("li").nth(2)).toContainText("get_project_state");
+	await expect(activity.locator("li").nth(2)).toContainText(
+		"get_project_state",
+	);
 	await expect(page.getByTestId("agent-providers")).not.toHaveText("…");
 	await page.keyboard.press("Escape");
 
