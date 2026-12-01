@@ -22,7 +22,7 @@ const MCP_INSTRUCTIONS = `${AGENT_SYSTEM_PROMPT}
 MCP specifics:
 - These tools edit the project open in the OpenCut editor browser tab. If a call reports NO_EDITOR, ask the user to open a project in the editor.
 - Pass the revision from get_project_state or a previous edit result as expectedRevision on edit calls. A STALE_REVISION error means the user changed the timeline meanwhile: read it again before editing.
-- Use ${BATCH_TOOL_NAME} for a multi-step change that should succeed or fail as a whole and undo in one step.`;
+- Use ${BATCH_TOOL_NAME} for a multi-step change the user has already approved that should succeed or fail as a whole and undo in one step. When the user should review the change first, use create_edit_plan instead.`;
 
 const REVISION_PROPERTY = {
 	type: "integer",

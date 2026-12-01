@@ -12,6 +12,10 @@ import {
 import type { AgentConfigResponse } from "@/agent/llm/types";
 import { cn } from "@/utils/ui";
 import { useAgentBridgeStore } from "./bridge-store";
+import {
+	EditPlansSection,
+	useDraftPlanCount,
+} from "@/agent/plans/edit-plans-section";
 import type { AgentBridgeState } from "./client";
 
 const CONNECTION_TEXT: Record<
@@ -46,6 +50,7 @@ export function AgentStatusPopover() {
 	const activity = useAgentBridgeStore((state) => state.activity);
 	const reconnect = useAgentBridgeStore((state) => state.reconnect);
 	const [config, setConfig] = useState<AgentConfigResponse | null>(null);
+	const draftPlans = useDraftPlanCount();
 
 	const onOpenChange = (open: boolean) => {
 		if (!open || config) return;
@@ -65,11 +70,21 @@ export function AgentStatusPopover() {
 					variant="ghost"
 					size="sm"
 					className="gap-2 px-2"
-					aria-label={`${t("aiAgent")}: ${t(text.label)}`}
+					aria-label={`${t("aiAgent")}: ${t(text.label)}${
+						draftPlans > 0
+							? ` · ${t("planPending", { count: draftPlans })}`
+							: ""
+					}`}
 					data-agent-connection={connection}
+					data-agent-draft-plans={draftPlans}
 				>
 					<span className={cn("size-2 rounded-full", DOT_CLASS[connection])} />
 					<span className="text-sm">AI</span>
+					{draftPlans > 0 && (
+						<span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[10px] leading-4">
+							{draftPlans}
+						</span>
+					)}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-80 p-0">
@@ -95,6 +110,8 @@ export function AgentStatusPopover() {
 						<p className="text-muted-foreground text-xs">{t("mcpSetup")}</p>
 					)}
 				</section>
+
+				<EditPlansSection />
 
 				<section className="border-b p-3">
 					<div className="mb-2 flex items-baseline justify-between">

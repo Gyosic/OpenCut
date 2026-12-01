@@ -84,8 +84,14 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `remove_track` | edit | `trackId` | overlay/audio 트랙 삭제. main 트랙은 거부 |
 | `undo` / `redo` | history | — | 마지막 편집(수동 포함) 취소·재실행 |
+| `create_edit_plan` | read | `title`, `rationale?`, `steps[]{tool,input,note?}` (1–50) | 편집 단계를 시험 실행해 미리보기(추가/삭제/변경 클립, 길이 전후)를 만든다. 타임라인·revision·이력 불변. 실패 단계는 `details.failedIndex` |
+| `preview_edit_plan` | read | `planId` | 현재 타임라인 기준으로 다시 시험 실행하고 미리보기 revision 갱신 |
+| `list_edit_plans` | read | — | 열린 프로젝트의 계획과 이력 상태(draft/applied/applied_with_later_edits/undone/rolled_back) |
+| `apply_edit_plan` | history | `planId` | `executeEditBatch` 한 트랜잭션·undo 1단계. 미리보기 이후 타임라인이 바뀌면 `STALE_REVISION`, 이미 적용이면 `CONFLICT` |
+| `rollback_edit_plan` | history | `planId` | 계획이 가장 최근 undo 항목일 때만 undo. 이후 편집이 있으면 `CONFLICT` |
+| `discard_edit_plan` | read | `planId` | 초안만 삭제 |
 
-예정 도구(AI_AGENT_DESIGN.md §5): `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`, `generate_subtitles`, `detect_silence`, `create/preview/apply/rollback_edit_plan`, `save_project`, `render_video` 등.
+예정 도구(AI_AGENT_DESIGN.md §5): `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`, `generate_subtitles`, `detect_silence`, `save_project`, `render_video` 등.
 
 ## 4. 새 도구를 추가하는 방법
 

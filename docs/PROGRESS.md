@@ -2,6 +2,30 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — T2.9 편집 계획 완료
+
+### 완료
+
+- **도구 6개** (`src/agent/plans/`, D-017): `create_edit_plan`(시험 실행 미리보기), `preview_edit_plan`, `list_edit_plans`, `apply_edit_plan`(한 트랜잭션·undo 1단계, 미리보기 이후 변경 시 STALE_REVISION), `rollback_edit_plan`(가장 최근 편집일 때만), `discard_edit_plan`. MCP 도구는 23개(+ `apply_edit_batch`)로 재생성했다.
+- **레지스트리**: 배치 준비/명령 생성을 분리하고 `previewEditBatch`(CommandManager 밖 실행 후 롤백), `register`, `executeEditBatch`의 `onCommand` 추가. `CommandManager.peekUndo/peekRedo` 추가.
+- **검토 UI**: 헤더 AI 버튼에 검토 대기 개수 배지, 팝오버 "편집 계획" 영역(단계·근거·삭제/추가/변경 요약·길이 전후, 적용/버리기/다시 미리보기/되돌리기). ko/en.
+- **AI 지침**: 삭제·구간 제거·3개 초과 편집은 계획 → 미리보기 요약 → 동의 후 적용(시스템 프롬프트와 MCP 지침).
+
+### 검증
+
+- `bun test` **304/304 통과**(편집 계획 9개: 미리보기 무변경, 적용·되돌리기, Ctrl+Z 1단계와 상태 추적, STALE 후 재미리보기, 잘못된 단계 위치, 이후 편집 시 되돌리기 거부, 중복 적용·초안 삭제·프로젝트 분리, 호출자 revision, 적용 중 실패 무변경). 시험 실행 롤백 제거, 미리보기 revision 검사 제거, 되돌리기 최상단 검사 제거의 세 가지 변형을 모두 테스트가 잡는 것을 확인했다.
+- `bun run test:e2e` **18/18 통과**(프로덕션 빌드 포함). `edit-plans.e2e.ts`: MCP 브리지로 계획 제안 → 타임라인·revision 불변, 배지 1 → 팝오버에서 적용 → 되돌리기, 그리고 오래된 계획의 STALE_REVISION(MCP·UI 모두) → 다시 미리보기 → 적용. 스크린샷 확인.
+- `bun run typecheck` 통과, `bunx biome lint src scripts e2e` 오류 0(기존 경고 16/info 4).
+
+### 사용법 (MCP)
+
+- Claude Desktop/Code에서 "앞 3초랑 10~12초 잘라줘"처럼 요청하면 AI가 계획을 만들어 요약을 보여 준다. "적용해"라고 답하거나 편집기 헤더 **AI** 버튼의 편집 계획에서 **적용**을 누른다. 되돌리기는 같은 곳의 **되돌리기** 또는 Ctrl+Z.
+
+### 제한과 다음 작업
+
+- **K-026**: 계획은 탭 메모리 한정, 사용 여부는 AI 지침, 타임라인 위 강조 없음.
+- Phase 2 작업(T2.1~T2.11)이 모두 끝났다. 다음은 DEVELOPMENT_PLAN의 Phase 3(자막·대본·무음 감지)을 세분화하는 것이다. 그 전에 남은 보완으로 K-001 잔여 E2E, K-021 오프라인 빌드가 있다.
+
 ## 2026-12-01 — T2.7 에이전트 루프, T2.8 AI 채팅 패널 완료
 
 ### 완료

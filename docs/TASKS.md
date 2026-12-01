@@ -28,7 +28,7 @@
 | T2.11 | MCP 브리지(구독형 AI 앱 연동): stdio MCP 서버 + 서버 릴레이 + 편집기 탭 연결 | done | T2.3 | D-012, docs/MCP_SETUP.md. 사용자 요청으로 T2.7보다 먼저 진행 |
 | T2.7 | 에이전트 루프(반복 호출, 취소, 진행률) | done | T2.6 | `src/agent/runner/`. D-016. 모의 모델 테스트, 실제 API 호출은 미검증(K-013) |
 | T2.8 | AI 채팅 패널 UI + 작업 이력 | done | T2.7 | 자산 패널 "AI 채팅" 탭, 프로젝트별 세션 대화, 헤더 활동 기록. E2E `agent-chat.e2e.ts`(모의 `/api/agent/turn`). 영속 저장은 K-024 |
-| T2.9 | 편집 계획(create/preview/apply/rollback) | todo | T2.5 | |
+| T2.9 | 편집 계획(create/preview/apply/rollback) | done | T2.5 | `src/agent/plans/`, 도구 6개, 헤더 AI 팝오버 검토 UI. D-017. E2E `edit-plans.e2e.ts` |
 | T2.10 | 편집기 헤더 AI 상태 팝오버: MCP 연결 상태, "Use this tab", 최근 AI 작업, API provider 표시 | done | T2.6, T2.11 | 키 입력 UI는 두지 않음(키는 서버 `.env.local`, D-005). 문구는 ko/en(T1.4) |
 
 ## Phase 3 이후

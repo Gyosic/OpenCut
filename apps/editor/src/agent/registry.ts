@@ -31,12 +31,7 @@ export class AgentToolRegistry {
 	private readonly tools = new Map<string, AnyAgentTool>();
 
 	constructor(tools: AnyAgentTool[]) {
-		for (const tool of tools) {
-			if (this.tools.has(tool.name)) {
-				throw new Error(`Duplicate agent tool name: ${tool.name}`);
-			}
-			this.tools.set(tool.name, tool);
-		}
+		this.register(tools);
 	}
 
 	get(name: string): AnyAgentTool | undefined {
@@ -141,17 +136,138 @@ export class AgentToolRegistry {
 		label,
 		calls,
 		expectedRevision,
+		onCommand,
 	}: {
 		editor: EditorCore;
 		label: string;
 		calls: AgentToolCall[];
 		expectedRevision?: number;
+		/** Receives the history entry's command (used by edit plans for rollback). */
+		onCommand?: (command: AgentTransactionCommand) => void;
 	}): AgentEditBatchResult {
-		const prepared: Array<{
-			tool: EditTool<z.ZodType, unknown>;
-			input: unknown;
-		}> = [];
+		const prepared = this.prepareBatch({ calls });
+		if (!prepared.ok) {
+			return this.batchFailure({
+				editor,
+				label,
+				index: prepared.index,
+				error: prepared.error,
+			});
+		}
 
+		try {
+			assertRevision({ editor, expectedRevision });
+		} catch (error) {
+			return this.batchFailure({ editor, label, index: -1, error });
+		}
+
+		const batch = this.createBatchCommand({
+			editor,
+			label,
+			steps: prepared.steps,
+		});
+		try {
+			editor.command.execute({ command: batch.command });
+		} catch (error) {
+			if (error instanceof AgentNoChange) {
+				return {
+					ok: true,
+					label,
+					outputs: batch.outputs,
+					changed: false,
+					revision: editor.command.getRevision(),
+				};
+			}
+			return this.batchFailure({
+				editor,
+				label,
+				index: batch.currentIndex(),
+				error,
+			});
+		}
+		onCommand?.(batch.command);
+
+		return {
+			ok: true,
+			label,
+			outputs: batch.outputs,
+			changed: true,
+			revision: editor.command.getRevision(),
+		};
+	}
+
+	/**
+	 * Dry-run a batch: apply it, call `inspect` on the resulting state, then
+	 * roll it back. Runs outside the CommandManager, so it leaves no history
+	 * entry and does not change the revision. Synchronous, so the UI never
+	 * renders the intermediate state.
+	 */
+	previewEditBatch<T>({
+		editor,
+		label,
+		calls,
+		inspect,
+	}: {
+		editor: EditorCore;
+		label: string;
+		calls: AgentToolCall[];
+		inspect: () => T;
+	}):
+		| { ok: true; changed: boolean; result?: T; outputs: unknown[] }
+		| (AgentEditBatchResult & { ok: false }) {
+		const prepared = this.prepareBatch({ calls });
+		if (!prepared.ok) {
+			return this.batchFailure({
+				editor,
+				label,
+				index: prepared.index,
+				error: prepared.error,
+			}) as AgentEditBatchResult & { ok: false };
+		}
+		let result: T | undefined;
+		const batch = this.createBatchCommand({
+			editor,
+			label,
+			steps: prepared.steps,
+			afterSteps: () => {
+				result = inspect();
+			},
+		});
+		try {
+			batch.command.execute();
+		} catch (error) {
+			if (error instanceof AgentNoChange) {
+				return { ok: true, changed: false, outputs: batch.outputs };
+			}
+			return this.batchFailure({
+				editor,
+				label,
+				index: batch.currentIndex(),
+				error,
+			}) as AgentEditBatchResult & { ok: false };
+		}
+		batch.command.undo();
+		return { ok: true, changed: true, result, outputs: batch.outputs };
+	}
+
+	/** Adds tools after construction (e.g. tools that need the registry itself). */
+	register(tools: AnyAgentTool[]): void {
+		for (const tool of tools) {
+			if (this.tools.has(tool.name)) {
+				throw new Error(`Duplicate agent tool name: ${tool.name}`);
+			}
+			this.tools.set(tool.name, tool);
+		}
+	}
+
+	private prepareBatch({ calls }: { calls: AgentToolCall[] }):
+		| {
+				ok: true;
+				steps: Array<{ tool: EditTool<z.ZodType, unknown>; input: unknown }>;
+		  }
+		| { ok: false; index: number; error: unknown } {
+		const steps: Array<{ tool: EditTool<z.ZodType, unknown>; input: unknown }> =
+			[];
 		for (const [index, call] of calls.entries()) {
 			try {
 				const tool = this.tools.get(call.name);
@@ -167,25 +283,32 @@ export class AgentToolRegistry {
 						message: `Tool "${call.name}" is not an edit tool and cannot be batched`,
 					});
 				}
-				prepared.push({ tool, input: parseInput({ tool, input: call.input }) });
+				steps.push({ tool, input: parseInput({ tool, input: call.input }) });
 			} catch (error) {
-				return this.batchFailure({ editor, label, index, error });
+				return { ok: false, index, error };
 			}
 		}
+		return { ok: true, steps };
+	}
 
-		try {
-			assertRevision({ editor, expectedRevision });
-		} catch (error) {
-			return this.batchFailure({ editor, label, index: -1, error });
-		}
-
+	private createBatchCommand({
+		editor,
+		label,
+		steps,
+		afterSteps,
+	}: {
+		editor: EditorCore;
+		label: string;
+		steps: Array<{ tool: EditTool<z.ZodType, unknown>; input: unknown }>;
+		afterSteps?: () => void;
+	}) {
 		const outputs: unknown[] = [];
 		let currentIndex = 0;
 		const command = new AgentTransactionCommand({
 			label,
 			body: (tx) => {
 				outputs.length = 0;
-				for (const [index, entry] of prepared.entries()) {
+				for (const [index, entry] of steps.entries()) {
 					currentIndex = index;
 					try {
 						outputs.push(entry.tool.run({ editor, input: entry.input, tx }));
@@ -198,31 +321,10 @@ export class AgentToolRegistry {
 						throw error;
 					}
 				}
+				afterSteps?.();
 			},
 		});
-
-		try {
-			editor.command.execute({ command });
-		} catch (error) {
-			if (error instanceof AgentNoChange) {
-				return {
-					ok: true,
-					label,
-					outputs,
-					changed: false,
-					revision: editor.command.getRevision(),
-				};
-			}
-			return this.batchFailure({ editor, label, index: currentIndex, error });
-		}
-
-		return {
-			ok: true,
-			label,
-			outputs,
-			changed: true,
-			revision: editor.command.getRevision(),
-		};
+		return { command, outputs, currentIndex: () => currentIndex };
 	}
 
 	private success({

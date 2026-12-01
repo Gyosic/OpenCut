@@ -104,6 +104,16 @@ export class CommandManager {
 		return this.revision;
 	}
 
+	/** The command the next undo would revert, if any. */
+	peekUndo(): Command | undefined {
+		return this.history.at(-1)?.command;
+	}
+
+	/** The command the next redo would re-apply, if any. */
+	peekRedo(): Command | undefined {
+		return this.redoStack.at(-1)?.command;
+	}
+
 	canUndo(): boolean {
 		return this.history.length > 0;
 	}

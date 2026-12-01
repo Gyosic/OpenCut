@@ -454,5 +454,140 @@
 			"properties": {},
 			"additionalProperties": false
 		}
+	},
+	{
+		"name": "create_edit_plan",
+		"description": "Propose a multi-step or destructive edit WITHOUT changing the timeline. The steps (edit tool calls, run in order like apply_edit_batch) are dry-run and the result is returned as a preview: clips added, removed and changed, and the duration before/after. Show the user the preview and apply only after they agree. The plan also appears in the editor, where the user can apply or discard it.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 120,
+					"description": "Short name of the change"
+				},
+				"rationale": {
+					"description": "Why these edits, in the user's language",
+					"type": "string",
+					"maxLength": 2000
+				},
+				"steps": {
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tool": {
+								"type": "string",
+								"minLength": 1,
+								"description": "Edit tool name, e.g. remove_time_range"
+							},
+							"input": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {}
+							},
+							"note": {
+								"type": "string",
+								"maxLength": 300
+							}
+						},
+						"required": ["tool", "input"],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": ["title", "steps"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "preview_edit_plan",
+		"description": "Dry-run a draft plan again against the current timeline (e.g. after the user edited) and return the fresh preview. apply_edit_plan requires the timeline to be unchanged since the last preview.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": ["planId"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "list_edit_plans",
+		"description": "Edit plans of the open project (drafts, applied, rolled back), newest last, with their history state.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_edit_plan",
+		"description": "Apply a draft plan as ONE transaction and ONE undo step. Fails with STALE_REVISION if the timeline changed since the plan was previewed (call preview_edit_plan, show the new preview, then apply). If any step fails nothing is changed.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": ["planId"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "rollback_edit_plan",
+		"description": "Revert an applied plan. Allowed only while the plan is still the latest edit in undo history; otherwise returns CONFLICT (later edits would be lost) and the user should undo step by step.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": ["planId"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "discard_edit_plan",
+		"description": "Delete a draft plan the user rejected. Does not touch the timeline.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": ["planId"],
+			"additionalProperties": false
+		}
 	}
 ]

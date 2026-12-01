@@ -23,7 +23,7 @@
 | LLM Provider 인터페이스와 구현 | **구현됨** (T2.6, 실제 API 미검증) | `apps/editor/src/agent/llm/`, `src/app/api/agent/` |
 | 에이전트 루프 (반복, 취소, 진행률) | **구현됨** (T2.7, D-016) | `apps/editor/src/agent/runner/runner.ts`, `http-model.ts` |
 | AI 패널 UI | **구현됨** (T2.8) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
-| 편집 계획 | 예정 (T2.9) | `apps/editor/src/agent/plan.ts` |
+| 편집 계획 | **구현됨** (T2.9, D-017) | `apps/editor/src/agent/plans/` |
 | MCP 브리지 | **구현됨** (T2.11) | `apps/editor/scripts/opencut-mcp.ts`, `src/agent/mcp/`, `src/agent/bridge/`, `src/app/api/agent/bridge/` |
 
 ## 3. 안전성 설계 (프롬프트 §5.4 대응)
@@ -39,7 +39,7 @@
 | 충돌 감지 | `expectedRevision` → `STALE_REVISION` | 구현, 테스트 |
 | 진행률, 장시간 작업 취소 | `runAgent`의 AbortSignal과 `onEvent`(model_request/assistant/tool_result). 중지 시 실행하지 않은 도구 호출엔 CANCELLED 결과 | 구현(T2.7) |
 | 중복 작업 방지 | 채팅 실행 중에는 새 요청을 거부(보내기 버튼 → 중지 버튼). 사용자가 그 사이 편집하면 revision 불일치로 STALE_REVISION | 구현(T2.8) |
-| 편집 계획 미리보기, 사용자 확인 | 파괴적 도구(삭제·구간 제거)가 일정 규모를 넘으면 계획 모드로 전환 | 예정 |
+| 편집 계획 미리보기, 사용자 확인 | 프롬프트 규칙: 삭제·구간 제거·3개 초과 편집은 `create_edit_plan` → 미리보기 요약 → 동의 후 적용. 편집기 헤더 AI 팝오버에서 적용/버리기/되돌리기 | 구현(T2.9). 강제가 아닌 지침이다(K-026) |
 | 작업 로그 | 헤더 최근 AI 도구 실행 30건(MCP+채팅), 채팅 대화 기록(세션 한정) | 구현. 대화 영속 저장은 미구현(K-024) |
 
 ## 4. LLM Provider (T2.6 구현, D-011)
@@ -74,7 +74,7 @@
 | 단계 | 도구 |
 |---|---|
 | 2차 (Phase 2) | `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`(blur), `seek`, `select_clips` |
-| 편집 계획 | `create_edit_plan`(검증된 호출 목록 + 근거), `preview_edit_plan`, `apply_edit_plan`(`executeEditBatch`), `rollback_edit_plan`(undo) |
+| 편집 계획 (구현됨) | `create_edit_plan`, `preview_edit_plan`, `list_edit_plans`, `apply_edit_plan`, `rollback_edit_plan`, `discard_edit_plan` |
 | Phase 3 | `generate_subtitles`(Whisper), `get_transcript`, `detect_silence`, `remove_transcript_words` |
 | Phase 4 | `draw_overlay`, `add_graphic`, `apply_mosaic`, `track_object`, `add_sound_effect`, `add_background_music`(ducking), `generate_voiceover` |
 | Phase 5 | `analyze_video`, `detect_scenes`, `find_highlights` |
