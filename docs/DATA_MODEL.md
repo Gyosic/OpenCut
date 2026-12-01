@@ -1,0 +1,63 @@
+# 프로젝트 데이터 모델
+
+타입 정의는 `apps/editor/src/project/types.ts`, `src/timeline/types.ts`, `src/services/storage/types.ts`에 있다.
+
+## 1. 현재 구조 (classic, 스키마 버전 28)
+
+```text
+TProject
+├─ metadata: { id, name, thumbnail?, duration, createdAt, updatedAt }
+├─ settings: { fps: FrameRate{numerator,denominator}, canvasSize, canvasSizeMode,
+│              originalCanvasSize, background(color|blur) }
+├─ scenes: TScene[]            (main scene 1개 + 추가 씬)
+│   └─ TScene { id, name, isMain, bookmarks[], tracks: SceneTracks }
+│       └─ SceneTracks { overlay: (Video|Text|Graphic|Effect)Track[], main: VideoTrack, audio: AudioTrack[] }
+│           └─ elements: TimelineElement[]
+├─ currentSceneId
+├─ timelineViewState?: { zoomLevel, scrollLeft, playheadTime }
+└─ version: 28
+```
+
+### 타임라인 요소 공통 필드
+
+| 필드 | 의미 | 좌표계 |
+|---|---|---|
+| `startTime` | 타임라인 위 시작 | 타임라인 시간 |
+| `duration` | 타임라인 위 길이 (배속 반영) | 타임라인 시간 |
+| `trimStart` / `trimEnd` | 소스 앞뒤에서 잘라낸 양 | **소스 시간** |
+| `sourceDuration?` | 소스 전체 길이 | 소스 시간 |
+| `retime?` | `{ rate, maintainPitch }` (video/audio) | — |
+| `animations?` | 키프레임 (요소 시작 기준 상대 시간) | 요소 로컬 시간 |
+
+- 모든 시간은 `MediaTime`(정수 tick)이다. `TICKS_PER_SECOND`는 `opencut-wasm`에 정의되어 있다. 타임라인 시간과 소스 시간은 같은 tick 단위지만 **의미가 다른 좌표계**다. 소스 위치는 `trimStart + clipTime × rate`이고 `retime/`가 계산한다.
+- 프레임 정렬은 프로젝트 `fps`(유리수) 기준이다. VFR 소스는 디코더(mediabunny)가 타임스탬프로 처리한다. 검증은 KNOWN_ISSUES K-004.
+- 요소 타입: `video`, `image`, `audio`(upload|library), `text`, `sticker`, `graphic`, `effect`.
+
+### 저장
+
+| 데이터 | 저장소 |
+|---|---|
+| 프로젝트 JSON(씬, 설정) | IndexedDB |
+| 미디어 메타데이터 | IndexedDB |
+| 미디어 파일 바이트 | OPFS(원본 복사본, 비파괴) |
+| 파형, 비디오 프레임 캐시 | 메모리, 서비스 캐시 |
+| UI 설정, 단축키 | localStorage |
+
+- 자동 저장: `SaveManager`가 scenes/timeline 변경을 구독하고 800ms 디바운스로 저장한다.
+- 마이그레이션: `services/storage/migrations/` v0→v28. 변환 함수마다 테스트가 있다. 스키마를 바꿀 때는 **새 버전 번호와 transformer, 테스트를 함께 추가**한다.
+
+## 2. 추가 예정 데이터 (설계)
+
+모든 신규 필드는 optional로 추가하고, 마이그레이션은 버전만 올리는 no-op 변환으로 처리해 기존 프로젝트와 호환을 유지한다.
+
+| 데이터 | 위치(안) | 비고 |
+|---|---|---|
+| 전사(STT) 결과 | `project.analysis.transcripts[mediaId]` = `{ model, modelVersion, language, segments[{start,end,text,words[{start,end,text,confidence}]}] }` | 소스 시간 기준이라 편집해도 재사용 가능. 미디어 해시로 캐시 키 |
+| 미디어 분석 결과 | `project.analysis.items[]` = `{ id, mediaId, kind, start, end, label, data, confidence, model, modelVersion, createdAt }` | §4.9 요구 필드. 소스 시간 기준 |
+| 객체 추적 | `analysis.items(kind: "track")`의 `data.keyframes[{t, box}]` | 모자이크 요소가 참조 |
+| AI 작업 이력 | `project.agent.history[]` = `{ id, request, toolCalls[{name,input,result}], revisionBefore, revisionAfter, status, createdAt }` | API 키, 응답 원문 저장 안 함 |
+| AI 편집 계획 | `project.agent.plans[]` = `{ id, baseRevision, steps[{tool,input,reason}], status }` | |
+| 사용자 프리셋 | IndexedDB 별도 스토어 `presets` | 프로젝트 간 공유 |
+| 렌더 설정 | `project.settings.export?` | |
+
+전사와 분석 결과는 **소스 시간**으로 저장하고, 화면에 보일 때 타임라인 시간으로 사상한다. 그래서 클립을 자르거나 옮겨도 다시 분석할 필요가 없다.

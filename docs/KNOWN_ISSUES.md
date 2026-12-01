@@ -1,0 +1,16 @@
+# 알려진 문제 및 기술 부채
+
+| ID | 내용 | 영향 | 대응 |
+|---|---|---|---|
+| K-001 | 브라우저 E2E 미실시. classic UI 기능(가져오기, 재생, 내보내기 등)은 빌드·단위 테스트만 확인함 | 실제 동작 회귀 여부 불명 | T1.2 Playwright 하네스 |
+| K-002 | `SplitElementsCommand`/`InsertElementCommand`의 redo가 새 UUID를 만든다. 일반 redo에서도 선택 ID가 바뀔 수 있다 | 에이전트 트랜잭션은 redo 때 본문을 다시 실행해 대응함 | 필요 시 ID를 고정하도록 명령 개선 |
+| K-003 | `InsertElementCommand`가 첫 미디어를 넣을 때 바꾸는 프로젝트 설정(canvas, fps)은 `pushHistory: false`라 undo로 복원되지 않는다 (classic 동작) | 첫 삽입을 undo해도 캔버스 크기가 유지됨 | 검토 후 수정 |
+| K-004 | 가변 프레임레이트(VFR) 소스 정확도 미검증 | 싱크 오차 가능 | Phase 6 테스트 |
+| K-005 | `onnxruntime-node`, `protobufjs` postinstall이 bun 신뢰 정책으로 차단됨 | 브라우저 STT에는 영향 없음. Node 측 transformers 사용 시 필요 | 필요해지면 `bun pm trust` |
+| K-006 | 스티커 제공자(Iconify 등)의 아이콘 세트별 라이선스 차이 | 배포물 라이선스 표기 필요 | 배포 전 점검 |
+| K-007 | `src/blog/query.ts`에 업스트림 Marble 워크스페이스 기본 키가 하드코딩되어 있어 블로그 페이지가 업스트림 CMS를 조회함 | 개인 데스크톱 앱에서는 불필요한 네트워크 요청 | 편집기 전용 빌드에서 마케팅 페이지 정리 시 제거 |
+| K-008 | Biome 경고 16건 (classic 기존 코드) | 없음 | 해당 파일을 수정할 때 정리 |
+| K-009 | 영어 하드코딩 UI, i18n 인프라 없음 | 한국어 UI 미지원 | T1.4 |
+| K-010 | `BatchCommand`는 부분 실패 시 롤백하지 않음 (classic) | 기존 UI 경로 한정 | AI 경로는 `AgentTransactionCommand` 사용. 기존 사용처 점검 필요 |
+| K-011 | rewrite 스캐폴드(`apps/web`, `apps/desktop`)는 미사용이지만 CI(`moon ci`) 대상이고, 이 환경에는 Rust 툴체인이 없어 데스크톱 빌드 미검증 | CI 시간 증가 | 업스트림 병합 정책 결정 시 정리 |
+| K-012 | 내보내기 옵션이 mp4/webm과 품질 4단계뿐 (해상도, FPS, 코덱, 비트레이트, MOV 없음) | §9 요구 미충족 | Phase 1~6 |

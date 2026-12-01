@@ -1,0 +1,147 @@
+# 기능 구현 상태 매트릭스
+
+상태 정의:
+
+- **IMPLEMENTED**: 구현되어 있고 실제 동작을 확인했다
+- **PARTIAL**: 일부만 구현되었거나 보완이 필요하다
+- **MISSING**: 구현되어 있지 않다
+- **BROKEN**: 구현되었지만 정상 동작하지 않는다
+- **UNVERIFIED**: 코드는 있으나 실제 동작(브라우저 E2E)을 확인하지 못했다
+
+> 2026-12-01 기준이다. classic 편집기의 UI 기능은 빌드와 단위 테스트만 확인했고 브라우저 E2E는 아직 수행하지 않았다. 그래서 코드가 있는 UI 기능은 대부분 UNVERIFIED로 분류했다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
+> "근거" 열은 `apps/editor/src` 기준 경로다.
+
+## 4.1 기본 영상 편집
+
+| 기능 | 상태 | 근거 / 비고 |
+|---|---|---|
+| 영상·이미지·오디오 가져오기 | UNVERIFIED | `core/managers/media-manager.ts`, `media/`, OPFS 저장 |
+| 멀티트랙 타임라인 | UNVERIFIED | `timeline/` (main/overlay/audio 트랙, 5개 트랙 타입) |
+| 자르기(트림)·분할 | UNVERIFIED | `SplitElementsCommand`, 트림 컨트롤러. 분할 로직은 단위 테스트 있음 |
+| 영상 병합 | MISSING | 인접 클립 결합 명령 없음 |
+| 구간 삭제 | PARTIAL | 요소 단위 삭제만 가능(`DeleteElementsCommand`). 시간 범위 삭제는 분할 2회 + 삭제로 조합해야 함 |
+| Ripple Delete | UNVERIFIED | `ripple/`, `CommandManager.isRippleEnabled` |
+| 복사·붙여넣기 | UNVERIFIED | `clipboard/`, `PasteCommand` |
+| 클립 이동·순서 변경 | UNVERIFIED | `MoveElementCommand`, placement 테스트 있음 |
+| 드래그 앤 드롭 | UNVERIFIED | `timeline/controllers/drag-drop-controller.ts` |
+| 타임라인 확대·축소 | UNVERIFIED | timeline view state(zoomLevel) |
+| 스냅 | UNVERIFIED | `timeline/snap*`, 마스크 스냅 테스트 있음 |
+| 프레임 단위 탐색 | UNVERIFIED | `fps/`, `wasm` roundToFrame, 단축키 |
+| 영상 크롭 | MISSING | 크롭 파라미터 없음. 사각형 마스크로 대체만 가능 |
+| 확대·축소(scale) | UNVERIFIED | `Transform.scaleX/scaleY` |
+| 회전·반전 | PARTIAL | 회전 있음(`Transform.rotate`). 반전은 음수 scale로만 가능하고 전용 UI 없음 |
+| 위치·크기 조절 | UNVERIFIED | 미리보기 변형 핸들 |
+| 화면 비율 변경 | UNVERIFIED | `canvas/sizes.ts` 프리셋(16:9, 9:16, 1:1, 4:3) + 사용자 정의 |
+| 배속 | UNVERIFIED | `retime/` (단위 테스트 있음), 피치 유지 옵션 |
+| 역재생 | MISSING | |
+| 화면 정지(프리즈 프레임) | MISSING | |
+| PIP | PARTIAL | overlay 비디오 트랙과 변형으로 구성 가능. 전용 기능 없음 |
+| 영상·오디오 분리 | UNVERIFIED | `ToggleSourceAudioSeparationCommand` |
+| 키프레임 애니메이션 | UNVERIFIED | `animation/` (단위 테스트 있음), 그래프 에디터 |
+| 화면 전환 효과 | MISSING | |
+| 영상 필터 | PARTIAL | 효과 레지스트리에 가우시안 블러 1종만 있음 |
+| 색상·밝기 보정 | MISSING | |
+| 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |
+| 실행 취소·다시 실행 | UNVERIFIED | `CommandManager` |
+| 키보드 단축키 | UNVERIFIED | `actions/keybindings*`, 사용자 재지정 가능 |
+| 프로젝트 저장·불러오기 | UNVERIFIED | IndexedDB 자동 저장, 마이그레이션 v0→v28(단위 테스트 있음). 파일 내보내기/가져오기 없음 |
+
+## 4.2 오디오 편집
+
+| 기능 | 상태 | 근거 / 비고 |
+|---|---|---|
+| 배경음악·효과음 삽입 | PARTIAL | 사용자 파일 가져오기 가능. Freesound 검색은 API 키가 필요함(선택) |
+| 오디오 트랙 관리 | UNVERIFIED | audio 트랙 |
+| 파형 표시 | UNVERIFIED | `services/waveform-cache`, wavesurfer |
+| 음량 조절·음소거 | UNVERIFIED | element volume/muted, 트랙 mute |
+| 페이드 인/아웃 | MISSING | 볼륨 키프레임 가능 여부 확인 필요 |
+| 오디오 믹싱 | PARTIAL | 다중 트랙 합성은 되지만 믹서 UI 없음 |
+| 음량 정규화 | MISSING | |
+| 배경 소음 감소 | MISSING | |
+| 음성 강조 | MISSING | |
+| 음성 기반 BGM 자동 볼륨(ducking) | MISSING | |
+| 효과음 추천·AI 자동 삽입 | MISSING | |
+
+## 4.3 그래픽·CG·자유 그리기
+
+| 기능 | 상태 | 근거 / 비고 |
+|---|---|---|
+| 자유 그리기·펜·형광펜·지우개 | MISSING | |
+| 직선·곡선·화살표 | MISSING | 커스텀 마스크 경로(베지어)는 있지만 그래픽 객체가 아님 |
+| 사각형·원 | UNVERIFIED | `graphics/definitions` rectangle, ellipse, polygon, star |
+| 강조 표시 | MISSING | |
+| 텍스트 | UNVERIFIED | TextElement (배경, 정렬, 폰트) |
+| 말풍선 | MISSING | |
+| 이미지 오버레이 | UNVERIFIED | ImageElement on overlay track |
+| 스티커 | UNVERIFIED | `stickers/` (Iconify 등 제공자) |
+| GIF | UNVERIFIED | 이미지 디코딩 경로 확인 필요 |
+| 모션 그래픽·그래픽 애니메이션 | PARTIAL | 키프레임으로 가능. 프리셋 없음 |
+| 위치·크기·회전·투명도 | UNVERIFIED | Transform + opacity |
+| 표시 시작·종료 시간 | UNVERIFIED | 타임라인 요소 |
+| 키프레임 이동 | UNVERIFIED | |
+| 객체 추적 그래픽 | MISSING | |
+
+## 4.4 자동 자막
+
+| 기능 | 상태 | 근거 / 비고 |
+|---|---|---|
+| 한국어 음성 인식 | PARTIAL | Whisper는 한국어를 지원하지만 언어 목록에 `ko`가 없음(자동 감지로만 가능) |
+| 다국어 음성 인식 | UNVERIFIED | 9개 언어 + auto |
+| 문장별 타임스탬프 | UNVERIFIED | Whisper 청크 단위 |
+| 단어별 타임스탬프 | MISSING | `return_timestamps: true`(청크)만 사용 |
+| 자동 자막 생성 | UNVERIFIED | `transcription/`, `services/transcription/worker.ts` |
+| 자동 줄바꿈 | PARTIAL | `transcription/caption.ts` 청크 분할 |
+| 자막 내용·시간 수정 | UNVERIFIED | TextElement 편집, 트림 |
+| 자막 분할·병합 | PARTIAL | 분할은 일반 분할로 가능, 병합은 없음 |
+| 검색·일괄 수정 | MISSING | |
+| 스타일 일괄 적용 | MISSING | 다중 선택 속성 편집 여부 확인 필요 |
+| 폰트·크기·색·위치 | UNVERIFIED | |
+| 배경·외곽선·그림자 | PARTIAL | 배경 있음. 외곽선·그림자 없음 |
+| 단어별 강조·자막 애니메이션 | MISSING | |
+| SRT·VTT 가져오기 | PARTIAL | SRT/ASS 가져오기 있음(`subtitles/`). VTT 없음 |
+| SRT·VTT 내보내기 | MISSING | |
+| 번역·AI 오타 수정·화자 구분 | MISSING | |
+| 인식 결과 캐싱 | MISSING | |
+
+## 4.5 텍스트 기반 편집 / 4.6 무음 편집 / 4.7 모자이크 / 4.8 나레이션 / 4.9 분석 / 4.10 자동 편집
+
+| 기능 군 | 상태 | 비고 |
+|---|---|---|
+| 대본 표시·대본 기반 삭제·복원 | MISSING | 단어 타임스탬프가 전제 조건 |
+| 반복·추임새·말실수 탐지 | MISSING | |
+| 무음 감지·VAD·일괄 제거 | MISSING | |
+| 수동 모자이크·블러 | PARTIAL | 블러 효과 + 마스크 조합으로 영역 블러 가능. 픽셀화(모자이크) 효과 없음 |
+| 얼굴·번호판·객체 감지·추적 | MISSING | |
+| TTS 나레이션 | MISSING | |
+| 장면·내용 분석 | MISSING | |
+| 편집안 생성·미리보기·적용 | MISSING | |
+
+## 5. AI 에이전트
+
+| 기능 | 상태 | 비고 |
+|---|---|---|
+| 대화형 편집, 채팅 UI | MISSING | Phase 2 |
+| 통합 편집 명령 API | PARTIAL | Command 체계는 있음. 도구 스키마·검증·트랜잭션 계층이 없음 |
+| 트랜잭션·롤백 | MISSING | `BatchCommand`는 부분 실패 시 롤백하지 않음 |
+| 프로젝트 revision·충돌 검증 | MISSING | |
+| Provider 추상화(LLM/Vision/STT/TTS/Detect) | MISSING | |
+| MCP | MISSING | |
+
+## 6. UI
+
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| 미디어 라이브러리·미리보기·속성·타임라인 | UNVERIFIED | |
+| 한국어 UI | MISSING | i18n 인프라 없음, 문자열 하드코딩(영어) |
+| AI 패널·편집 계획·작업 이력 | MISSING | |
+| 내보내기 화면 | PARTIAL | mp4/webm, 품질 4단계. 해상도·FPS·코덱·비트레이트·MOV 선택 없음 |
+| 모델·API 설정 화면 | MISSING | |
+
+## 9. 처리·성능
+
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| 자동 저장 | UNVERIFIED | SaveManager 디바운스 |
+| 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
+| 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음 |
+| 데스크톱 설치형 패키징 | MISSING | DECISIONS D-004 |

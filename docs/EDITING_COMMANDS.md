@@ -1,0 +1,96 @@
+# 공통 편집 명령 인터페이스
+
+수동 UI와 AI 에이전트는 **같은 Command 계층**을 쓴다. 이 문서는 두 경로의 진입점과 규칙을 정리한다.
+
+```text
+UI 입력/단축키 ─► actions/ ─► TimelineManager 등 ─┐
+                                                  ├─► Command ─► CommandManager.execute ─► history
+AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘           (revision++, ripple, reactors)
+                 (스키마 검증, 트랜잭션, revision 검사)
+```
+
+## 1. Command 계층 (`apps/editor/src/commands/`)
+
+| 규칙 | 설명 |
+|---|---|
+| 형태 | `execute(): CommandResult \| undefined`, `undo()`, `redo()`(기본은 `execute()` 재호출) |
+| 상태 저장 | 대부분 실행 직전 `SceneTracks` 스냅샷을 저장하고 undo 때 복원한다 |
+| 선택 영역 | 결과의 `selection` 패치를 `CommandManager`가 적용하고 undo 때 복원한다 |
+| 리플 | `CommandManager.isRippleEnabled`이면 실행 후 트랙별 리플을 적용한다. `Command.handlesRipple === true`인 명령은 제외한다(신규) |
+| revision | `execute`/`push`/`undo`/`redo`/`clear`마다 `CommandManager.getRevision()`이 증가한다(신규) |
+| 주의 | `SplitElementsCommand`, `InsertElementCommand`는 실행할 때마다 새 UUID를 만든다. 그래서 redo하면 ID가 바뀐다 |
+| 주의 | `InsertElementCommand`는 배치에 실패해도 예외 없이 no-op으로 끝난다. 호출자가 결과를 확인해야 한다 |
+| 주의 | 빈 overlay/audio 트랙은 reactor가 명령 실행 직후 제거한다. 그래서 단독 `AddTrackCommand`는 효과가 없다 |
+
+## 2. 에이전트 도구 계층 (`apps/editor/src/agent/`)
+
+| 파일 | 역할 |
+|---|---|
+| `types.ts` | `ReadTool` / `EditTool` / `HistoryTool`, 결과 타입, `define*Tool` 헬퍼 |
+| `registry.ts` | `AgentToolRegistry`: `definitions()`(JSON Schema), `execute()`, `executeEditBatch()` |
+| `transaction.ts` | `AgentTransactionCommand`: 하위 명령 묶음. 실패 시 역순 롤백, 변경이 없으면 기록하지 않음 |
+| `errors.ts` | `AgentToolError(code)`, `AgentNoChange` |
+| `state.ts` | 프로젝트·트랙·클립 조회, 존재 검증, 모델용 직렬화 |
+| `time.ts` | 초 ↔ 프레임 정렬 `MediaTime` 변환 (D-008) |
+| `tools/` | 도구 구현 |
+
+### 실행 흐름
+
+1. `registry.execute({ editor, call: { name, input }, expectedRevision? })`
+2. zod 스키마로 입력을 검증한다. 실패하면 `INVALID_INPUT`.
+3. `expectedRevision`이 현재 값과 다르면 `STALE_REVISION`.
+4. 도구 종류별로 처리한다.
+   - `read`: 바로 실행하고 결과를 반환한다.
+   - `history`: `editor.command.undo()/redo()`를 호출한다.
+   - `edit`: `AgentTransactionCommand`로 감싸 `editor.command.execute()`를 호출한다. 결과는 history 한 항목이 된다.
+5. 결과 형식:
+   - 성공: `{ ok: true, tool, output, changed, revision }`
+   - 실패: `{ ok: false, tool, error: { code, message, details? }, revision }`
+
+`executeEditBatch({ label, calls })`는 여러 edit 호출을 **하나의 트랜잭션**으로 실행한다. 편집 계획 적용과 복합 명령에 쓴다. 입력을 모두 먼저 검증하고, 하나라도 실패하면 전체를 롤백한 뒤 `failedIndex`를 반환한다.
+
+### 오류 코드
+
+| 코드 | 의미 |
+|---|---|
+| `INVALID_INPUT` | 스키마 위반 (형식, 범위, 필수 필드) |
+| `NOT_FOUND` | 클립, 트랙, 미디어 ID가 없음 |
+| `OUT_OF_RANGE` | 시간이나 값이 허용 범위를 벗어남 (예: 클립 밖 분할 지점) |
+| `CONFLICT` | 겹침, 트랙 타입 불일치, 배치 실패 |
+| `STALE_REVISION` | 읽은 뒤 타임라인이 바뀜 |
+| `NO_PROJECT` | 열린 프로젝트 없음 |
+| `UNSUPPORTED` | 이 클립·트랙 타입에 적용 불가 |
+| `UNKNOWN_TOOL`, `INTERNAL` | 알 수 없는 도구, 내부 오류 |
+
+## 3. 도구 목록 (구현됨)
+
+시간 입출력 단위는 모두 **초**다. 편집 도구는 각각 undo 1단계다.
+
+| 도구 | 종류 | 입력 | 부작용 |
+|---|---|---|---|
+| `get_project_state` | read | — | 없음. `revision` 포함 |
+| `get_timeline` | read | — | 없음 |
+| `get_media_assets` | read | — | 없음 |
+| `get_selected_clips` | read | — | 없음 |
+| `get_current_playhead` | read | — | 없음 |
+| `split_clip` | edit | `clipId`, `time` | 클립 1개를 둘로 나눔. 오른쪽 조각에 새 ID |
+| `split_at_time` | edit | `time`, `trackIds?` | 해당 시각을 지나는 모든 클립 분할 |
+| `delete_clips` | edit | `clipIds[]`, `ripple=false` | 클립 삭제. ripple이면 같은 트랙 뒤 클립을 당김 |
+| `remove_time_range` | edit | `start`, `end`, `trackIds?`, `closeGap=true` | 경계 분할 → 내부 삭제 → 이후 클립 당김(모든 대상 트랙 동시, 싱크 유지) |
+| `move_clip` | edit | `clipId`, `start`, `trackId?` | 겹침이나 타입 불일치면 `CONFLICT` |
+| `set_clip_speed` | edit | `clipId`, `rate`(0.01–5), `maintainPitch=true`, `ripple=true` | 길이 변경. ripple이면 뒤 클립을 따라 이동 |
+| `set_clip_properties` | edit | `clipId`, `volume`/`muted`/`opacity`/`hidden`/`position`/`scale`/`rotation` | 타입별 적용 가능 여부 검증 |
+| `add_text` | edit | `text`, `start`, `duration`, 스타일, `trackId?` | 텍스트(자막) 클립 추가 |
+| `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
+| `remove_track` | edit | `trackId` | overlay/audio 트랙 삭제. main 트랙은 거부 |
+| `undo` / `redo` | history | — | 마지막 편집(수동 포함) 취소·재실행 |
+
+예정 도구(AI_AGENT_DESIGN.md §5): `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`, `generate_subtitles`, `detect_silence`, `create/preview/apply/rollback_edit_plan`, `save_project`, `render_video` 등.
+
+## 4. 새 도구를 추가하는 방법
+
+1. `tools/`에 `defineEditTool({ name, description, input: z.object(...), run })`을 작성한다.
+2. `run` 안에서는 `requireTracks/requireElement`로 존재를 검증하고, 상태 변경은 **반드시 `tx.run(new XxxCommand(...))`** 으로 한다. `editor.timeline.*`처럼 history를 직접 쓰는 API를 호출하지 않는다.
+3. 아무것도 바뀌지 않는 정상 상황에서는 `throw new AgentNoChange(msg)`를 던진다.
+4. `tools/index.ts`의 `DEFAULT_AGENT_TOOLS`에 등록한다.
+5. `__tests__/agent-tools.test.ts`에 헤드리스 `EditorCore` 기반 테스트(성공, 실패 코드, undo)를 추가한다.

@@ -1,0 +1,63 @@
+# 기술 결정 기록 (Decision Log)
+
+각 항목은 결정, 근거, 검토한 대안, 상태를 기록한다. 결정을 뒤집을 때는 항목을 지우지 말고 새 항목을 추가해 이전 항목을 대체(Superseded)로 표시한다.
+
+---
+
+## D-001. classic 편집기를 `apps/editor`로 복원해 개발 기반으로 삼는다
+
+- 날짜: 2026-12-01 / 상태: **승인됨 (사용자 결정)**
+- 배경: `main`은 OpenCut rewrite 스캐폴드라 편집 기능이 없다. 기능을 갖춘 classic 편집기(MIT)는 저장소 히스토리 `d6622dc6`에 있다.
+- 결정: classic `apps/web`을 원본 그대로 `apps/editor`에 복원한 뒤(커밋 `af9531bb`) 그 위에서 개발한다. rewrite 스캐폴드(`apps/web`, `apps/desktop`, `apps/api`, `crates/`)는 수정하지 않고 둔다.
+- 근거: 프롬프트의 "기존 기능 최대 재사용"과 "편집 명령 체계 우선 활용"을 만족하는 유일한 코드다. Command/undo, 타임라인, 키프레임, 마스크, 로컬 Whisper, 내보내기, 저장 마이그레이션이 이미 있다.
+- 대안:
+  - (a) rewrite(Rust/GPUI) 위에 새로 개발: 편집 엔진 전체를 처음부터 만들어야 하므로 기각.
+  - (b) `apps/web` 교체: 업스트림 rewrite와 계속 충돌하므로 기각.
+- 영향: 업스트림 rewrite를 병합해도 `apps/editor`와는 충돌하지 않는다. 업스트림의 향후 Rust 코어로 이전하는 것은 별도 결정 사항이다.
+
+## D-002. 직접 의존성을 classic lockfile 해석 버전으로 고정한다
+
+- 날짜: 2026-12-01 / 상태: 적용
+- 근거: `^` 범위가 최신으로 풀리면서 better-auth 1.7, TypeScript 6 등이 설치되어 타입과 빌드가 깨졌다. 검증된 버전 조합을 재현한다.
+- 영향: 업그레이드는 개별 PR로 진행하고 테스트와 빌드로 검증한다. `apps/editor/bun.lock`을 커밋한다.
+
+## D-003. 호스팅 서비스(계정, DB, Redis, CMS, Freesound)는 선택 사항이다
+
+- 날짜: 2026-12-01 / 상태: 적용
+- 근거: 원칙 9(로컬 우선)와 10(외부 서비스는 선택)에 따른다. env가 없으면 빌드 자체가 실패했다.
+- 결정: env 스키마를 optional로 바꾼다. 미설정 시 해당 API는 503을 반환하고, rate limit은 동작하지 않는다(no-op).
+
+## D-004. 데스크톱 패키징: Electron 권장 (확정 보류)
+
+- 날짜: 2026-12-01 / 상태: **제안 — 사용자 확인 필요**
+- 근거: 편집기는 WebCodecs, WebGPU, OPFS에 의존한다.
+  - Electron은 Chromium을 내장하므로 모든 OS에서 이 API를 보장한다. Next `output: "standalone"` 서버를 메인 프로세스에서 띄울 수 있다. 로컬 Python/FFmpeg 사이드카를 실행하기도 쉽다.
+  - Tauri는 OS 웹뷰를 쓴다. Linux(WebKitGTK)와 macOS(WKWebView)는 WebCodecs와 WebGPU 지원이 불완전해서 렌더링·내보내기가 저하 모드로 떨어진다.
+- 대안: rewrite의 GPUI 네이티브 앱은 편집기 전체를 다시 구현해야 하므로 기각. 브라우저 전용 PWA는 로컬 사이드카(FFmpeg, Python 분석) 연동이 어렵다.
+- 진행: Phase 1 후반(T1.6)에 Electron 셸 PoC를 만든 뒤 확정한다.
+
+## D-005. AI 에이전트: 도구 실행은 브라우저, LLM 호출은 로컬 서버가 프록시한다
+
+- 날짜: 2026-12-01 / 상태: 적용 (Phase 2)
+- 결정:
+  - 에이전트 도구는 `EditorCore`가 사는 브라우저(렌더러 프로세스)에서 같은 Command API로 실행한다.
+  - LLM 호출은 Next 서버 라우트(`/api/agent/*`)를 거친다. API 키는 서버 측 로컬 설정에만 두고 브라우저 번들, 로그, 프로젝트 데이터에 넣지 않는다.
+- 근거: 편집 상태는 브라우저 메모리에 있다. 키를 클라이언트에 노출하지 않는다(시나리오 14). 데스크톱(Electron)에서는 이 서버가 로컬에서 돌므로 로컬 우선이 유지된다.
+- 대안: 브라우저에서 직접 호출하면 키가 노출되므로 기각. 서버에서 도구를 실행하려면 상태 동기화가 필요해 복잡하므로 기각.
+
+## D-006. AI 작업 하나 = undo 히스토리 항목 하나 (트랜잭션 + 롤백)
+
+- 날짜: 2026-12-01 / 상태: 적용 (Phase 2)
+- 결정: 에이전트의 편집 묶음을 `AgentTransactionCommand`로 감싸 한 번에 실행한다. 중간에 실패하면 이미 실행한 하위 명령을 역순으로 undo한 뒤 오류를 보고한다. 성공하면 history에 한 항목으로 남아 Ctrl+Z 한 번으로 취소된다.
+- 근거: 원칙 8(AI 작업 취소)과 5.4(부분 실패 롤백)를 따른다. 기존 `BatchCommand`는 실패 시 롤백하지 않는다.
+
+## D-007. 객체 감지 모델은 AGPL 계열을 배제한다
+
+- 날짜: 2026-12-01 / 상태: 지침 (Phase 4에서 확정)
+- 결정: Ultralytics YOLOv5/v8/v11(AGPL-3.0)은 쓰지 않는다.
+- 후보: MediaPipe Face Detector(Apache-2.0), YOLOX(Apache-2.0), RT-DETR(Apache-2.0). 모두 ONNX Runtime(MIT)으로 실행한다.
+
+## D-008. 에이전트 도구의 시간 단위는 "초(실수)"이고 내부는 프레임 정렬 tick이다
+
+- 날짜: 2026-12-01 / 상태: 적용 (Phase 2)
+- 근거: LLM은 tick 단위를 다루기 어렵다. 입력받은 초를 `mediaTimeFromSeconds`로 tick으로 바꾸고 프로젝트 FPS 프레임 경계로 반올림한다. 출력도 초 단위로 보고한다.
