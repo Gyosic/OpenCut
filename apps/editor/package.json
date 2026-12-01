@@ -19,6 +19,7 @@
     "test": "bun test",
     "agent:tools": "bun --preload ./test/wasm-esm-plugin.ts --preload ./test/canvas-polyfill.ts scripts/generate-agent-tool-definitions.ts",
     "mcp": "bun scripts/opencut-mcp.ts",
+    "mcp:claude": "bun scripts/register-claude-mcp.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

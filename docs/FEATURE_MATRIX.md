@@ -129,7 +129,7 @@
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·채팅 UI는 T2.7/T2.8에서 구현 |
 | Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
-| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Desktop/Codex 설정은 미검증 |
+| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Code는 `bun run mcp:claude`로 user 범위 등록·연결 확인. Claude Desktop/Codex 설정은 미검증 |
 
 ## 6. UI
 

@@ -2,6 +2,13 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — Claude Code(CLI) MCP 등록 스크립트
+
+- `bun run mcp:claude`(`scripts/register-claude-mcp.ts`): bun과 서버 스크립트 절대 경로로 `claude mcp add --scope user`를 실행한다. `--local`, `--print`, `OPENCUT_URL`(루프백만) 지원. 같은 범위의 기존 항목은 교체. 인자 생성은 `src/agent/mcp/claude-cli.ts`, 단위 테스트 2개.
+- 이 PC에서 user 범위로 등록하고, 저장소 밖 폴더에서 `claude mcp get opencut`이 "User config · ✔ Connected"임을 확인했다. 기존 local 범위 등록은 그대로 둔다.
+- MCP_SETUP.md: CLI 등록, `claude -p` 일회 실행(`--allowedTools`), 무엇을 켜 두어야 하는지(편집기 서버+탭, AI 앱; MCP 서버는 앱이 자동 실행) 추가. `claude -p` 예시는 실제 실행하지 않았다(구독 사용량).
+- 검증: typecheck, `bun test`, lint. UI 변경이 없어 E2E는 재실행하지 않았다.
+
 ## 2026-12-01 — T2.9 편집 계획 완료
 
 ### 완료
