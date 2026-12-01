@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSelect, useI18n } from "@/i18n/provider";
 import { Button } from "../ui/button";
 import { useRef, useState } from "react";
 import {
@@ -36,6 +37,7 @@ export function EditorHeader() {
 				<EditableProjectName />
 			</div>
 			<nav className="flex items-center gap-2">
+				<LanguageSelect />
 				<AgentStatusPopover />
 				<FeedbackPopover />
 				<ExportButton />
@@ -46,6 +48,7 @@ export function EditorHeader() {
 }
 
 function ProjectDropdown() {
+	const { t } = useI18n();
 	const [openDialog, setOpenDialog] = useState<
 		"delete" | "rename" | "shortcuts" | null
 	>(null);
@@ -81,9 +84,8 @@ function ProjectDropdown() {
 					name: newName.trim(),
 				});
 			} catch (error) {
-				toast.error("Failed to rename project", {
-					description:
-						error instanceof Error ? error.message : "Please try again",
+				toast.error(t("renameFailed"), {
+					description: error instanceof Error ? error.message : t("tryAgain"),
 				});
 			} finally {
 				setOpenDialog(null);
@@ -99,9 +101,8 @@ function ProjectDropdown() {
 				});
 				router.push("/projects");
 			} catch (error) {
-				toast.error("Failed to delete project", {
-					description:
-						error instanceof Error ? error.message : "Please try again",
+				toast.error(t("deleteFailed"), {
+					description: error instanceof Error ? error.message : t("tryAgain"),
 				});
 			} finally {
 				setOpenDialog(null);
@@ -116,7 +117,7 @@ function ProjectDropdown() {
 					<Button variant="ghost" size="icon" className="p-1 rounded-sm size-8">
 						<Image
 							src={DEFAULT_LOGO_URL}
-							alt="Project thumbnail"
+							alt={t("projectMenu")}
 							width={32}
 							height={32}
 							className="invert dark:invert-0 size-5"
@@ -129,14 +130,14 @@ function ProjectDropdown() {
 						disabled={isExiting}
 						icon={<HugeiconsIcon icon={Logout05Icon} />}
 					>
-						Exit project
+						{t("exitProject")}
 					</DropdownMenuItem>
 
 					<DropdownMenuItem
 						onClick={() => setOpenDialog("shortcuts")}
 						icon={<HugeiconsIcon icon={CommandIcon} />}
 					>
-						Shortcuts
+						{t("shortcuts")}
 					</DropdownMenuItem>
 
 					<DropdownMenuSeparator />
@@ -173,6 +174,7 @@ function ProjectDropdown() {
 }
 
 function EditableProjectName() {
+	const { t } = useI18n();
 	const editor = useEditor();
 	const activeProject = useEditor((e) => e.project.getActive());
 	const [isEditing, setIsEditing] = useState(false);
@@ -208,9 +210,8 @@ function EditableProjectName() {
 					name: newName,
 				});
 			} catch (error) {
-				toast.error("Failed to rename project", {
-					description:
-						error instanceof Error ? error.message : "Please try again",
+				toast.error(t("renameFailed"), {
+					description: error instanceof Error ? error.message : t("tryAgain"),
 				});
 			}
 		}
@@ -234,6 +235,7 @@ function EditableProjectName() {
 	return (
 		<input
 			ref={inputRef}
+			aria-label={t("projectName")}
 			type="text"
 			defaultValue={projectName}
 			readOnly={!isEditing}

@@ -8,7 +8,7 @@
 - **BROKEN**: 구현되었지만 정상 동작하지 않는다
 - **UNVERIFIED**: 코드는 있으나 실제 동작(브라우저 E2E)을 확인하지 못했다
 
-> 2026-12-01 기준이다. 브라우저 E2E(T1.2)는 가져오기(영상·오디오), 타임라인 추가, 분할, 삭제, undo/redo, 단축키, 저장 후 재열기만 다룬다. 그 외 UI 기능은 빌드와 단위 테스트만 확인했으므로 UNVERIFIED로 둔다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
+> 2026-12-01 기준이다. 브라우저 E2E(T1.2/T1.7)는 가져오기(WebM·WAV), 타임라인 추가, 양쪽 트림, 재생·정지·재시작, 분할, 삭제, undo/redo, 단축키, 저장 후 재열기, MP4/WebM 출력 파일 검증, MCP와 ko/en 전환을 다룬다. 그 외 UI 기능은 빌드와 단위 테스트만 확인했으므로 UNVERIFIED로 둔다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
 > "근거" 열은 `apps/editor/src` 기준 경로다.
 
 ## 4.1 기본 영상 편집
@@ -17,7 +17,8 @@
 |---|---|---|
 | 영상·이미지·오디오 가져오기 | PARTIAL | 영상(WebM VP8)과 오디오(WAV) 가져오기는 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 이미지, MP4/H.264, 대용량은 미검증 |
 | 멀티트랙 타임라인 | UNVERIFIED | `timeline/` (main/overlay/audio 트랙, 5개 트랙 타입) |
-| 자르기(트림)·분할 | PARTIAL | 분할(재생헤드 + S키)은 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 트림 핸들 드래그는 미검증 |
+| 자르기(트림)·분할 | IMPLEMENTED | S키 분할은 `manual-editing.e2e.ts`, 양쪽 트림 핸들·소스 시작 오프셋·undo/redo는 `export-playback.e2e.ts`로 검증. 배속/VFR 조합은 별도 미검증 |
+| 미리보기 재생·정지 | IMPLEMENTED | `export-playback.e2e.ts`: Space 재생/일시정지, 끝에서 정지, 끝에서 다시 시작. A/V 싱크 정밀도는 미검증 |
 | 영상 병합 | MISSING | 인접 클립 결합 명령 없음 |
 | 구간 삭제 | PARTIAL | 요소 단위 삭제만 가능(`DeleteElementsCommand`). 시간 범위 삭제는 분할 2회 + 삭제로 조합해야 함 |
 | Ripple Delete | UNVERIFIED | `ripple/`, `CommandManager.isRippleEnabled` |
@@ -43,7 +44,7 @@
 | 색상·밝기 보정 | MISSING | |
 | 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |
 | 실행 취소·다시 실행 | IMPLEMENTED | `CommandManager`. Ctrl+Z / Ctrl+Shift+Z E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). AI 편집 undo는 `mcp-bridge.e2e.ts` |
-| 키보드 단축키 | PARTIAL | S, Delete, Ctrl+Z, Ctrl+Shift+Z는 E2E로 확인. 나머지와 재지정은 미검증 |
+| 키보드 단축키 | PARTIAL | S, Delete, Space, Ctrl+Z, Ctrl+Shift+Z와 언어 선택 중 편집 단축키 제외는 E2E로 확인. 나머지와 재지정은 미검증 |
 | 프로젝트 저장·불러오기 | PARTIAL | IndexedDB 자동 저장 후 새로고침해도 유지됨(E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01)). 마이그레이션 v0→v28 단위 테스트 있음. 파일 내보내기/가져오기는 없음(T1.5) |
 
 ## 4.2 오디오 편집
@@ -85,8 +86,8 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 한국어 음성 인식 | PARTIAL | Whisper는 한국어를 지원하지만 언어 목록에 `ko`가 없음(자동 감지로만 가능) |
-| 다국어 음성 인식 | UNVERIFIED | 9개 언어 + auto |
+| 한국어 음성 인식 | PARTIAL | T1.3에서 `ko` 언어 선택을 추가함. 실제 모델 다운로드·한국어 전사는 미검증 |
+| 다국어 음성 인식 | UNVERIFIED | 10개 언어 + auto |
 | 문장별 타임스탬프 | UNVERIFIED | Whisper 청크 단위 |
 | 단어별 타임스탬프 | MISSING | `return_timestamps: true`(청크)만 사용 |
 | 자동 자막 생성 | UNVERIFIED | `transcription/`, `services/transcription/worker.ts` |
@@ -121,29 +122,29 @@
 | 기능 | 상태 | 비고 |
 |---|---|---|
 | 대화형 편집, 채팅 UI | MISSING | Phase 2 |
-| AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. 문구 영어 |
+| AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
 | 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·UI 미구현(T2.7, T2.8) |
 | Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
-| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, 실제 Chrome + MCP stdio E2E 수동 확인(스크립트는 아직 저장소에 없음, T1.2). E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Desktop/Codex 설정은 미검증 |
+| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Desktop/Codex 설정은 미검증 |
 
 ## 6. UI
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| 미디어 라이브러리·미리보기·속성·타임라인 | UNVERIFIED | |
-| 한국어 UI | MISSING | i18n 인프라 없음, 문자열 하드코딩(영어) |
-| AI 패널·편집 계획·작업 이력 | MISSING | |
-| 내보내기 화면 | PARTIAL | mp4/webm, 품질 4단계. 해상도·FPS·코덱·비트레이트·MOV 선택 없음 |
+| 미디어 라이브러리·미리보기·속성·타임라인 | PARTIAL | 가져오기·편집·재생·기본 셸과 언어 전환은 E2E 검증. 상세 속성·고급 조작은 미검증 |
+| 한국어 UI | PARTIAL | `src/i18n/` ko/en 기반, 한국어 기본, 언어 선택·저장. 헤더·자산 탭·재생 버튼·내보내기·AI 상태 번역, E2E `i18n.e2e.ts`. 상세 패널·대화상자는 T1.8 |
+| AI 채팅 패널·편집 계획·영속 대화 이력 | MISSING | T2.8/T2.9. 현재 탭 최근 AI 도구 이력은 T2.10에서 구현 |
+| 내보내기 화면 | PARTIAL | `export-playback.e2e.ts`: 트림 후 MP4/H.264(오디오 제외), WebM/VP9+Opus(오디오 포함) 실제 다운로드, 길이·해상도·코덱·프레임 디코딩·오디오 신호 검증. 품질 4단계. 해상도·FPS·비트레이트·MOV 선택과 MP4 오디오 포함은 미검증/미지원(K-012) |
 | 모델·API 설정 화면 | MISSING | |
 
 ## 9. 처리·성능
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| 자동 저장 | UNVERIFIED | SaveManager 디바운스 |
+| 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증 |
 | 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
 | 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음 |
-| 데스크톱 설치형 패키징 | MISSING | DECISIONS D-004 |
+| 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

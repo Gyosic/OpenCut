@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/provider";
 import { useState, useEffect } from "react";
 import { useEditor } from "@/editor/use-editor";
 import { formatTimecode } from "opencut-wasm";
@@ -132,12 +133,14 @@ function ZoomSelect() {
 }
 
 function PlayPauseButton() {
+	const { t } = useI18n();
 	const isPlaying = useEditor((e) => e.playback.getIsPlaying());
 
 	return (
 		<Button
 			variant="text"
 			size="icon"
+			aria-label={isPlaying ? t("pause") : t("play")}
 			onClick={() => invokeAction("toggle-play")}
 		>
 			<HugeiconsIcon icon={isPlaying ? PauseIcon : PlayIcon} />

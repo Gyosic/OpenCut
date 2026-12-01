@@ -40,6 +40,10 @@ export function isTypableDOMElement({
 		return !(element as HTMLInputElement).disabled;
 	}
 
+	if (element.tagName === "SELECT") {
+		return !(element as HTMLSelectElement).disabled;
+	}
+
 	if (element.tagName === "TEXTAREA") {
 		return !(element as HTMLTextAreaElement).disabled;
 	}

@@ -11,6 +11,7 @@ export interface TimelineClip {
 	start: number;
 	end: number;
 	duration: number;
+	sourceIn: number;
 }
 
 export interface TimelineTrack {
@@ -103,10 +104,16 @@ export function projectIdFromUrl({ page }: { page: Page }): string {
 export async function openNewProject({
 	page,
 	request,
+	locale = "en",
 }: {
 	page: Page;
 	request: APIRequestContext;
+	locale?: "ko" | "en";
 }): Promise<string> {
+	await page.addInitScript((initialLocale) => {
+		if (!localStorage.getItem("opencut-locale"))
+			localStorage.setItem("opencut-locale", initialLocale);
+	}, locale);
 	await page.goto(`/editor/e2e-${Date.now()}`);
 	await page.waitForURL((url) => !url.pathname.includes("/editor/e2e-"), {
 		timeout: 60_000,

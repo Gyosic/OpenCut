@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/i18n/provider";
+import type { MessageKey, Locale } from "@/i18n/messages";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,24 +16,12 @@ import type { AgentBridgeState } from "./client";
 
 const CONNECTION_TEXT: Record<
 	AgentBridgeState,
-	{ label: string; detail: string }
+	{ label: MessageKey; detail: MessageKey }
 > = {
-	connected: {
-		label: "Connected",
-		detail: "MCP clients (Claude Code, Claude Desktop, Codex) edit this tab.",
-	},
-	connecting: {
-		label: "Connecting…",
-		detail: "Waiting for the local server. It reconnects automatically.",
-	},
-	superseded: {
-		label: "Another tab is connected",
-		detail: "AI edits go to the editor tab opened most recently.",
-	},
-	closed: {
-		label: "Not connected",
-		detail: "The AI bridge is off in this tab.",
-	},
+	connected: { label: "connected", detail: "connectedDetail" },
+	connecting: { label: "connecting", detail: "connectingDetail" },
+	superseded: { label: "superseded", detail: "supersededDetail" },
+	closed: { label: "closed", detail: "closedDetail" },
 };
 
 const DOT_CLASS: Record<AgentBridgeState, string> = {
@@ -41,8 +31,8 @@ const DOT_CLASS: Record<AgentBridgeState, string> = {
 	closed: "bg-muted-foreground/50",
 };
 
-function formatTime({ at }: { at: number }): string {
-	return new Date(at).toLocaleTimeString([], {
+function formatTime({ at, locale }: { at: number; locale: Locale }): string {
+	return new Date(at).toLocaleTimeString(locale, {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit",
@@ -51,6 +41,7 @@ function formatTime({ at }: { at: number }): string {
 
 /** Header button showing the MCP bridge state and recent AI activity. */
 export function AgentStatusPopover() {
+	const { t, locale } = useI18n();
 	const connection = useAgentBridgeStore((state) => state.connection);
 	const activity = useAgentBridgeStore((state) => state.activity);
 	const reconnect = useAgentBridgeStore((state) => state.reconnect);
@@ -74,7 +65,7 @@ export function AgentStatusPopover() {
 					variant="ghost"
 					size="sm"
 					className="gap-2 px-2"
-					aria-label={`AI agent: ${text.label}`}
+					aria-label={`${t("aiAgent")}: ${t(text.label)}`}
 					data-agent-connection={connection}
 				>
 					<span className={cn("size-2 rounded-full", DOT_CLASS[connection])} />
@@ -91,36 +82,31 @@ export function AgentStatusPopover() {
 							className="text-sm font-medium"
 							data-testid="agent-connection-label"
 						>
-							{text.label}
+							{t(text.label)}
 						</h3>
 					</div>
-					<p className="text-muted-foreground text-xs">{text.detail}</p>
+					<p className="text-muted-foreground text-xs">{t(text.detail)}</p>
 					{connection !== "connected" && (
 						<Button size="sm" variant="secondary" onClick={reconnect}>
-							Use this tab
+							{t("useTab")}
 						</Button>
 					)}
 					{connection === "connected" && (
-						<p className="text-muted-foreground text-xs">
-							Register once: <code className="text-[0.7rem]">bun run mcp</code>{" "}
-							as a stdio MCP server (docs/MCP_SETUP.md).
-						</p>
+						<p className="text-muted-foreground text-xs">{t("mcpSetup")}</p>
 					)}
 				</section>
 
 				<section className="border-b p-3">
 					<div className="mb-2 flex items-baseline justify-between">
-						<h3 className="text-sm font-medium">Recent AI activity</h3>
+						<h3 className="text-sm font-medium">{t("recentActivity")}</h3>
 						{edits > 0 && (
 							<span className="text-muted-foreground text-xs">
-								Ctrl+Z undoes the last edit
+								{t("undoHint")}
 							</span>
 						)}
 					</div>
 					{activity.length === 0 ? (
-						<p className="text-muted-foreground text-xs">
-							No AI activity in this tab yet.
-						</p>
+						<p className="text-muted-foreground text-xs">{t("noActivity")}</p>
 					) : (
 						<ul
 							className="max-h-48 space-y-1 overflow-y-auto"
@@ -145,7 +131,7 @@ export function AgentStatusPopover() {
 										<span className="text-red-500">{entry.errorCode}</span>
 									)}
 									<span className="text-muted-foreground shrink-0">
-										{formatTime({ at: entry.at })}
+										{formatTime({ at: entry.at, locale })}
 									</span>
 								</li>
 							))}
@@ -154,7 +140,7 @@ export function AgentStatusPopover() {
 				</section>
 
 				<section className="p-3">
-					<h3 className="mb-1 text-sm font-medium">API providers</h3>
+					<h3 className="mb-1 text-sm font-medium">{t("apiProviders")}</h3>
 					<p
 						className="text-muted-foreground text-xs"
 						data-testid="agent-providers"
@@ -162,7 +148,7 @@ export function AgentStatusPopover() {
 						{config === null
 							? "…"
 							: config.providers.length === 0
-								? "None configured (optional; MCP needs no API key)."
+								? t("noProviders")
 								: config.providers
 										.map((provider) => `${provider.id} · ${provider.model}`)
 										.join(", ")}

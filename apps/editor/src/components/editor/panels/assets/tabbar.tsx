@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/provider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	Tooltip,
@@ -15,6 +16,7 @@ import {
 } from "@/components/editor/panels/assets/assets-panel-store";
 
 export function TabBar() {
+	const { t } = useI18n();
 	const { activeTab, setActiveTab } = useAssetsPanelStore();
 	const [showTopFade, setShowTopFade] = useState(false);
 	const [showBottomFade, setShowBottomFade] = useState(false);
@@ -59,7 +61,7 @@ export function TabBar() {
 								<Button
 									variant={activeTab === tabKey ? "secondary" : "ghost"}
 									size="icon"
-									aria-label={tab.label}
+									aria-label={t(tabKey)}
 									className={cn(
 										"shrink-0",
 										"h-8 w-8",
@@ -77,7 +79,7 @@ export function TabBar() {
 								sideOffset={8}
 							>
 								<div className="text-foreground text-sm leading-none font-medium">
-									{tab.label}
+									{t(tabKey)}
 								</div>
 							</TooltipContent>
 						</Tooltip>

@@ -1,45 +1,34 @@
 # 시스템 아키텍처
 
-## 1. 전체 구조 (목표)
+## 1. 전체 구조 (현재 구현과 예정 영역)
+
+D-009에 따라 로컬 Next.js 웹앱으로 실행한다. Electron/Tauri 패키징은 하지 않는다.
 
 ```text
-┌──────────────────────────── Electron 셸 (D-004, 예정) ────────────────────────────┐
-│                                                                                    │
-│  Renderer (Chromium) — apps/editor Next.js 클라이언트                              │
-│  ┌──────────────────┐   ┌──────────────────────┐                                    │
-│  │ Manual Editor UI │   │ AI Agent Panel       │                                    │
-│  │ (timeline,       │   │ (chat, plan preview, │                                    │
-│  │  preview, props) │   │  progress, history)  │                                    │
-│  └────────┬─────────┘   └──────────┬───────────┘                                    │
-│           │ actions                │ tool calls (validated)                         │
-│           ▼                        ▼                                                │
-│  ┌──────────────────────────────────────────────┐                                   │
-│  │ Editing Command API                           │  TimelineManager 등 + src/agent/ │
-│  │  ├ 입력 검증 (ID, 시간 범위, 타입)            │  tools                           │
-│  │  ├ AgentTransactionCommand (롤백)             │                                  │
-│  │  └ revision 충돌 검사                         │                                  │
-│  └──────────────────────┬───────────────────────┘                                   │
-│                         ▼                                                           │
-│  ┌──────────────────────────────────────────────┐                                   │
-│  │ CommandManager (history/undo/redo, ripple)    │                                   │
-│  │ EditorCore 매니저: scenes/timeline/project/…  │                                   │
-│  └──────────────────────┬───────────────────────┘                                   │
-│                         ▼                                                           │
-│  ┌──────────────────────────────────────────────┐   ┌──────────────────────────┐    │
-│  │ Renderer: scene-builder → Canvas/WebGPU       │   │ Storage: IndexedDB+OPFS  │    │
-│  │ Export: mediabunny (WebCodecs)                │   │ (자동 저장, 마이그레이션)│    │
-│  └──────────────────────────────────────────────┘   └──────────────────────────┘    │
-│                                                                                    │
-│  Local server — Next.js route handlers (/api/agent/*)                              │
-│  ┌──────────────────────────────────────────────┐                                   │
-│  │ Provider 레이어 (LLM / Vision / STT / TTS /   │── 외부 API(선택), Ollama 등 로컬  │
-│  │ Detect), API 키 보관                          │                                   │
-│  └──────────────────────────────────────────────┘                                   │
-│  (예정) 분석 사이드카: FFmpeg(LGPL) / Python(faster-whisper, Silero VAD, …)         │
-└────────────────────────────────────────────────────────────────────────────────────┘
-          ▲
-          │ (예정) MCP 서버 브리지: 외부 에이전트(Claude Code, Codex)가 같은 도구 호출
+Chromium 브라우저 — apps/editor
+  Manual Editor UI ──────────┐
+  MCP AgentBridge ───────────┤
+  (예정) AI 채팅/AgentRunner ┤
+                            ▼
+  Manager / AgentToolRegistry (검증, revision, 트랜잭션)
+                            ▼
+  CommandManager → EditorCore (scenes / timeline / project / …)
+       ├─ Canvas/WebGPU 미리보기, mediabunny/WebCodecs 내보내기
+       └─ IndexedDB 프로젝트 + OPFS 미디어 복사본 (자동 저장)
+
+로컬 Next.js 서버
+  /api/agent/turn → LLM Provider (Anthropic / OpenAI 호환, 선택 사항)
+  /api/agent/config → 키를 제외한 provider 설정
+  /api/agent/bridge/* → BridgeHub (SSE + POST) → 브라우저 AgentBridge
+             ▲
+  stdio MCP 서버 scripts/opencut-mcp.ts ← 외부 MCP 클라이언트
+
+(예정) 분석 사이드카: FFmpeg(LGPL) / Python / Whisper / Silero 등
 ```
+
+- API 키는 로컬 서버 `.env.local`에만 둔다(D-005). MCP 경로에는 키가 필요 없다(D-012).
+- 브라우저 UI 언어는 `src/i18n/`의 ko/en 카탈로그와 React Context로 처리한다(D-013). 프로젝트 데이터와 독립된 `localStorage` 설정이다.
+- 내장 AgentRunner와 채팅은 아직 미구현(T2.7/T2.8)이다. 외부 MCP 클라이언트는 구현된 브리지를 통해 같은 도구를 실행한다.
 
 ## 2. 계층별 책임
 
