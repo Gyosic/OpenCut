@@ -93,15 +93,15 @@
 | 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 한국어/다른 모델 실측·브라우저 실제 추론은 K-031 |
 | 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. AI 채팅 생성 도구는 T3.4 |
 | 자동 줄바꿈 | PARTIAL | `transcription/caption.ts`: 단어 시간·휴지·문장부호 기준 분할, 다음 발화/오디오 끝을 넘기지 않음. 글자 수/줄 수 정책은 후속 |
-| 자막 내용·시간 수정 | UNVERIFIED | TextElement 편집, 트림 |
+| 자막 내용·시간 수정 | IMPLEMENTED | T3.2: 선택한 텍스트 트랙의 내용·시작/끝 시간·삭제·이동 시점 확인, Command·undo/redo·재열기 E2E |
 | 자막 분할·병합 | PARTIAL | 분할은 일반 분할로 가능, 병합은 없음 |
 | 검색·일괄 수정 | MISSING | |
 | 스타일 일괄 적용 | MISSING | 다중 선택 속성 편집 여부 확인 필요 |
 | 폰트·크기·색·위치 | UNVERIFIED | |
 | 배경·외곽선·그림자 | PARTIAL | 배경 있음. 외곽선·그림자 없음 |
 | 단어별 강조·자막 애니메이션 | MISSING | |
-| SRT·VTT 가져오기 | PARTIAL | SRT/ASS 가져오기 있음(`subtitles/`). VTT 없음 |
-| SRT·VTT 내보내기 | MISSING | |
+| SRT·VTT 가져오기 | PARTIAL | T3.2: SRT/VTT 가져오기·잘못된 cue 건너뛰기·undo E2E. 기존 ASS 유지. VTT 스타일/위치/인라인 강조는 평문 변환(K-032) |
+| SRT·VTT 내보내기 | IMPLEMENTED | T3.2: 선택한 텍스트 트랙의 현재 내용·시간, 밀리초·한글·여러 줄·리터럴 태그 이스케이프. 실제 파일 다운로드 E2E. 스타일 교환은 K-032 |
 | 번역·AI 오타 수정·화자 구분 | MISSING | |
 | 인식 결과 캐싱 | MISSING | |
 

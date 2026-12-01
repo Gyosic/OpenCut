@@ -69,3 +69,5 @@ Chromium 브라우저 — apps/editor
 - T2.13/D-020: 구독 계정 관리는 헤더 `AgentAccountsButton`으로 이동했다. 헤더와 채팅은 비영속 `useAgentConnectionStore`의 계정 상태·인증 진행 상태를 공유한다. 로그인 완료 후 최신 계정을 재조회하고 채팅 대상을 전환한다. 자산 탭의 수명과 인증 요청 수명을 분리했다.
 
 - T3.1/D-021: `transcription/generate.ts`가 프로젝트·씬·revision과 타임라인을 스냅샷으로 고정하고 믹싱 오디오를 16kHz로 준비한다. 로컬 Worker에서 timestamped Whisper의 단어 시간을 받아 자막을 묶는다. 각 비동기 단계 후 취소·revision을 검사하고, 마지막에만 기존 `AgentTransactionCommand`로 트랙과 요소를 원자적으로 추가한다. 서비스는 동시 인식 1개와 모델 재사용을 관리하며 취소/실패 시 Worker를 종료한다.
+
+- T3.2/D-022: `subtitles/components/track-editor.tsx`는 선택한 TextTrack을 표시한다. `subtitles/edit.ts`가 입력을 검증한 뒤 기존 TimelineManager의 Command 경로로 내용/시간을 바꾼다. `vtt.ts`/`serialize.ts`는 DOM 없이 파일 교환을 수행하며 프로젝트 스키마를 바꾸지 않는다.

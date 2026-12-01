@@ -3,6 +3,28 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	subtitleEditor: "자막 편집",
+	subtitleTrack: "자막으로 편집할 텍스트 트랙",
+	subtitleSelectTrack: "트랙 선택",
+	subtitleExportHint:
+		"선택한 트랙의 숨기지 않은 자막을 시간순으로 내보냅니다. 파일에는 내용과 시간만 포함됩니다.",
+	subtitleExportSrt: "SRT 내보내기",
+	subtitleExportVtt: "VTT 내보내기",
+	subtitleExportFailed:
+		"자막을 내보내지 못했습니다. 내용과 시간을 확인해 주세요.",
+	subtitleCue: "자막 {number}",
+	subtitleSeek: "해당 시간으로 이동",
+	subtitleStart: "시작(초)",
+	subtitleEnd: "끝(초)",
+	subtitleInvalid:
+		"내용을 입력하고 0초 이상의 시작 시간과 그보다 큰 끝 시간을 입력해 주세요.",
+	subtitleSaved: "자막을 저장했습니다.",
+	subtitleSave: "자막 저장",
+	subtitleReading: "자막 파일 읽는 중…",
+	subtitleImporting: "자막 가져오는 중…",
+	subtitleNoCues: "유효한 자막을 찾지 못했습니다.",
+	subtitleSkipped: "잘못된 자막 {count}개를 건너뛰었습니다.",
+
 	sttModel: "음성 인식 모델",
 	sttGenerate: "음성에서 자막 생성",
 	sttCancel: "자막 생성 취소",
@@ -321,6 +343,28 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	subtitleEditor: "Subtitle editor",
+	subtitleTrack: "Text track to edit as subtitles",
+	subtitleSelectTrack: "Select a track",
+	subtitleExportHint:
+		"Export visible captions from this track in time order. Files contain text and timing only.",
+	subtitleExportSrt: "Export SRT",
+	subtitleExportVtt: "Export VTT",
+	subtitleExportFailed:
+		"Could not export subtitles. Check their text and timing.",
+	subtitleCue: "Caption {number}",
+	subtitleSeek: "Seek to caption",
+	subtitleStart: "Start (seconds)",
+	subtitleEnd: "End (seconds)",
+	subtitleInvalid:
+		"Enter text, a start time of at least zero and an end time after the start.",
+	subtitleSaved: "Caption saved.",
+	subtitleSave: "Save caption",
+	subtitleReading: "Reading subtitles…",
+	subtitleImporting: "Importing subtitles…",
+	subtitleNoCues: "No valid subtitle cues were found.",
+	subtitleSkipped: "Skipped {count} malformed captions.",
+
 	sttModel: "Speech recognition model",
 	sttGenerate: "Generate speech captions",
 	sttCancel: "Cancel caption generation",

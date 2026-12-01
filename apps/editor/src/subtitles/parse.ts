@@ -1,5 +1,6 @@
 import { parseAss } from "./ass";
 import { parseSrt } from "./srt";
+import { parseVtt } from "./vtt";
 import type { ParseSubtitleResult } from "./types";
 export type { ParseSubtitleResult, SubtitleCue } from "./types";
 
@@ -15,6 +16,8 @@ export function parseSubtitleFile({
 	switch (extension) {
 		case "srt":
 			return parseSrt({ input });
+		case "vtt":
+			return parseVtt({ input });
 		case "ass":
 			return parseAss({ input });
 		default:

@@ -208,3 +208,12 @@
 - 입력 음성은 현재 타임라인의 믹스이므로 시간은 타임라인 초다. 프로젝트/씬 ID·revision과 트랙 스냅샷을 시작 때 확보하고 매 비동기 단계 후 확인한다. 변경됐으면 자막을 적용하지 않는다. 향후 대본 편집은 T3.3에서 별도로 소스별 전사·매핑을 추가한다. 이번 결과 단어는 세션 메모리이며 프로젝트 스키마는 바꾸지 않는다.
 - 자막 트랙 삽입에는 기존 `AgentTransactionCommand`를 UI에서도 재사용해 한 번 undo·실패 전체 롤백을 보장한다. 기존 classic BatchCommand의 비원자성(K-010)은 다른 사용처에 남는다.
 - 참조: [Transformers.js 3.8.1 ASR](https://huggingface.co/docs/transformers.js/v3.8.1/en/api/pipelines), [Tiny timestamped](https://huggingface.co/onnx-community/whisper-tiny_timestamped), [Small timestamped](https://huggingface.co/onnx-community/whisper-small_timestamped), [Medium timestamped](https://huggingface.co/onnx-community/whisper-medium_timestamped).
+
+## D-022. 자막 편집은 선택한 텍스트 트랙과 기존 Command를 사용한다
+
+- 날짜: 2026-12-01 / 상태: 적용 (T3.2)
+- 별도 자막 저장 타입을 추가하지 않고 명시적으로 선택한 텍스트 트랙의 TextElement를 자막으로 편집한다. 가져오기/음성 생성 직후에는 새 트랙을 선택하고, 기존 프로젝트를 열면 사용자가 트랙을 고른다. 일반 타이틀 트랙을 자동으로 합치지 않는다.
+- 내용·시작/끝 시간은 `UpdateElementsCommand`, 삭제는 `DeleteElementsCommand`를 재사용한다. 입력 중에는 초안을 유지하고 저장할 때만 변경하며, 잘못된 내용/시간과 같은 값 저장은 history를 늘리지 않는다. undo/redo와 외부 편집에 따라 폼을 갱신한다.
+- SRT/VTT 출력은 현재 선택한 트랙에서 숨기지 않은 요소의 현재 내용·시작·duration을 시간순으로 직렬화한다. 끝점을 각각 밀리초로 반올림하고 최소 1ms를 보장한다. 스타일·키프레임·위치 정보는 프로젝트에 유지하며 파일에는 텍스트/시간만 내보낸다. 빈 줄은 cue 구분과 혼동되지 않게 단일 줄바꿈으로 정규화한다.
+- VTT의 BOM/CRLF, 선택적 식별자, 짧은/긴 시간, NOTE를 지원한다. STYLE/REGION·배치 설정·인라인 강조는 평문으로 가져오고 경고한다. 알려진 cue 태그는 제거하고 엔터티를 디코딩하되 DOM/HTML로 렌더링하지 않는다. 출력에서는 리터럴 태그와 앰퍼샌드를 이스케이프한다. 가져오기 대기 중 프로젝트·씬·revision이 바뀌면 적용하지 않는다.
+- 새 의존성·프로젝트 스키마 변경 없음. 참고: [W3C WebVTT](https://www.w3.org/TR/webvtt1/).

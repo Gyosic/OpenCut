@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/tooltip";
 import type { DiagnosticSeverity } from "@/diagnostics/types";
 import { useI18n } from "@/i18n/provider";
+import { SubtitleTrackEditor } from "./track-editor";
 
 const DIAGNOSTIC_BUTTON_VARIANT: Record<
 	DiagnosticSeverity,
@@ -101,6 +102,11 @@ export function Captions() {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const editor = useEditor();
+	const scope = useEditor(
+		(e) =>
+			`${e.project.getActive().metadata.id}:${e.scenes.getActiveScene().id}`,
+	);
+	const [preferredTrackId, setPreferredTrackId] = useState<string | null>(null);
 
 	const isProcessing = processing.status === "processing";
 
@@ -140,6 +146,7 @@ export function Captions() {
 		captions: CaptionChunk[];
 	}): boolean => {
 		const trackId = insertCaptionChunksAsTextTrack({ editor, captions });
+		if (trackId) setPreferredTrackId(trackId);
 		return trackId !== null;
 	};
 
@@ -149,13 +156,14 @@ export function Captions() {
 		controller.current = abort;
 		dispatch({ type: "start", step: t("sttExtracting") });
 		try {
-			await generateTimelineCaptions({
+			const { trackId } = await generateTimelineCaptions({
 				editor,
 				modelId,
 				language: selectedLanguage,
 				signal: abort.signal,
 				onProgress: handleProgress,
 			});
+			setPreferredTrackId(trackId);
 			dispatch({ type: "succeed", warnings: [] });
 		} catch (error) {
 			if (abort.signal.aborted) dispatch({ type: "succeed", warnings: [] });
@@ -183,9 +191,18 @@ export function Captions() {
 	};
 
 	const handleImportFile = async ({ file }: { file: File }) => {
-		dispatch({ type: "start", step: "Reading subtitle file..." });
+		const revision = editor.command.getRevision();
+		const projectId = editor.project.getActive().metadata.id;
+		const sceneId = editor.scenes.getActiveScene().id;
+		dispatch({ type: "start", step: t("subtitleReading") });
 		try {
 			const input = await file.text();
+			if (
+				editor.command.getRevision() !== revision ||
+				editor.project.getActiveOrNull()?.metadata.id !== projectId ||
+				editor.scenes.getActiveSceneOrNull()?.id !== sceneId
+			)
+				throw new Error(t("sttStale"));
 			const result = parseSubtitleFile({
 				fileName: file.name,
 				input,
@@ -194,12 +211,12 @@ export function Captions() {
 			if (result.captions.length === 0) {
 				dispatch({
 					type: "fail",
-					error: "No valid subtitle cues were found in the subtitle file",
+					error: t("subtitleNoCues"),
 				});
 				return;
 			}
 
-			dispatch({ type: "update_step", step: "Importing subtitles..." });
+			dispatch({ type: "update_step", step: t("subtitleImporting") });
 
 			if (!insertCaptions({ captions: result.captions })) {
 				dispatch({ type: "fail", error: "No captions were generated" });
@@ -209,7 +226,7 @@ export function Captions() {
 			const nextWarnings = [...result.warnings];
 			if (result.skippedCueCount > 0) {
 				nextWarnings.unshift(
-					`Imported ${result.captions.length} subtitle cue(s) and skipped ${result.skippedCueCount} malformed cue(s).`,
+					t("subtitleSkipped", { count: result.skippedCueCount }),
 				);
 			}
 
@@ -297,16 +314,16 @@ export function Captions() {
 			<input
 				ref={fileInputRef}
 				type="file"
-				accept=".srt,.ass"
+				accept=".srt,.ass,.vtt"
 				className="hidden"
 				onChange={(event) => void handleFileChange({ event })}
 			/>
 			<Section
 				showTopBorder={false}
 				showBottomBorder={false}
-				className="flex-1"
+				className="shrink-0"
 			>
-				<SectionContent className="flex flex-col gap-4 h-full pt-1">
+				<SectionContent className="flex flex-col gap-4 pt-1">
 					<SectionFields>
 						<SectionField label={t("language")}>
 							<Select
@@ -380,6 +397,10 @@ export function Captions() {
 					)}
 				</SectionContent>
 			</Section>
+			<SubtitleTrackEditor
+				key={`${scope}:${preferredTrackId}`}
+				preferredTrackId={preferredTrackId}
+			/>
 		</PanelView>
 	);
 }

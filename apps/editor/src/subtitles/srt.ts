@@ -1,8 +1,9 @@
 import type { ParseSubtitleResult, SubtitleCue } from "./types";
+import { plainSubtitleText } from "./vtt";
 
 const TIMESTAMP_SEPARATOR = /\s*-->\s*/;
 const TIMESTAMP_PATTERN =
-	/^(\d{2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{1,3})/;
+	/^(\d{2,}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{2,}:\d{2}:\d{2}[,.]\d{1,3})/;
 
 export function parseSrt({ input }: { input: string }): ParseSubtitleResult {
 	const normalized = input.replace(/\r\n?/g, "\n").trim();
@@ -37,7 +38,7 @@ export function parseSrt({ input }: { input: string }): ParseSubtitleResult {
 		}
 
 		const textLines = lines.slice(timestampIndex + 1);
-		const text = textLines.join("\n").trim();
+		const text = plainSubtitleText({ text: textLines.join("\n").trim() });
 		if (!text) {
 			skippedCueCount += 1;
 			continue;
@@ -78,7 +79,7 @@ export function parseSrt({ input }: { input: string }): ParseSubtitleResult {
 
 function parseSrtTimestamp({ input }: { input: string }): number {
 	const normalized = input.trim().replace(",", ".");
-	const match = normalized.match(/^(\d{2}):(\d{2}):(\d{2})\.(\d{1,3})$/);
+	const match = normalized.match(/^(\d{2,}):(\d{2}):(\d{2})\.(\d{1,3})$/);
 	if (!match) {
 		return Number.NaN;
 	}
@@ -87,6 +88,7 @@ function parseSrtTimestamp({ input }: { input: string }): number {
 	const parsedHours = Number.parseInt(hours, 10);
 	const parsedMinutes = Number.parseInt(minutes, 10);
 	const parsedSeconds = Number.parseInt(seconds, 10);
+	if (parsedMinutes > 59 || parsedSeconds > 59) return Number.NaN;
 	const parsedMilliseconds = Number.parseInt(milliseconds.padEnd(3, "0"), 10);
 
 	return (
