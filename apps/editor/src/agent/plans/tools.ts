@@ -28,7 +28,10 @@ function findPlan({
 	const plan = useEditPlanStore
 		.getState()
 		.plans.find(
-			(entry) => entry.id === planId && entry.projectId === projectId,
+			(entry) =>
+				entry.id === planId &&
+				entry.projectId === projectId &&
+				entry.sceneId === editor.scenes.getActiveScene().id,
 		);
 	if (!plan) {
 		throw new AgentToolError({
@@ -155,6 +158,7 @@ export function createEditPlanTools({
 			const plan: EditPlan = {
 				id: `plan-${nextPlanNumber++}`,
 				projectId,
+				sceneId: editor.scenes.getActiveScene().id,
 				title: input.title,
 				...(input.rationale ? { rationale: input.rationale } : {}),
 				steps: input.steps,
@@ -198,7 +202,11 @@ export function createEditPlanTools({
 			return {
 				plans: useEditPlanStore
 					.getState()
-					.plans.filter((plan) => plan.projectId === projectId)
+					.plans.filter(
+						(plan) =>
+							plan.projectId === projectId &&
+							plan.sceneId === editor.scenes.getActiveScene().id,
+					)
 					.map((plan) => ({
 						planId: plan.id,
 						title: plan.title,

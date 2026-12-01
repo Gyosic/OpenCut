@@ -8,6 +8,7 @@ import type {
 } from "@/transcription/types";
 import type { SourceTranscript } from "@/transcription/source";
 import { transcriptionJobs } from "@/transcription/jobs";
+import { TranscriptEditing } from "./transcript-editing";
 import {
 	insertSourceCaptions,
 	mapSourceTranscript,
@@ -182,6 +183,14 @@ export function SourceTranscriptPanel({
 				)}
 				{result && (
 					<>
+						{asset && (
+							<TranscriptEditing
+								key={`${result.transcript.id}:${result.transcript.createdAt}`}
+								asset={asset}
+								transcript={result.transcript}
+								disabled={busy || disabled}
+							/>
+						)}
 						<p className="text-muted-foreground text-xs">
 							{t("sourceMapped", { count: mapped.length })}
 						</p>

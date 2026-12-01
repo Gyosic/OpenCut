@@ -13,6 +13,7 @@ export type EditPlanStatus = "draft" | "applied" | "rolled_back";
 export interface EditPlan {
 	id: string;
 	projectId: string;
+	sceneId: string;
 	title: string;
 	rationale?: string;
 	steps: EditPlanStep[];
@@ -68,6 +69,7 @@ export const useEditPlanStore = create<EditPlanState>()((set) => ({
 export function describePlan({ plan }: { plan: EditPlan }) {
 	return {
 		planId: plan.id,
+		sceneId: plan.sceneId,
 		title: plan.title,
 		...(plan.rationale ? { rationale: plan.rationale } : {}),
 		status: plan.status,

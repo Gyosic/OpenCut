@@ -3,6 +3,18 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	transcriptEditing: "대본 기반 편집",
+	transcriptDeleteHint:
+		"한 클립의 단어를 선택해 삭제를 검토합니다. 연속 선택한 단어 사이의 쉼도 포함하며, 적용하면 모든 트랙의 같은 시간 구간을 제거하고 뒤 구간을 당깁니다.",
+	transcriptClip: "편집할 클립",
+	transcriptChooseClip: "클립 선택",
+	transcriptChooseWords: "삭제할 단어 선택",
+	transcriptDeleteTitle: "대본 선택 구간 삭제",
+	transcriptPreviewDelete: "선택 구간 삭제 미리보기",
+	transcriptDeleteFailed: "삭제 계획을 만들지 못했습니다.",
+	transcriptPlanHint:
+		"적용 전에 구간과 길이 변화를 확인하세요. 편집이 바뀌면 단어를 다시 선택해 새 계획을 만드세요. 적용 직후에는 되돌리기로 복원할 수 있습니다.",
+
 	transcriptionJobs: "음성 분석 작업",
 	transcriptionRunning: "진행 중",
 	transcriptionComplete: "완료",
@@ -366,6 +378,18 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	transcriptEditing: "Transcript editing",
+	transcriptDeleteHint:
+		"Select words from one clip to review deletion. Pauses between consecutive selected words are included. Applying removes the same time ranges from all tracks and closes the gaps.",
+	transcriptClip: "Clip to edit",
+	transcriptChooseClip: "Select a clip",
+	transcriptChooseWords: "Choose words to delete",
+	transcriptDeleteTitle: "Delete selected transcript ranges",
+	transcriptPreviewDelete: "Preview selected range deletion",
+	transcriptDeleteFailed: "Could not create a deletion plan.",
+	transcriptPlanHint:
+		"Review ranges and duration before applying. If the edit changes, select words again and create a new plan. Roll back immediately after applying to restore.",
+
 	transcriptionJobs: "Speech analysis jobs",
 	transcriptionRunning: "Running",
 	transcriptionComplete: "Complete",

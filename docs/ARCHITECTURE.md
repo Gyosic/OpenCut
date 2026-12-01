@@ -75,3 +75,5 @@ Chromium 브라우저 — apps/editor
 - T3.3/D-023: `transcription/source.ts`는 파일 SHA-256과 모델/언어/인식 버전으로 프로젝트별 IndexedDB 파생 캐시를 검증·재사용한다. `source-mapping.ts`는 소스 단어와 각 클립의 트림·배속 교집합을 계산하며 원본 인식과 타임라인 편집을 분리한다. 자막 패널의 SourceTranscriptPanel에서 분석/불러오기·재분석·단어 시간 확인·현재 매핑 자막 생성을 제공한다.
 
 - T3.4/D-024: `transcription/jobs.ts`는 UI/MCP 공유 비동기 작업 수명·취소·문맥/버전 보호를 맡는다. registry의 `job` 도구는 ID를 즉시 반환하고 완료 시 Command 트랜잭션으로 자막을 적용한다. 읽기 도구는 페이지 단위 전사/매핑과 작업 상태를 반환하며 자막 패널에서도 동일 상태를 표시한다.
+
+- T3.5/D-025: `transcription/editing.ts`는 현재 소스 단어 매핑에서 선택 구간을 만들고 기존 편집 계획/구간 삭제를 재사용한다. 소스 전사는 그대로이며 모든 트랙 시간 구간을 함께 닫는다. 계획은 projectId와 sceneId에 묶고 적용/복원은 기존 트랜잭션 history를 사용한다. `TranscriptEditing`은 클립·단어 선택과 PlanCard 검토를 제공한다.

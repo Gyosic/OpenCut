@@ -443,3 +443,77 @@ test("MCP caption jobs reject stale edits and cancel without adding captions", a
 		.toBe("cancelled");
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
 });
+
+test("transcript word deletion previews, keeps tracks synchronized and restores from the review card", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page });
+	await prepare({ page, request });
+	await page.getByRole("button", { name: "Media", exact: true }).click();
+	await page
+		.locator('input[type="file"]:not([accept=".opencut"])')
+		.first()
+		.setInputFiles(fixture("test-4s.webm"));
+	const tile = page
+		.locator("div.group", { has: page.locator('span[title="test-4s.webm"]') })
+		.first();
+	await tile.hover();
+	await tile.locator("button").first().click();
+	await expect
+		.poll(
+			async () =>
+				(await getTracks({ request })).find((track) => track.role === "main")
+					?.clips.length,
+		)
+		.toBe(1);
+	await page.getByRole("button", { name: "Captions", exact: true }).click();
+	await page.getByText("Source transcript and cache", { exact: true }).click();
+	await page
+		.getByLabel("Original media to analyze")
+		.selectOption({ label: "tone-3s.wav" });
+	await page
+		.getByRole("button", { name: "Analyze or load transcript", exact: true })
+		.click();
+	await expect(
+		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
+	).toBeVisible();
+	const audio = (await getTracks({ request })).find(
+		(track) => track.role === "audio",
+	)?.clips[0];
+	if (!audio) throw new Error("Audio clip missing");
+	const editing = page.getByRole("region", { name: "Transcript editing" });
+	await editing.getByLabel("Clip to edit").selectOption(audio.id);
+	await editing.getByRole("checkbox", { name: /안녕하세요/ }).check();
+	const before = await getTracks({ request });
+	await editing
+		.getByRole("button", {
+			name: "Preview selected range deletion",
+			exact: true,
+		})
+		.click();
+	expect(await getTracks({ request })).toEqual(before);
+	await editing.getByRole("button", { name: "Apply", exact: true }).click();
+	const after = await getTracks({ request });
+	expect(
+		after
+			.find((track) => track.role === "main")
+			?.clips.map((clip) => [clip.start, clip.end]),
+	).toEqual([
+		[0, 0.2],
+		[0.2, 3.7],
+	]);
+	expect(
+		after
+			.find((track) => track.role === "audio")
+			?.clips.map((clip) => [clip.start, clip.end]),
+	).toEqual([
+		[0, 0.2],
+		[0.2, 2.7],
+	]);
+	await editing.getByRole("button", { name: "Roll back", exact: true }).click();
+	expect(await getTracks({ request })).toEqual(before);
+	await expect(
+		editing.getByRole("checkbox", { name: /안녕하세요/ }),
+	).toBeChecked();
+});

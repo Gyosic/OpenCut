@@ -112,3 +112,7 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `cancel_transcription_job` | job | `jobId` | 진행 중 작업 취소. 완료한 편집은 undo로 취소 |
 
 `job`은 시작 시 expectedRevision을 검사하지만 즉시 편집하지 않는다. 자막 작업의 비동기 완료 경계에서 revision을 재검사하고 기존 자막 삽입의 `AgentTransactionCommand`/`tx.run`을 사용한다. 취소/프로젝트 이탈/시간 제한은 적용을 막는다. job은 edit batch/계획 미리보기에 넣을 수 없다. 성공/실패/취소/충돌·undo는 `transcription/__tests__/jobs.test.ts`와 MCP E2E로 검증한다. 기본 registry는 22개 코어 도구 + 계획 6개, MCP의 추가 batch 도구는 별도다.
+
+## 6. 대본 기반 삭제·복원 (T3.5)
+
+UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오른쪽부터 `remove_time_range(closeGap:true)` 계획을 만든다. 기존 preview/apply/rollback과 하나의 Command history를 공유한다. 모든 트랙을 같은 구간만큼 이동해 싱크를 유지한다. 계획은 프로젝트와 씬 양쪽에 묶이며 다른 씬에서 조회/적용은 NOT_FOUND다. 복원은 가장 최근 계획일 때 rollback 또는 일반 undo이고, 나중 편집을 덮어쓰지 않는다.

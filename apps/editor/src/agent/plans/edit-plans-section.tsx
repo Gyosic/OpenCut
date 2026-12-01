@@ -5,6 +5,7 @@ import { createDefaultAgentToolRegistry } from "@/agent";
 import { useAgentBridgeStore } from "@/agent/bridge/bridge-store";
 import { Button } from "@/components/ui/button";
 import { EditorCore } from "@/core";
+import { useEditor } from "@/editor/use-editor";
 import type { MessageKey } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/utils/ui";
@@ -38,7 +39,15 @@ function runPlanTool({ name, planId }: { name: string; planId: string }) {
 	return result;
 }
 
-function PlanCard({ plan }: { plan: EditPlan }) {
+export function PlanCard({
+	plan,
+	allowRepreview = true,
+	showToolNames = true,
+}: {
+	plan: EditPlan;
+	allowRepreview?: boolean;
+	showToolNames?: boolean;
+}) {
 	const { t } = useI18n();
 	const [error, setError] = useState<{ code: string; message: string } | null>(
 		null,
@@ -71,9 +80,12 @@ function PlanCard({ plan }: { plan: EditPlan }) {
 					// Steps never reorder; the index is a stable key.
 					// biome-ignore lint/suspicious/noArrayIndexKey: fixed list
 					<li key={index}>
-						<span className="font-mono">{step.tool}</span>
+						{showToolNames && <span className="font-mono">{step.tool}</span>}
 						{step.note && (
-							<span className="text-muted-foreground"> · {step.note}</span>
+							<span className="text-muted-foreground">
+								{showToolNames ? " · " : ""}
+								{step.note}
+							</span>
 						)}
 					</li>
 				))}
@@ -101,7 +113,7 @@ function PlanCard({ plan }: { plan: EditPlan }) {
 						<Button size="sm" onClick={() => act("apply_edit_plan")}>
 							{t("planApply")}
 						</Button>
-						{error?.code === "STALE_REVISION" && (
+						{allowRepreview && error?.code === "STALE_REVISION" && (
 							<Button
 								size="sm"
 								variant="secondary"
@@ -137,10 +149,12 @@ function PlanCard({ plan }: { plan: EditPlan }) {
 export function EditPlansSection() {
 	const { t } = useI18n();
 	const plans = useEditPlanStore((state) => state.plans);
-	const projectId =
-		EditorCore.getInstance().project.getActiveOrNull()?.metadata.id ?? null;
+	const [projectId, sceneId] = useEditor((editor) => [
+		editor.project.getActiveOrNull()?.metadata.id,
+		editor.scenes.getActiveSceneOrNull()?.id,
+	]);
 	const visible = plans
-		.filter((plan) => plan.projectId === projectId)
+		.filter((plan) => plan.projectId === projectId && plan.sceneId === sceneId)
 		.slice()
 		.reverse();
 	if (visible.length === 0) return null;
@@ -159,9 +173,14 @@ export function EditPlansSection() {
 /** Number of draft plans in the open project (for the header badge). */
 export function useDraftPlanCount(): number {
 	const plans = useEditPlanStore((state) => state.plans);
-	const projectId =
-		EditorCore.getInstance().project.getActiveOrNull()?.metadata.id ?? null;
+	const [projectId, sceneId] = useEditor((editor) => [
+		editor.project.getActiveOrNull()?.metadata.id,
+		editor.scenes.getActiveSceneOrNull()?.id,
+	]);
 	return plans.filter(
-		(plan) => plan.projectId === projectId && plan.status === "draft",
+		(plan) =>
+			plan.projectId === projectId &&
+			plan.sceneId === sceneId &&
+			plan.status === "draft",
 	).length;
 }
