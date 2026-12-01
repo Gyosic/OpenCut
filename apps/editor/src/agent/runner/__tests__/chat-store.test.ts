@@ -22,6 +22,7 @@ function useModel(callModel: CallModel) {
 
 beforeEach(() => {
 	setupEditor();
+	useAgentChatStore.getState().setMode("api");
 	useAgentChatStore.getState().reset("project-test");
 });
 
@@ -162,5 +163,108 @@ describe("trimHistory", () => {
 
 	test("returns nothing when no user message fits", () => {
 		expect(trimHistory({ messages: exchange(1), maxMessages: 2 })).toEqual([]);
+	});
+});
+
+describe("useAgentChatStore in Claude CLI mode", () => {
+	function ndjson(events: unknown[], { hang = false } = {}) {
+		const lines = events.map((event) => `${JSON.stringify(event)}\n`);
+		return (_url: string, init: RequestInit) =>
+			Promise.resolve(
+				new Response(
+					new ReadableStream({
+						start(controller) {
+							for (const line of lines)
+								controller.enqueue(new TextEncoder().encode(line));
+							if (!hang) controller.close();
+							init.signal?.addEventListener("abort", () =>
+								controller.error(new DOMException("aborted", "AbortError")),
+							);
+						},
+					}),
+				),
+			);
+	}
+
+	test("shows CLI text and tool calls and resumes the same CLI session", async () => {
+		const bodies: unknown[] = [];
+		const respond = ndjson([
+			{ type: "session", sessionId: "22222222-2222-4222-8222-222222222222" },
+			{ type: "tool_use", id: "t1", name: "mcp__opencut__add_text" },
+			{ type: "tool_result", toolUseId: "t1", isError: false },
+			{ type: "tool_use", id: "t2", name: "mcp__opencut__get_timeline" },
+			{ type: "tool_result", toolUseId: "t2", isError: false },
+			{ type: "text", text: "넣었어요" },
+			{ type: "done", isError: false },
+		]);
+		useAgentChatStore.setState({
+			fetchImpl: (url, init) => {
+				bodies.push(JSON.parse(String(init.body)));
+				return respond(url, init);
+			},
+		});
+		useAgentChatStore.getState().setMode("cli");
+
+		await useAgentChatStore.getState().send("자막");
+		const state = useAgentChatStore.getState();
+		expect(state.running).toBe(false);
+		expect(
+			state.entries.map((entry) =>
+				entry.kind === "tool"
+					? `${entry.name}:${entry.changed}:${entry.pending ?? false}`
+					: entry.kind,
+			),
+		).toEqual([
+			"user",
+			"add_text:true:false",
+			"get_timeline:false:false",
+			"assistant",
+		]);
+		expect(state.cliSessionId).toBe("22222222-2222-4222-8222-222222222222");
+
+		await useAgentChatStore.getState().send("다음");
+		expect(bodies).toEqual([
+			{ message: "자막" },
+			{ message: "다음", sessionId: "22222222-2222-4222-8222-222222222222" },
+		]);
+		// A new conversation forgets the CLI session.
+		useAgentChatStore.getState().reset();
+		expect(useAgentChatStore.getState().cliSessionId).toBeNull();
+	});
+
+	test("errors and stop are shown as status notices", async () => {
+		useAgentChatStore.getState().setMode("cli");
+		useAgentChatStore.setState({
+			fetchImpl: ndjson([
+				{ type: "error", code: "CLI_FAILED", message: "Not logged in" },
+			]),
+		});
+		await useAgentChatStore.getState().send("go");
+		expect(useAgentChatStore.getState().entries.at(-1)).toMatchObject({
+			kind: "status",
+			status: "error",
+			error: { code: "CLI_FAILED", message: "Not logged in" },
+		});
+
+		useAgentChatStore.setState({
+			fetchImpl: ndjson(
+				[{ type: "tool_use", id: "t1", name: "mcp__opencut__add_text" }],
+				{ hang: true },
+			),
+		});
+		const run = useAgentChatStore.getState().send("again");
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		useAgentChatStore.getState().stop();
+		await run;
+		const { entries, running } = useAgentChatStore.getState();
+		expect(running).toBe(false);
+		expect(entries.at(-1)).toMatchObject({
+			kind: "status",
+			status: "cancelled",
+		});
+		// The call that never answered is no longer shown as running.
+		expect(entries.find((entry) => entry.kind === "tool")).toMatchObject({
+			pending: false,
+		});
 	});
 });

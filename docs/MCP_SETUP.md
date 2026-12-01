@@ -62,7 +62,14 @@ command = "bun"
 args = ["/ABS/PATH/apps/editor/scripts/opencut-mcp.ts"]
 ```
 
-## 3. 무엇을 켜 두어야 하나
+### 편집기 화면 채팅에서 쓰기 (Claude CLI 구독 모드)
+
+Claude Code CLI가 설치되어 있고 로그인되어 있으면(`claude`를 한 번 실행해 로그인), 편집기 왼쪽 **AI 채팅** 탭이 API 키 없이 **Claude CLI (구독)** 모드로 동작한다. 별도 등록은 필요 없다. 서버가 메시지마다 `claude -p`를 opencut 도구만 쓰도록 실행한다(D-018).
+
+- 서버가 `claude`를 못 찾으면 `CLAUDE_CLI_PATH=/절대경로/claude`를 `apps/editor/.env.local`에 넣고 서버를 다시 시작한다. 모델은 `CLAUDE_CLI_MODEL`(예: `sonnet`)로 바꿀 수 있다.
+- API 키도 설정되어 있으면 채팅 탭 위쪽에서 방식을 고른다. CLI 모드는 `.env.local`의 API 키를 쓰지 않는다.
+- 같은 대화는 CLI 세션으로 이어진다. "새 대화"를 누르면 새 세션이 된다.
+
 
 MCP는 AI 앱이 연결을 시작하는 구조다. 편집기가 AI를 부르는 것이 아니다.
 

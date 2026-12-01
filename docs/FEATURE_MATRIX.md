@@ -122,7 +122,7 @@
 
 | 기능 | 상태 | 비고 |
 |---|---|---|
-| 대화형 편집, 채팅 UI | PARTIAL | 자산 패널 "AI 채팅" 탭 + 브라우저 에이전트 루프(T2.7/T2.8). 단위 22개, E2E `agent-chat.e2e.ts` 3개(모의 모델로 실제 편집기·undo·중지 검증). **실제 Anthropic/OpenAI 응답은 UNVERIFIED**(K-013). 구독형 앱은 MCP로 같은 편집 가능 |
+| 대화형 편집, 채팅 UI | PARTIAL | 자산 패널 "AI 채팅" 탭: API 키 모드(브라우저 에이전트 루프, T2.7/T2.8)와 Claude CLI 구독 모드(D-018, 가짜 CLI로 E2E 2개, 실제 CLI 짧은 확인 1회). 단위 22개, E2E `agent-chat.e2e.ts` 3개(모의 모델로 실제 편집기·undo·중지 검증). **실제 Anthropic/OpenAI 응답은 UNVERIFIED**(K-013). 구독형 앱은 MCP로 같은 편집 가능 |
 | AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
 | 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |

@@ -255,6 +255,11 @@ export const detailKo = {
 	planStateLater: "적용됨 · 이후 편집 있음",
 	planStateUndone: "실행 취소됨",
 	planStateRolledBack: "되돌림",
+	chatMode: "채팅 방식",
+	chatModeApi: "API 키",
+	chatModeCli: "Claude CLI (구독)",
+	chatCliHint:
+		"Claude Code CLI를 설치하고 로그인하면(터미널에서 claude 실행) API 키 없이 구독으로 이 채팅을 쓸 수 있습니다. 설치 후 서버를 다시 시작하세요.",
 } as const;
 
 export const detailEn = {
@@ -512,4 +517,9 @@ export const detailEn = {
 	planStateLater: "Applied · later edits",
 	planStateUndone: "Undone",
 	planStateRolledBack: "Rolled back",
+	chatMode: "Chat mode",
+	chatModeApi: "API key",
+	chatModeCli: "Claude CLI (subscription)",
+	chatCliHint:
+		"Install the Claude Code CLI and log in (run claude in a terminal) to use this chat with your subscription, no API key needed. Restart the server afterwards.",
 } satisfies Record<keyof typeof detailKo, string>;

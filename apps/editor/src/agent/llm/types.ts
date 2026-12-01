@@ -72,6 +72,8 @@ export interface AgentConfigResponse {
 	available: boolean;
 	defaultProvider: LLMProviderId | null;
 	providers: ProviderStatus[];
+	/** The local Claude Code CLI can run the chat (subscription, D-018). */
+	cli?: { available: boolean };
 }
 
 export interface ModelTurnErrorBody {

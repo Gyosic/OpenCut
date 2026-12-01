@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -31,5 +32,11 @@ export default defineConfig({
 		timeout: 300_000,
 		stdout: "ignore",
 		stderr: "pipe",
+		// The chat's Claude CLI mode runs this stand-in instead of the real,
+		// subscription-billed CLI (D-018). It edits through the MCP bridge.
+		env: {
+			CLAUDE_CLI_PATH: join(__dirname, "test/fake-claude.ts"),
+			FAKE_CLAUDE_MODE: "edit",
+		},
 	},
 });

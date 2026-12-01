@@ -14,7 +14,12 @@ import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages";
 import { cn } from "@/utils/ui";
 import type { AgentConfigResponse } from "../llm/types";
-import { type ChatEntry, useAgentChatStore } from "./chat-store";
+import { type ChatEntry, type ChatMode, useAgentChatStore } from "./chat-store";
+
+const MODE_TEXT: Record<ChatMode, MessageKey> = {
+	api: "chatModeApi",
+	cli: "chatModeCli",
+};
 
 const STATUS_TEXT: Record<
 	Extract<ChatEntry, { kind: "status" }>["status"],
@@ -75,7 +80,7 @@ function Entry({ entry }: { entry: ChatEntry }) {
 					data-chat-role="tool"
 				>
 					<span aria-hidden>
-						{entry.ok ? (entry.changed ? "✎" : "·") : "✕"}
+						{entry.pending ? "…" : entry.ok ? (entry.changed ? "✎" : "·") : "✕"}
 					</span>
 					<span>{entry.name}</span>
 					{entry.errorCode && <span>{entry.errorCode}</span>}
@@ -104,8 +109,23 @@ function Entry({ entry }: { entry: ChatEntry }) {
 export function AgentChatPanel() {
 	const { t } = useI18n();
 	const config = useAgentConfig();
-	const { entries, running, send, stop, reset } = useAgentChatStore();
+	const { entries, running, send, stop, reset, mode, setMode } =
+		useAgentChatStore();
 	const [draft, setDraft] = useState("");
+	const loaded = config !== null && config !== "error";
+	const modes: ChatMode[] = loaded
+		? [
+				...(config.available ? (["api"] as const) : []),
+				...(config.cli?.available ? (["cli"] as const) : []),
+			]
+		: [];
+	const firstMode = modes[0];
+	const modeAvailable = modes.includes(mode);
+
+	// Without an API key, chat through the subscription CLI when it is there.
+	useEffect(() => {
+		if (!modeAvailable && firstMode) setMode(firstMode);
+	}, [modeAvailable, firstMode, setMode]);
 	const scrollRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -114,7 +134,7 @@ export function AgentChatPanel() {
 			scroller.scrollTop = scroller.scrollHeight;
 	}, [entries.length]);
 
-	const available = config !== null && config !== "error" && config.available;
+	const available = modeAvailable;
 	const submit = () => {
 		if (!draft.trim() || running || !available) return;
 		void send(draft);
@@ -127,15 +147,41 @@ export function AgentChatPanel() {
 			scrollRef={scrollRef}
 			contentClassName="flex flex-col gap-2 pb-2"
 			actions={
-				<Button
-					variant="ghost"
-					size="sm"
-					onClick={() => reset()}
-					disabled={entries.length === 0}
-				>
-					<HugeiconsIcon icon={Delete02Icon} className="size-4" />
-					{t("chatNew")}
-				</Button>
+				<div className="flex items-center gap-1">
+					{modes.length > 1 ? (
+						<select
+							aria-label={t("chatMode")}
+							className="bg-background h-7 rounded-md border px-1 text-xs"
+							value={mode}
+							disabled={running}
+							onChange={(event) => setMode(event.target.value as ChatMode)}
+						>
+							{modes.map((option) => (
+								<option key={option} value={option}>
+									{t(MODE_TEXT[option])}
+								</option>
+							))}
+						</select>
+					) : (
+						available && (
+							<span
+								className="text-muted-foreground text-xs"
+								data-testid="agent-chat-mode"
+							>
+								{t(MODE_TEXT[mode])}
+							</span>
+						)
+					)}
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() => reset()}
+						disabled={entries.length === 0}
+					>
+						<HugeiconsIcon icon={Delete02Icon} className="size-4" />
+						{t("chatNew")}
+					</Button>
+				</div>
 			}
 		>
 			<div className="flex min-h-full flex-col gap-2" data-testid="agent-chat">
@@ -146,6 +192,7 @@ export function AgentChatPanel() {
 						className="text-muted-foreground space-y-2 p-2 text-sm"
 						data-testid="agent-chat-unavailable"
 					>
+						<p>{t("chatCliHint")}</p>
 						<p>{t("chatNotConfigured")}</p>
 						<p>{t("chatUseMcp")}</p>
 					</div>

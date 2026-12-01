@@ -22,7 +22,7 @@
 | 도구 레지스트리, 검증, 트랜잭션, revision | **구현됨** | `apps/editor/src/agent/` |
 | LLM Provider 인터페이스와 구현 | **구현됨** (T2.6, 실제 API 미검증) | `apps/editor/src/agent/llm/`, `src/app/api/agent/` |
 | 에이전트 루프 (반복, 취소, 진행률) | **구현됨** (T2.7, D-016) | `apps/editor/src/agent/runner/runner.ts`, `http-model.ts` |
-| AI 패널 UI | **구현됨** (T2.8) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
+| AI 패널 UI | **구현됨** (T2.8, Claude CLI 구독 모드 D-018) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
 | 편집 계획 | **구현됨** (T2.9, D-017) | `apps/editor/src/agent/plans/` |
 | MCP 브리지 | **구현됨** (T2.11) | `apps/editor/scripts/opencut-mcp.ts`, `src/agent/mcp/`, `src/agent/bridge/`, `src/app/api/agent/bridge/` |
 

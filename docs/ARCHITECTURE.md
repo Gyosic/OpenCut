@@ -18,7 +18,8 @@ Chromium 브라우저 — apps/editor
 
 로컬 Next.js 서버
   /api/agent/turn → LLM Provider (Anthropic / OpenAI 호환, 선택 사항)
-  /api/agent/config → 키를 제외한 provider 설정
+  /api/agent/config → 키를 제외한 provider 설정 + CLI 사용 가능 여부
+  /api/agent/cli/turn → 사용자 Claude Code CLI 실행(구독, D-018) → opencut MCP → 브리지
   /api/agent/bridge/* → BridgeHub (SSE + POST) → 브라우저 AgentBridge
              ▲
   stdio MCP 서버 scripts/opencut-mcp.ts ← 외부 MCP 클라이언트

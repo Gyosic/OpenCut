@@ -2,6 +2,25 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — 편집기 채팅의 Claude CLI(구독) 모드
+
+### 완료
+
+- `POST /api/agent/cli/turn`: 사용자 `claude`를 `-p --output-format stream-json`으로 실행해 NDJSON 이벤트(session/text/tool_use/tool_result/done/error)로 전달. opencut MCP만, 내장 도구 없음, 사용자 hooks·플러그인 미적용, 빈 임시 폴더, 키 환경변수 제거, `--resume`으로 대화 이어가기, 단일 실행·10분 제한·중단 시 종료. 루프백·같은 출처 요청만(D-018).
+- `/api/agent/config`에 `cli.available`. 채팅 패널: API 키가 없으면 CLI 모드 자동 선택, 둘 다 있으면 선택 상자, 진행 중 도구 "…" 표시, 오류·중지 안내. ko/en.
+- `test/fake-claude.ts`: 테스트용 CLI(실제 브리지로 편집). Playwright 웹서버가 이것을 `CLAUDE_CLI_PATH`로 사용.
+
+### 검증
+
+- `bun test` **315/315**(CLI 인자·키 제거·파서·실행/실패/중단/BUSY/시간 초과 7, 채팅 스토어 CLI 모드 2 추가).
+- `bun run test:e2e` **20/20**(`agent-chat-cli.e2e.ts` 2개: 구독 모드 자동 선택 → 실제 브리지로 add_text → 세션 이어가기(resume) → Ctrl+Z, 중지 후 다음 메시지 실행). 스크린샷 확인.
+- 실제 Claude CLI로 1회 확인: 구독 로그인으로 실행, opencut MCP 시작, `get_project_state`가 확인 창 없이 호출되고 결과가 스트림으로 전달됨(편집기를 띄우지 않아 EDITOR_DISCONNECTED가 정상 응답). 실제 편집기와 실제 CLI를 함께 쓴 대화는 사용자 확인이 필요하다.
+- typecheck 통과, lint 오류 0.
+
+### 제한
+
+- **K-027**: 메시지마다 CLI 시작으로 느림, 구독 한도 사용, CLI 업데이트 영향, 약관 확인 필요.
+
 ## 2026-12-01 — Claude Code(CLI) MCP 등록 스크립트
 
 - `bun run mcp:claude`(`scripts/register-claude-mcp.ts`): bun과 서버 스크립트 절대 경로로 `claude mcp add --scope user`를 실행한다. `--local`, `--print`, `OPENCUT_URL`(루프백만) 지원. 같은 범위의 기존 항목은 교체. 인자 생성은 `src/agent/mcp/claude-cli.ts`, 단위 테스트 2개.
