@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useOverlayOpenChange } from "@/components/ui/use-overlay-open-change";
+import { useAgentChatStore } from "./chat-store";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { AgentConfigResponse } from "../llm/types";
@@ -18,13 +19,18 @@ export function CliAccounts({
 	config: AgentConfigResponse;
 	disabled: boolean;
 	onBusy: (busy: boolean) => void;
-	onChanged: (accountChanged: boolean) => void;
+	onChanged: (
+		provider: CliProvider,
+		accountChanged: boolean,
+		action: "login" | "logout",
+	) => boolean | Promise<boolean>;
 }) {
 	const { t } = useI18n();
+	const { mode, setSelection } = useAgentChatStore();
 	const [pending, setPending] = useState<CliProvider | null>(null);
 	const [link, setLink] = useState<string | null>(null);
 	const [code, setCode] = useState<string | null>(null);
-	const [error, setError] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 	const [done, setDone] = useState(false);
 	const [logoutProvider, setLogoutProvider] = useState<CliProvider | null>(
 		null,
@@ -57,7 +63,7 @@ export function CliAccounts({
 		setPending(provider);
 		setLink(null);
 		setCode(null);
-		setError(false);
+		setError(null);
 		setDone(false);
 		onBusy(true);
 		let finished = false;
@@ -68,7 +74,8 @@ export function CliAccounts({
 				body: JSON.stringify({ provider, action }),
 				signal: abort.signal,
 			});
-			if (!response.ok || !response.body) throw new Error("Auth failed");
+			if (!response.ok || !response.body)
+				throw new Error(`HTTP_${response.status}`);
 			const reader = response.body
 				.pipeThrough(new TextDecoderStream())
 				.getReader();
@@ -76,10 +83,9 @@ export function CliAccounts({
 			const handle = (event: CliAuthEvent) => {
 				if (event.type === "link") setLink(event.url);
 				if (event.type === "code") setCode(event.code);
-				if (event.type === "error") throw new Error("Auth failed");
+				if (event.type === "error") throw new Error(event.code);
 				if (event.type === "done") {
 					finished = true;
-					setDone(true);
 				}
 			};
 			while (true) {
@@ -96,16 +102,24 @@ export function CliAccounts({
 			}
 			if (buffer.trim()) handle(JSON.parse(buffer));
 			if (!finished) throw new Error("Incomplete auth response");
-		} catch {
-			if (!abort.signal.aborted) setError(true);
+		} catch (error) {
+			if (!abort.signal.aborted)
+				setError(error instanceof Error ? error.message : "AUTH_FAILED");
 		} finally {
 			abort.abort();
-			controller.current = null;
-			setPending(null);
-			setLink(null);
-			setCode(null);
-			onBusy(false);
-			onChanged(finished);
+			try {
+				const confirmed = await onChanged(provider, finished, action);
+				if (finished) {
+					setDone(confirmed);
+					if (!confirmed) setError("AUTH_NOT_CONFIRMED");
+				}
+			} finally {
+				controller.current = null;
+				setPending(null);
+				setLink(null);
+				setCode(null);
+				onBusy(false);
+			}
 		}
 	}
 
@@ -114,6 +128,9 @@ export function CliAccounts({
 			{(["claude", "codex"] as const).map((provider) => {
 				const status = provider === "claude" ? config.cli : config.codex;
 				const name = provider === "claude" ? "Claude" : "Codex";
+				const authenticated = status?.auth === "authenticated";
+				const active =
+					authenticated && mode === (provider === "claude" ? "cli" : "codex");
 				return (
 					<div
 						key={provider}
@@ -139,10 +156,24 @@ export function CliAccounts({
 								<Button
 									size="sm"
 									variant="secondary"
-									disabled={disabled || pending !== null}
-									onClick={() => void run({ provider, action: "login" })}
+									disabled={disabled || pending !== null || active}
+									onClick={() => {
+										if (authenticated)
+											setSelection({
+												mode: provider === "claude" ? "cli" : "codex",
+												model: "",
+											});
+										else void run({ provider, action: "login" });
+									}}
 								>
-									{t("chatLogin", { name })}
+									{t(
+										active
+											? "chatAccountActive"
+											: authenticated
+												? "chatUseAccount"
+												: "chatLogin",
+										{ name },
+									)}
 								</Button>
 								<Button
 									size="sm"
@@ -184,7 +215,13 @@ export function CliAccounts({
 			)}
 			{error && (
 				<p role="alert" className="text-destructive">
-					{t("chatLoginFailed")}
+					{t(
+						error === "BUSY"
+							? "chatLoginBusy"
+							: error === "TIMEOUT"
+								? "chatLoginTimeout"
+								: "chatLoginFailed",
+					)}
 				</p>
 			)}
 			{done && <p role="status">{t("chatAccountUpdated")}</p>}

@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 41개 파일, 328개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
+| Unit | bun test | 42개 파일, 330개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **24개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **26개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -66,7 +66,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 - `agent/cli/__tests__/selection.test.ts`, `auth.test.ts`: Codex JSONL, 격리 인자, 계정 메타데이터만 노출, 키 기반 로그인 거부, 인증 URL allowlist·기기 코드, 중단·시간 초과·실행 슬롯 해제, loopback/요청 검증. 실제 자격 증명을 수정하지 않는 가짜 CLI를 사용한다.
 - `runner/__tests__/chat-store.test.ts`, `http-model.test.ts`, `llm/__tests__/providers.test.ts`: 연결·모델 변경으로 세션과 provider 고유 대화가 비워지는지, 선택 모델이 HTTP 요청과 서버 provider에 반영되는지 검증한다.
-- `e2e/agent-account.e2e.ts` 2개: 계정 이메일·구독, 로그인 후 갱신, 로그아웃 확인/취소·Esc, 실제 인증 엔드포인트 + 가짜 CLI의 링크/코드·취소, 인증 중 다른 라우트의 채팅도 BUSY인지 확인한다. 실제 계정 로그인/로그아웃은 하지 않는다.
+- `e2e/agent-account.e2e.ts` 4개: 계정 이메일·구독, 로그인 후 갱신, 로그아웃 확인/취소·Esc, 실제 인증 엔드포인트 + 가짜 CLI의 링크/코드·취소, 인증 중 다른 라우트의 채팅도 BUSY인지 확인한다. 실제 계정 로그인/로그아웃은 하지 않는다.
 - `e2e/agent-selection.e2e.ts` 2개: Codex 선택·모델 ID 전달·실제 MCP 브리지 편집·resume·모델 변경 초기화·undo, API provider/model 전달·이전 대화 분리. `mcp-bridge.e2e.ts`는 initialize에서 받은 호출 앱 이름도 확인한다.
-- 전체 E2E는 기존 20 + 신규 4 = 24개다. 프로덕션 빌드·수동 편집·출력·백업 회귀를 포함한다. CLI 진짜 모델 턴은 자동 실행하지 않는다.
+- 전체 E2E는 26개다. T2.13에서 기존 Codex 로그인 재사용(재로그인 요청 0회)과 설정창 닫기·자산 탭 변경 후 인증 완료·채팅 Codex 전환을 추가했다. 프로덕션 빌드·수동 편집·출력·백업 회귀를 포함한다. CLI 진짜 모델 턴은 자동 실행하지 않는다.
 - 실제 로컬 Claude/Codex 계정 메타데이터 조회는 두 CLI 모두 authenticated, 이메일/구독 정보 제공 여부를 확인했다. 이메일 원문과 자격 증명은 검증 로그에 기록하지 않았다.
+
+- T2.13 `connection-store.test.ts`: 헤더/채팅의 공유 계정 메타데이터, 인증 완료 시 진행 중인 오래된 조회 이후 새 상태 재조회. 헤더 native 계정창과 로그아웃 확인창의 Esc·오버레이 단축키 분리도 E2E로 확인한다.

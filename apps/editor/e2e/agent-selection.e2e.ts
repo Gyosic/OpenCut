@@ -8,7 +8,7 @@ test("select Codex and a model, edit via MCP, resume and reset when model change
 	await openNewProject({ page, request });
 	await page.getByRole("button", { name: "AI chat", exact: true }).click();
 	await page
-		.getByText("Connection, account and model settings", { exact: true })
+		.getByText("Connection and model selection", { exact: true })
 		.click();
 	await page.getByLabel("AI connection", { exact: true }).selectOption("codex");
 	await expect(page.getByTestId("agent-chat-auth")).toHaveText(
@@ -46,7 +46,7 @@ test("select Codex and a model, edit via MCP, resume and reset when model change
 	await page.keyboard.press("Control+z");
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
 	await page
-		.getByText("Connection, account and model settings", { exact: true })
+		.getByText("Connection and model selection", { exact: true })
 		.click();
 	await page.screenshot({
 		path: test.info().outputPath("codex-model-selection.png"),
@@ -90,7 +90,7 @@ test("API provider and model selection reach the model request and clear prior h
 	await openNewProject({ page, request });
 	await page.getByRole("button", { name: "AI chat", exact: true }).click();
 	await page
-		.getByText("Connection, account and model settings", { exact: true })
+		.getByText("Connection and model selection", { exact: true })
 		.click();
 	const input = page.getByRole("textbox", { name: "Message to the AI" });
 	await input.fill("first");

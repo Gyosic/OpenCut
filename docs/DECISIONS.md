@@ -187,3 +187,13 @@
 - 연결 해제는 실제 공식 CLI `auth logout`/`logout`이다. 공용 CLI 계정이라 다른 세션에 영향을 줄 수 있음을 native dialog에서 명시하고 확인 후 실행한다. 기존 `useOverlayOpenChange`로 편집 단축키를 막아 Esc 닫기를 보장한다. 브라우저 기본 focus/inert 동작을 사용한다.
 - 외부 MCP: initialize의 clientInfo.name을 호출 메타데이터로 전달해 헤더에 “최근 MCP 호출 앱”을 표시한다. 이는 현재 로그인·활성 연결의 증명이 아니다. MCP는 외부 앱의 모델·계정을 전달하지 않으므로 외부 앱에서 선택/확인한다.
 - 참조: [Codex 비대화형 실행](https://developers.openai.com/codex/noninteractive/), [설정](https://developers.openai.com/codex/config-reference/), [인증](https://developers.openai.com/codex/auth/), [app-server 계정 RPC](https://developers.openai.com/codex/app-server/), [Claude CLI](https://code.claude.com/docs/en/cli-reference).
+
+
+## D-020. 구독 계정 관리는 헤더에 두고 로그인과 채팅 대상 선택을 구분한다
+
+- 날짜: 2026-12-01 / 상태: 적용 (T2.13)
+- 배경: 사용자는 계정 연결을 헤더로 분리하고 Codex 기기 코드 승인 후 연결 상태가 반영되지 않는 문제를 요청했다. 현재 서버는 Codex authenticated였지만 기존 UI는 계속 로그인 버튼을 표시하고 로그인 성공 후에도 Claude 채팅을 유지했다.
+- 헤더의 **AI 계정**에서 계정 확인·구독 로그인·공용 CLI 로그아웃을 관리한다. 채팅에는 연결·모델 선택만 둔다. 로그인된 계정의 **연결**은 인증을 다시 실행하지 않고 채팅 대상을 선택하며, **사용 중**은 현재 선택 상태를 뜻한다.
+- 로그인 완료는 CLI 종료만으로 확정하지 않는다. 최신 계정 조회 결과를 확인한 뒤 선택 CLI로 전환하고 대화만 초기화한다. `connection-store.ts`의 비영속 공유 상태를 헤더와 채팅이 읽는다. 인증 완료 시에는 진행 중인 이전 조회가 끝난 뒤 새 조회를 강제한다.
+- 계정 컴포넌트는 헤더에 계속 마운트해 설정창 닫기·자산 탭 변경·일시적 조회 오류로 인증을 취소하지 않는다. 인증 중에는 채팅 전송을 막고, 명시적인 취소와 편집기 이탈만 인증 요청을 중단한다. 창 포커스 복귀 시 외부 브라우저에서 바뀐 계정 상태를 다시 읽는다.
+- 기존 native dialog와 `useOverlayOpenChange`를 재사용한다. 새 의존성이나 저장 스키마 변경은 없다. 외부 MCP 앱의 계정·모델 관리 범위는 D-019와 같다.

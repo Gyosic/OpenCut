@@ -65,3 +65,5 @@ Chromium 브라우저 — apps/editor
 - 결정 근거: [DECISIONS.md](DECISIONS.md)
 
 - 계정 관리와 모델 선택(T2.12): `agent/cli/`는 공식 CLI로 인증하고 계정 메타데이터만 반환한다. `runner/cli-accounts.tsx`는 화면 로그인·취소·확인 후 로그아웃을 제공한다. 연결·모델 선택 및 성공한 계정 변경은 채팅 세션만 초기화하며 프로젝트 스키마는 바꾸지 않는다(D-019). 외부 MCP의 최근 호출 앱은 clientInfo.name이며 모델/계정 정보와 구분한다.
+
+- T2.13/D-020: 구독 계정 관리는 헤더 `AgentAccountsButton`으로 이동했다. 헤더와 채팅은 비영속 `useAgentConnectionStore`의 계정 상태·인증 진행 상태를 공유한다. 로그인 완료 후 최신 계정을 재조회하고 채팅 대상을 전환한다. 자산 탭의 수명과 인증 요청 수명을 분리했다.

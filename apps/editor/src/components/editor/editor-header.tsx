@@ -17,6 +17,7 @@ import { DeleteProjectDialog } from "@/project/components/delete-project-dialog"
 import { useRouter } from "next/navigation";
 import { FaDiscord } from "react-icons/fa6";
 import { ExportButton } from "./export-button";
+import { AgentAccountsButton } from "@/agent/runner/agent-accounts-button";
 import { AgentStatusPopover } from "@/agent/bridge/agent-status-popover";
 import { FeedbackPopover } from "@/feedback/components/feedback-popover";
 import { ThemeToggle } from "../theme-toggle";
@@ -40,6 +41,7 @@ export function EditorHeader() {
 			<nav className="flex items-center gap-2">
 				<ProjectArchiveControls canExport />
 				<LanguageSelect />
+				<AgentAccountsButton />
 				<AgentStatusPopover />
 				<FeedbackPopover />
 				<ExportButton />

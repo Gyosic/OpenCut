@@ -259,6 +259,16 @@ export const detailKo = {
 	chatUnknownClient: "아직 확인되지 않음",
 	chatExternalModelHint:
 		"외부 앱의 모델은 그 앱에서 선택합니다. MCP는 모델 정보를 전달하지 않습니다. 편집기 채팅의 연결·모델은 AI 채팅 탭에서 선택하세요.",
+	aiAccounts: "AI 계정",
+	chatCloseAccounts: "닫기",
+	chatCheckingAccounts: "계정을 확인하고 있습니다…",
+	chatConfigFailed: "계정 상태를 확인하지 못했습니다. 다시 확인해 주세요.",
+	chatUseAccount: "{name} 연결",
+	chatAccountActive: "{name} 사용 중",
+	chatLoginBusy:
+		"다른 AI 작업이나 로그인이 진행 중입니다. 완료하거나 취소한 뒤 다시 시도하세요.",
+	chatLoginTimeout:
+		"로그인 시간이 만료되었습니다. 새 코드로 다시 로그인해 주세요.",
 	chatRefreshConnection: "연결 다시 확인",
 	chatLogin: "{name} 구독 로그인",
 	chatLogout: "{name} 로그아웃·연결 해제",
@@ -275,7 +285,7 @@ export const detailKo = {
 	chatLoginFailed:
 		"인증을 완료하지 못했습니다. 공식 CLI 설치·로그인 방식과 네트워크를 확인하고 다시 시도하세요.",
 	chatAccountUpdated: "계정 상태를 갱신했습니다.",
-	chatConnectionSettings: "연결·계정·모델 설정",
+	chatConnectionSettings: "연결·모델 선택",
 	chatConnection: "AI 연결",
 	chatModel: "모델",
 	chatDefaultModel: "기본 모델",
@@ -284,7 +294,7 @@ export const detailKo = {
 	chatModelHint:
 		"연결·모델 변경 시 새 대화를 시작합니다. 계정이 지원하는 모델 ID를 사용하세요.",
 	chatAuthenticated: "구독 로그인 확인됨",
-	chatSignedOut: "구독 로그인이 필요합니다. 위의 로그인 버튼으로 연결하세요.",
+	chatSignedOut: "구독 로그인이 필요합니다. 헤더의 AI 계정에서 연결하세요.",
 	chatAuthUnknown: "CLI 설치됨 · 로그인 상태 확인 불가",
 	chatApiConfigured: "API 키 설정됨 · 실제 연결은 메시지 전송 시 확인",
 	chatActualModel: "응답 모델: {model}",
@@ -555,6 +565,15 @@ export const detailEn = {
 	chatUnknownClient: "Not yet identified",
 	chatExternalModelHint:
 		"Choose external app models in that app; MCP does not report model information. Choose the editor chat connection and model in the AI chat tab.",
+	aiAccounts: "AI accounts",
+	chatCloseAccounts: "Close",
+	chatCheckingAccounts: "Checking accounts…",
+	chatConfigFailed: "Could not check account status. Try refreshing.",
+	chatUseAccount: "Connect {name}",
+	chatAccountActive: "Using {name}",
+	chatLoginBusy:
+		"Another AI task or sign-in is running. Finish or cancel it before retrying.",
+	chatLoginTimeout: "Sign-in timed out. Start again with a new code.",
 	chatRefreshConnection: "Refresh connections",
 	chatLogin: "Sign in to {name}",
 	chatLogout: "Sign out and disconnect {name}",
@@ -571,7 +590,7 @@ export const detailEn = {
 	chatLoginFailed:
 		"Authentication did not complete. Check the official CLI, sign-in method and network, then retry.",
 	chatAccountUpdated: "Account status refreshed.",
-	chatConnectionSettings: "Connection, account and model settings",
+	chatConnectionSettings: "Connection and model selection",
 	chatConnection: "AI connection",
 	chatModel: "Model",
 	chatDefaultModel: "Default model",
@@ -580,7 +599,8 @@ export const detailEn = {
 	chatModelHint:
 		"Changing connection or model starts a new conversation. Use a model ID supported by your account.",
 	chatAuthenticated: "Subscription login confirmed",
-	chatSignedOut: "Subscription sign-in required. Use the sign-in button above.",
+	chatSignedOut:
+		"Subscription sign-in required. Connect using AI accounts in the header.",
 	chatAuthUnknown: "CLI installed · login status unknown",
 	chatApiConfigured:
 		"API key configured · connection checked when you send a message",

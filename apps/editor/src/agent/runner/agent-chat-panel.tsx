@@ -7,14 +7,14 @@ import {
 	Delete02Icon,
 	StopIcon,
 } from "@hugeicons/core-free-icons";
-import { CliAccounts } from "./cli-accounts";
+import { useAgentConnectionStore } from "./connection-store";
 import { PanelView } from "@/components/editor/panels/assets/views/base-panel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages";
 import { cn } from "@/utils/ui";
-import type { AgentConfigResponse, LLMProviderId } from "../llm/types";
+import type { LLMProviderId } from "../llm/types";
 import { type ChatEntry, type ChatMode, useAgentChatStore } from "./chat-store";
 
 const MODE_TEXT: Record<ChatMode, MessageKey> = {
@@ -33,29 +33,6 @@ const STATUS_TEXT: Record<
 	refusal: "chatRefusal",
 	error: "chatError",
 };
-
-function useAgentConfig() {
-	const [refreshToken, setRefreshToken] = useState(0);
-	const [config, setConfig] = useState<AgentConfigResponse | null | "error">(
-		null,
-	);
-	useEffect(() => {
-		let active = true;
-		fetch("/api/agent/config", {
-			cache: refreshToken > 0 ? "reload" : "no-store",
-		})
-			.then((response) => {
-				if (!response.ok) throw new Error("Config request failed");
-				return response.json() as Promise<AgentConfigResponse>;
-			})
-			.then((body) => active && setConfig(body))
-			.catch(() => active && setConfig("error"));
-		return () => {
-			active = false;
-		};
-	}, [refreshToken]);
-	return { config, refresh: () => setRefreshToken((value) => value + 1) };
-}
 
 function Entry({ entry }: { entry: ChatEntry }) {
 	const { t } = useI18n();
@@ -116,7 +93,7 @@ function Entry({ entry }: { entry: ChatEntry }) {
 /** Built-in AI chat (T2.8). Needs an API provider on the local server. */
 export function AgentChatPanel() {
 	const { t } = useI18n();
-	const { config, refresh } = useAgentConfig();
+	const { config, authBusy, refresh } = useAgentConnectionStore();
 	const {
 		entries,
 		running,
@@ -131,7 +108,6 @@ export function AgentChatPanel() {
 		actualModel,
 	} = useAgentChatStore();
 	const [draft, setDraft] = useState("");
-	const [authBusy, setAuthBusy] = useState(false);
 	const loaded = config !== null && config !== "error";
 	const modes: ChatMode[] = loaded
 		? [
@@ -252,17 +228,6 @@ export function AgentChatPanel() {
 					<summary className="cursor-pointer py-1 font-medium">
 						{t("chatConnectionSettings")}
 					</summary>
-					{loaded && (
-						<CliAccounts
-							config={config}
-							disabled={running}
-							onBusy={setAuthBusy}
-							onChanged={(accountChanged) => {
-								if (accountChanged) reset();
-								refresh();
-							}}
-						/>
-					)}
 					{loaded && modes.length > 0 && (
 						<div
 							className="space-y-2 rounded-md border p-2 text-xs"
@@ -271,7 +236,7 @@ export function AgentChatPanel() {
 							<Button
 								size="sm"
 								variant="ghost"
-								onClick={refresh}
+								onClick={() => void refresh()}
 								disabled={running || authBusy}
 							>
 								{t("chatRefreshConnection")}
@@ -379,6 +344,10 @@ export function AgentChatPanel() {
 				</details>
 				{config === null ? (
 					<p className="text-muted-foreground p-2 text-sm">…</p>
+				) : authBusy ? (
+					<p className="text-muted-foreground p-2 text-sm">
+						{t("chatLoginPending")}
+					</p>
 				) : !available ? (
 					<div
 						className="text-muted-foreground space-y-2 p-2 text-sm"
@@ -391,7 +360,11 @@ export function AgentChatPanel() {
 						</p>
 						<p>{t("chatNotConfigured")}</p>
 						<p>{t("chatUseMcp")}</p>
-						<Button size="sm" variant="secondary" onClick={refresh}>
+						<Button
+							size="sm"
+							variant="secondary"
+							onClick={() => void refresh()}
+						>
 							{t("chatRefreshConnection")}
 						</Button>
 					</div>
