@@ -28,7 +28,7 @@
 | T2.7 | 에이전트 루프(반복 호출, 취소, 진행률) | todo | T2.6 | D-011 |
 | T2.8 | AI 채팅 패널 UI + 작업 이력 | todo | T2.7 | |
 | T2.9 | 편집 계획(create/preview/apply/rollback) | todo | T2.5 | |
-| T2.10 | 모델·API 설정 화면 + MCP 연결 상태 표시 | todo | T2.6, T2.11 | |
+| T2.10 | 편집기 헤더 AI 상태 팝오버: MCP 연결 상태, "Use this tab", 최근 AI 작업, API provider 표시 | done | T2.6, T2.11 | 키 입력 UI는 두지 않음(키는 서버 `.env.local`, D-005). 문구는 영어(T1.4에서 번역) |
 
 ## Phase 3 이후
 

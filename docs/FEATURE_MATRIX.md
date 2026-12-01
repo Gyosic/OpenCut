@@ -121,6 +121,7 @@
 | 기능 | 상태 | 비고 |
 |---|---|---|
 | 대화형 편집, 채팅 UI | MISSING | Phase 2 |
+| AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. 문구 영어 |
 | 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |

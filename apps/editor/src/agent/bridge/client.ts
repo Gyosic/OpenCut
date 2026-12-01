@@ -62,11 +62,16 @@ export function startAgentBridge({
 	registry,
 	baseUrl = "",
 	onState,
+	onActivity,
 }: {
 	editor: EditorCore;
 	registry: AgentToolRegistry;
 	baseUrl?: string;
 	onState?: (state: AgentBridgeState) => void;
+	onActivity?: (entry: {
+		request: BridgeRequest;
+		result: BridgeResultBody["result"];
+	}) => void;
 }): () => void {
 	const source = new EventSource(`${baseUrl}/api/agent/bridge/events`);
 	let connectionId: string | null = null;
@@ -84,6 +89,7 @@ export function startAgentBridge({
 			(event as MessageEvent).data,
 		) as BridgeCallEvent;
 		const result = handleBridgeRequest({ editor, registry, request });
+		onActivity?.({ request, result });
 		if (!connectionId) return;
 		const body: BridgeResultBody = { connectionId, callId, result };
 		void fetch(`${baseUrl}/api/agent/bridge/result`, {
@@ -110,6 +116,5 @@ export function startAgentBridge({
 
 	return () => {
 		source.close();
-		onState?.("closed");
 	};
 }

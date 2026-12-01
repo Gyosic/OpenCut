@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 29개 파일, 233개 통과 (classic 174 + 에이전트 도구 27 + LLM provider 16 + MCP 브리지 16) |
+| Unit | bun test | 30개 파일, 238개 통과 (classic 174 + 에이전트 도구 27 + LLM provider 16 + MCP 브리지 16 + 활동 기록 5) |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 3개 통과, 3회 반복 안정. `manual-editing`(영상 가져오기 → 추가 → S 분할 → Delete → Ctrl+Z/Shift+Z → 새로고침 유지, 오디오 가져오기), `mcp-bridge`(MCP stdio → 탭 편집 → UI 반영, STALE_REVISION, 배치 롤백, Ctrl+Z, 탭 종료 후 NO_EDITOR). 픽스처는 `e2e/fixtures/make-fixtures.ts`로 생성 |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 4개 통과, 반복 실행 안정. `agent-status`(헤더 연결 표시, 작업 이력, 두 번째 탭이 연결을 가져감, "Use this tab"으로 되찾기). `manual-editing`(영상 가져오기 → 추가 → S 분할 → Delete → Ctrl+Z/Shift+Z → 새로고침 유지, 오디오 가져오기), `mcp-bridge`(MCP stdio → 탭 편집 → UI 반영, STALE_REVISION, 배치 롤백, Ctrl+Z, 탭 종료 후 NO_EDITOR). 픽스처는 `e2e/fixtures/make-fixtures.ts`로 생성 |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 내보내기 결과 프레임 비교 | 미구축 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
