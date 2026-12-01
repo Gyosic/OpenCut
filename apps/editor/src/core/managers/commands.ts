@@ -15,15 +15,22 @@ export class CommandManager {
 	private history: CommandHistoryEntry[] = [];
 	private redoStack: CommandHistoryEntry[] = [];
 	private reactors: Array<() => void> = [];
+	/**
+	 * Monotonic counter bumped on every history change (execute, push, undo,
+	 * redo). Agents record it when they read state and pass it back on write
+	 * so edits planned against a stale timeline are rejected.
+	 */
+	private revision = 0;
 
 	constructor(private editor: EditorCore) {}
 
 	execute({ command }: { command: Command }): Command {
-		const beforeTracks = this.isRippleEnabled
+		const beforeTracks = this.shouldApplyGlobalRipple(command)
 			? (this.editor.scenes.getActiveSceneOrNull()?.tracks ?? null)
 			: null;
 		const previousSelection = this.getSelectionSnapshot();
 		const result = command.execute();
+		this.revision++;
 		this.applyRippleIfEnabled({ beforeTracks });
 		const selectionOverride = this.applySelectionOverride(result);
 		this.runReactors();
@@ -37,6 +44,7 @@ export class CommandManager {
 	}
 
 	push({ command }: { command: Command }): void {
+		this.revision++;
 		this.history.push({
 			command,
 			previousSelection: this.getSelectionSnapshot(),
@@ -53,6 +61,7 @@ export class CommandManager {
 		const entry = this.history.pop();
 		entry?.command.undo();
 		if (entry) {
+			this.revision++;
 			// Only restore selection for commands that explicitly changed it.
 			// Commands without selection intent leave selection untouched,
 			// preserving any UI-driven selection changes (clicks, box select)
@@ -74,11 +83,12 @@ export class CommandManager {
 			return;
 		}
 
-		const beforeTracks = this.isRippleEnabled
+		const beforeTracks = this.shouldApplyGlobalRipple(entry.command)
 			? (this.editor.scenes.getActiveSceneOrNull()?.tracks ?? null)
 			: null;
 		const previousSelection = this.getSelectionSnapshot();
 		const result = entry.command.redo();
+		this.revision++;
 		this.applyRippleIfEnabled({ beforeTracks });
 		const selectionOverride = this.applySelectionOverride(result);
 		this.runReactors();
@@ -88,6 +98,10 @@ export class CommandManager {
 			previousSelection,
 			selectionOverride,
 		});
+	}
+
+	getRevision(): number {
+		return this.revision;
 	}
 
 	canUndo(): boolean {
@@ -101,6 +115,11 @@ export class CommandManager {
 	clear(): void {
 		this.history = [];
 		this.redoStack = [];
+		this.revision++;
+	}
+
+	private shouldApplyGlobalRipple(command: Command): boolean {
+		return this.isRippleEnabled && !command.handlesRipple;
 	}
 
 	private getSelectionSnapshot(): EditorSelectionSnapshot {

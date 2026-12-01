@@ -19,6 +19,15 @@ export function createElementSelectionResult(
 }
 
 export abstract class Command {
+	/**
+	 * Commands that already apply their own ripple (e.g. agent range cuts that
+	 * close gaps across every track) opt out of the CommandManager's global
+	 * ripple pass, which would otherwise shift the timeline a second time.
+	 */
+	get handlesRipple(): boolean {
+		return false;
+	}
+
 	abstract execute(): CommandResult | undefined;
 
 	undo(): void {
