@@ -38,7 +38,17 @@
 
 ## Phase 3 — Subtitle & Audio Intelligence
 
-단어 타임스탬프(Whisper word-level), 자막 편집 패널, SRT/VTT 내보내기, VTT 가져오기, 대본 기반 편집, 무음 감지(Web Audio RMS → Silero VAD 검토), 음량 정규화, 페이드, 인식 결과 캐싱.
+의존성 순서(상세 상태는 TASKS.md):
+
+1. T3.1: Whisper 단어 타임스탬프와 발화 시간 기반 자막, 모델 선택·취소·편집 충돌 보호
+2. T3.2: 자막 트랙 편집 패널, SRT/VTT 가져오기·내보내기
+3. T3.3: 소스별 전사 결과 저장·인식 캐시·편집 타임라인 시간 매핑
+4. T3.4: AI의 전사 조회·자막 생성 도구와 장시간 작업 수명
+5. T3.5: 대본 기반 편집(단어 구간 삭제·복원)
+6. T3.6: 무음 감지(Web Audio RMS → Silero VAD 검토)·검토 후 제거
+7. T3.7: 음량 정규화·페이드
+
+화면 녹화 내용을 보고 설명 자막을 쓰는 Vision 기능은 Phase 5 순서를 유지한다.
 
 ## Phase 4 — Graphics & Effects
 

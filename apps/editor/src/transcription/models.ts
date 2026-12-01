@@ -7,25 +7,25 @@ export const TRANSCRIPTION_MODELS: TranscriptionModel[] = [
 	{
 		id: "whisper-tiny",
 		name: "Tiny",
-		huggingFaceId: "onnx-community/whisper-tiny",
+		huggingFaceId: "onnx-community/whisper-tiny_timestamped",
 		description: "Fastest, lower accuracy",
 	},
 	{
 		id: "whisper-small",
 		name: "Small",
-		huggingFaceId: "onnx-community/whisper-small",
+		huggingFaceId: "onnx-community/whisper-small_timestamped",
 		description: "Good balance of speed and accuracy",
 	},
 	{
 		id: "whisper-medium",
 		name: "Medium",
-		huggingFaceId: "onnx-community/whisper-medium",
+		huggingFaceId: "onnx-community/whisper-medium_timestamped",
 		description: "Higher accuracy, slower",
 	},
 	{
 		id: "whisper-large-v3-turbo",
 		name: "Large v3 Turbo",
-		huggingFaceId: "onnx-community/whisper-large-v3-turbo",
+		huggingFaceId: "onnx-community/whisper-large-v3-turbo_timestamped",
 		description: "Best accuracy, requires WebGPU for good performance",
 	},
 ];

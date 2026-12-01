@@ -3,6 +3,20 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	sttModel: "음성 인식 모델",
+	sttGenerate: "음성에서 자막 생성",
+	sttCancel: "자막 생성 취소",
+	sttLocalHint:
+		"음성을 이 기기에서 분석합니다. 처음에는 모델을 다운로드하며, 분석 중 편집하면 결과를 적용하지 않습니다.",
+	sttExtracting: "타임라인 음성 추출 중…",
+	sttPreparing: "음성 준비 중…",
+	sttLoading: "모델 다운로드 중 {progress}%",
+	sttTranscribing: "단어별 음성 인식 중…",
+	sttGenerating: "자막 생성 중…",
+	sttStale:
+		"분석 중 프로젝트나 타임라인이 바뀌었습니다. 현재 편집 내용으로 다시 생성해 주세요.",
+	sttEmpty: "시간 정보가 있는 음성을 찾지 못했습니다.",
+	sttFailed: "음성을 분석하지 못했습니다.",
 	transform: "변형",
 	blending: "블렌딩",
 	speed: "속도",
@@ -307,6 +321,20 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	sttModel: "Speech recognition model",
+	sttGenerate: "Generate speech captions",
+	sttCancel: "Cancel caption generation",
+	sttLocalHint:
+		"Audio is analyzed on this device. The first run downloads a model. Editing during analysis prevents applying stale results.",
+	sttExtracting: "Extracting timeline audio…",
+	sttPreparing: "Preparing audio…",
+	sttLoading: "Downloading model {progress}%",
+	sttTranscribing: "Recognizing word timings…",
+	sttGenerating: "Generating captions…",
+	sttStale:
+		"The project or timeline changed during analysis. Generate again using the current edit.",
+	sttEmpty: "No speech with timing information was found.",
+	sttFailed: "Could not analyze audio.",
 	transform: "Transform",
 	blending: "Blending",
 	speed: "Speed",

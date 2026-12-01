@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 42개 파일, 330개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
+| Unit | bun test | 45개 파일, 344개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **26개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **28개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -72,3 +72,11 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - 실제 로컬 Claude/Codex 계정 메타데이터 조회는 두 CLI 모두 authenticated, 이메일/구독 정보 제공 여부를 확인했다. 이메일 원문과 자격 증명은 검증 로그에 기록하지 않았다.
 
 - T2.13 `connection-store.test.ts`: 헤더/채팅의 공유 계정 메타데이터, 인증 완료 시 진행 중인 오래된 조회 이후 새 상태 재조회. 헤더 native 계정창과 로그아웃 확인창의 Esc·오버레이 단축키 분리도 E2E로 확인한다.
+
+## 단어 시간 기반 자막 검증 (T3.1)
+
+- `transcription/__tests__/timestamps.test.ts`: 비균등 발화 시간·휴지·문장부호·공백 없는 언어, 누락/잘못된 시간 정규화, 다음 자막/오디오 끝 경계, 기존 segment 입력 호환.
+- `service.test.ts`: 모델 재사용, 다운로드 취소 후 재시도, 동시 요청 거부, Worker 실패 후 재시도. `generate.test.ts`: 실제 EditorCore의 자막 삽입·undo/redo, revision 충돌 보존, 추출 중 취소, 중간 삽입 실패의 전체 롤백.
+- `e2e/transcription.e2e.ts` 2개: 실제 WAV 가져오기·오디오 추출과 모의 인식 Worker를 사용해 모델 선택·단어 타이밍·휴지·한 번 undo/redo, 취소 후 재실행·인식 중 수동 편집 보호를 검증한다.
+- 실제 모델 별도 확인(2026-12-01): Transformers.js 3.8.1, `onnx-community/whisper-tiny_timestamped`, q4 CPU, `return_timestamps: "word"`, chunk 30초/stride 5초. 공개 [JFK WAV](https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav)를 16kHz mono로 변환한 약 11초 입력에서 22단어를 반환했다. 첫 단어 0.30–0.70초, 마지막 10.10–10.76초. 기존 non-timestamped 모델의 cross_attentions 오류를 재현하고 timestamped 모델로 해결했다. 사용자 미디어 전송이나 유료 API 호출은 없다.
+- 한국어·다른 모델·브라우저 실제 추론·WebGPU·장시간 성능은 미검증(K-031). 이 테스트를 통과한 것으로 기록하지 않는다.

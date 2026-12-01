@@ -7,20 +7,26 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { useReducer, useRef, useState } from "react";
-import { extractTimelineAudio } from "@/media/mediabunny";
+import { useEffect, useReducer, useRef, useState } from "react";
+import {
+	generateTimelineCaptions,
+	TranscriptionJobError,
+} from "@/transcription/generate";
+import {
+	DEFAULT_TRANSCRIPTION_MODEL,
+	TRANSCRIPTION_MODELS,
+} from "@/transcription/models";
 import { useEditor } from "@/editor/use-editor";
 import { TRANSCRIPTION_DIAGNOSTICS_SCOPE } from "@/transcription/diagnostics";
-import { DEFAULT_TRANSCRIPTION_SAMPLE_RATE } from "@/transcription/audio";
+
 import { TRANSCRIPTION_LANGUAGES } from "@/transcription/supported-languages";
 import type {
 	CaptionChunk,
 	TranscriptionLanguage,
 	TranscriptionProgress,
+	TranscriptionModelId,
 } from "@/transcription/types";
-import { transcriptionService } from "@/services/transcription/service";
-import { decodeAudioToFloat32 } from "@/media/audio";
-import { buildCaptionChunks } from "@/transcription/caption";
+
 import { insertCaptionChunksAsTextTrack } from "@/subtitles/insert";
 import { parseSubtitleFile } from "@/subtitles/parse";
 import { Spinner } from "@/components/ui/spinner";
@@ -86,6 +92,11 @@ export function Captions() {
 	const { t } = useI18n();
 	const [selectedLanguage, setSelectedLanguage] =
 		useState<TranscriptionLanguage>("auto");
+	const [modelId, setModelId] = useState<TranscriptionModelId>(
+		DEFAULT_TRANSCRIPTION_MODEL,
+	);
+	const controller = useRef<AbortController | null>(null);
+	useEffect(() => () => controller.current?.abort(), []);
 	const [processing, dispatch] = useReducer(processingReducer, IDLE_STATE);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -101,10 +112,25 @@ export function Captions() {
 		if (progress.status === "loading-model") {
 			dispatch({
 				type: "update_step",
-				step: `Loading model ${Math.round(progress.progress)}%`,
+				step: t("sttLoading", { progress: Math.round(progress.progress) }),
 			});
 		} else if (progress.status === "transcribing") {
-			dispatch({ type: "update_step", step: "Transcribing..." });
+			dispatch({ type: "update_step", step: t("sttTranscribing") });
+		} else if (
+			progress.status === "extracting-audio" ||
+			progress.status === "preparing-audio" ||
+			progress.status === "generating-captions"
+		) {
+			dispatch({
+				type: "update_step",
+				step: t(
+					progress.status === "extracting-audio"
+						? "sttExtracting"
+						: progress.status === "preparing-audio"
+							? "sttPreparing"
+							: "sttGenerating",
+				),
+			});
 		}
 	};
 
@@ -118,44 +144,37 @@ export function Captions() {
 	};
 
 	const handleGenerateTranscript = async () => {
-		dispatch({ type: "start", step: "Extracting audio..." });
+		if (controller.current) return;
+		const abort = new AbortController();
+		controller.current = abort;
+		dispatch({ type: "start", step: t("sttExtracting") });
 		try {
-			const audioBlob = await extractTimelineAudio({
-				tracks: editor.scenes.getActiveScene().tracks,
-				mediaAssets: editor.media.getAssets(),
-				totalDuration: editor.timeline.getTotalDuration(),
-			});
-
-			dispatch({ type: "update_step", step: "Preparing audio..." });
-			const { samples } = await decodeAudioToFloat32({
-				audioBlob,
-				sampleRate: DEFAULT_TRANSCRIPTION_SAMPLE_RATE,
-			});
-
-			const result = await transcriptionService.transcribe({
-				audioData: samples,
-				language: selectedLanguage === "auto" ? undefined : selectedLanguage,
+			await generateTimelineCaptions({
+				editor,
+				modelId,
+				language: selectedLanguage,
+				signal: abort.signal,
 				onProgress: handleProgress,
 			});
-
-			dispatch({ type: "update_step", step: "Generating captions..." });
-			const captionChunks = buildCaptionChunks({ segments: result.segments });
-
-			if (!insertCaptions({ captions: captionChunks })) {
-				dispatch({ type: "fail", error: "No captions were generated" });
-				return;
-			}
-
 			dispatch({ type: "succeed", warnings: [] });
 		} catch (error) {
-			console.error("Transcription failed:", error);
-			dispatch({
-				type: "fail",
-				error:
-					error instanceof Error
-						? error.message
-						: "An unexpected error occurred",
-			});
+			if (abort.signal.aborted) dispatch({ type: "succeed", warnings: [] });
+			else
+				dispatch({
+					type: "fail",
+					error:
+						error instanceof TranscriptionJobError
+							? t(
+									error.code === "STALE_TRANSCRIPTION"
+										? "sttStale"
+										: "sttEmpty",
+								)
+							: error instanceof Error
+								? error.message
+								: t("sttFailed"),
+				});
+		} finally {
+			if (controller.current === abort) controller.current = null;
 		}
 	};
 
@@ -291,6 +310,7 @@ export function Captions() {
 					<SectionFields>
 						<SectionField label={t("language")}>
 							<Select
+								disabled={isProcessing}
 								value={selectedLanguage}
 								onValueChange={(value) => handleLanguageChange({ value })}
 							>
@@ -307,7 +327,25 @@ export function Captions() {
 								</SelectContent>
 							</Select>
 						</SectionField>
+						<SectionField label={t("sttModel")}>
+							<select
+								aria-label={t("sttModel")}
+								className="bg-background h-9 w-full rounded-md border px-2 text-sm"
+								value={modelId}
+								disabled={isProcessing}
+								onChange={(event) =>
+									setModelId(event.target.value as TranscriptionModelId)
+								}
+							>
+								{TRANSCRIPTION_MODELS.map((model) => (
+									<option key={model.id} value={model.id}>
+										{model.name}
+									</option>
+								))}
+							</select>
+						</SectionField>
 					</SectionFields>
+					<p className="text-muted-foreground text-xs">{t("sttLocalHint")}</p>
 
 					<Button
 						type="button"
@@ -315,9 +353,17 @@ export function Captions() {
 						onClick={handleGenerateTranscript}
 						disabled={isProcessing || activeDiagnostics.length > 0}
 					>
-						{isProcessing && <Spinner className="mr-1" />}
-						{isProcessing ? processing.step : "Generate transcript"}
+						{isProcessing && <Spinner className="mr-1" aria-hidden="true" />}
+						{isProcessing ? processing.step : t("sttGenerate")}
 					</Button>
+					{isProcessing && (
+						<Button
+							variant="secondary"
+							onClick={() => controller.current?.abort()}
+						>
+							{t("sttCancel")}
+						</Button>
+					)}
 					{error && (
 						<div className="bg-destructive/10 border-destructive/20 rounded-md border p-3">
 							<p className="text-destructive text-sm">{error}</p>

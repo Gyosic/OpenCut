@@ -12,174 +12,160 @@ import type { WorkerMessage, WorkerResponse } from "./worker";
 
 type ProgressCallback = (progress: TranscriptionProgress) => void;
 
-class TranscriptionService {
+/** One local recognition job at a time; cancellation also stops model loading. */
+export class TranscriptionService {
 	private worker: Worker | null = null;
 	private currentModelId: TranscriptionModelId | null = null;
-	private isInitialized = false;
-	private isInitializing = false;
+	private initialized = false;
+	private busy = false;
+	private cancelActive: (() => void) | null = null;
+	private readonly createWorker: () => Worker;
+
+	constructor({
+		createWorker = () =>
+			new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "opencut-transcription" }),
+	}: { createWorker?: () => Worker } = {}) {
+		this.createWorker = createWorker;
+	}
 
 	async transcribe({
 		audioData,
 		language = "auto",
 		modelId = DEFAULT_TRANSCRIPTION_MODEL,
 		onProgress,
+		signal,
 	}: {
 		audioData: Float32Array;
 		language?: TranscriptionLanguage;
 		modelId?: TranscriptionModelId;
 		onProgress?: ProgressCallback;
+		signal?: AbortSignal;
 	}): Promise<TranscriptionResult> {
-		await this.ensureWorker({ modelId, onProgress });
-
-		return new Promise((resolve, reject) => {
-			if (!this.worker) {
-				reject(new Error("Worker not initialized"));
-				return;
+		if (signal?.aborted)
+			throw new DOMException("Transcription cancelled", "AbortError");
+		if (this.busy) throw new Error("Another transcription is still running");
+		if (audioData.length === 0) throw new Error("No audio to transcribe");
+		const model = TRANSCRIPTION_MODELS.find((item) => item.id === modelId);
+		if (!model) throw new Error(`Unknown model: ${modelId}`);
+		this.busy = true;
+		try {
+			if (!this.worker || this.currentModelId !== modelId) {
+				this.disposeWorker();
+				this.worker = this.createWorker();
+				this.currentModelId = modelId;
 			}
-
-			const handleMessage = (event: MessageEvent<WorkerResponse>) => {
-				const response = event.data;
-
-				switch (response.type) {
-					case "transcribe-progress":
-						onProgress?.({
-							status: "transcribing",
-							progress: response.progress,
-							message: "Transcribing audio...",
-						});
-						break;
-
-					case "transcribe-complete":
-						this.worker?.removeEventListener("message", handleMessage);
-						resolve({
-							text: response.text,
-							segments: response.segments,
-							language,
-						});
-						break;
-
-					case "transcribe-error":
-						this.worker?.removeEventListener("message", handleMessage);
-						reject(new Error(response.error));
-						break;
-
-					case "cancelled":
-						this.worker?.removeEventListener("message", handleMessage);
-						reject(new Error("Transcription cancelled"));
-						break;
+			const worker = this.worker;
+			return await new Promise<TranscriptionResult>((resolve, reject) => {
+				let settled = false;
+				const cleanup = () => {
+					worker.removeEventListener("message", onMessage);
+					worker.removeEventListener("error", onError);
+					signal?.removeEventListener("abort", cancel);
+					this.cancelActive = null;
+				};
+				const fail = (error: Error) => {
+					if (settled) return;
+					settled = true;
+					cleanup();
+					this.disposeWorker();
+					reject(error);
+				};
+				const cancel = () =>
+					fail(new DOMException("Transcription cancelled", "AbortError"));
+				const onError = (event: ErrorEvent) =>
+					fail(new Error(event.message || "Transcription worker failed"));
+				const startRecognition = () => {
+					onProgress?.({ status: "transcribing", progress: 0 });
+					worker.postMessage({
+						type: "transcribe",
+						audio: audioData,
+						language,
+					} satisfies WorkerMessage);
+				};
+				const onMessage = ({ data }: MessageEvent<WorkerResponse>) => {
+					if (settled) return;
+					try {
+						switch (data.type) {
+							case "init-progress":
+								onProgress?.({
+									status: "loading-model",
+									progress: data.progress,
+								});
+								break;
+							case "init-complete":
+								this.initialized = true;
+								startRecognition();
+								break;
+							case "transcribe-progress":
+								onProgress?.({
+									status: "transcribing",
+									progress: data.progress,
+								});
+								break;
+							case "transcribe-complete":
+								settled = true;
+								cleanup();
+								resolve({
+									text: data.text,
+									segments: data.segments,
+									words: data.words,
+									language,
+								});
+								break;
+							case "init-error":
+							case "transcribe-error":
+								fail(new Error(data.error));
+								break;
+							case "cancelled":
+								cancel();
+								break;
+						}
+					} catch (error) {
+						fail(
+							error instanceof Error
+								? error
+								: new Error("Transcription failed"),
+						);
+					}
+				};
+				worker.addEventListener("message", onMessage);
+				worker.addEventListener("error", onError);
+				this.cancelActive = cancel;
+				signal?.addEventListener("abort", cancel, { once: true });
+				try {
+					if (this.initialized) startRecognition();
+					else {
+						onProgress?.({ status: "loading-model", progress: 0 });
+						worker.postMessage({
+							type: "init",
+							modelId: model.huggingFaceId,
+						} satisfies WorkerMessage);
+					}
+				} catch (error) {
+					fail(
+						error instanceof Error
+							? error
+							: new Error("Could not start transcription"),
+					);
 				}
-			};
-
-			this.worker.addEventListener("message", handleMessage);
-
-			this.worker.postMessage({
-				type: "transcribe",
-				audio: audioData,
-				language,
-			} satisfies WorkerMessage);
-		});
+			});
+		} finally {
+			this.busy = false;
+		}
 	}
 
 	cancel() {
-		this.worker?.postMessage({ type: "cancel" } satisfies WorkerMessage);
+		this.cancelActive?.();
 	}
-
-	private async ensureWorker({
-		modelId,
-		onProgress,
-	}: {
-		modelId: TranscriptionModelId;
-		onProgress?: ProgressCallback;
-	}): Promise<void> {
-		const needsNewModel = this.currentModelId !== modelId;
-
-		if (this.worker && this.isInitialized && !needsNewModel) {
-			return;
-		}
-
-		if (this.isInitializing && !needsNewModel) {
-			await this.waitForInit();
-			return;
-		}
-
-		this.terminate();
-		this.isInitializing = true;
-		this.isInitialized = false;
-
-		const model = TRANSCRIPTION_MODELS.find((m) => m.id === modelId);
-		if (!model) {
-			throw new Error(`Unknown model: ${modelId}`);
-		}
-
-		this.worker = new Worker(new URL("./worker.ts", import.meta.url), {
-			type: "module",
-		});
-
-		return new Promise((resolve, reject) => {
-			if (!this.worker) {
-				reject(new Error("Failed to create worker"));
-				return;
-			}
-
-			const handleMessage = (event: MessageEvent<WorkerResponse>) => {
-				const response = event.data;
-
-				switch (response.type) {
-					case "init-progress":
-						onProgress?.({
-							status: "loading-model",
-							progress: response.progress,
-							message: `Loading ${model.name} model...`,
-						});
-						break;
-
-					case "init-complete":
-						this.worker?.removeEventListener("message", handleMessage);
-						this.isInitialized = true;
-						this.isInitializing = false;
-						this.currentModelId = modelId;
-						resolve();
-						break;
-
-					case "init-error":
-						this.worker?.removeEventListener("message", handleMessage);
-						this.isInitializing = false;
-						this.terminate();
-						reject(new Error(response.error));
-						break;
-				}
-			};
-
-			this.worker.addEventListener("message", handleMessage);
-
-			this.worker.postMessage({
-				type: "init",
-				modelId: model.huggingFaceId,
-			} satisfies WorkerMessage);
-		});
-	}
-
-	private waitForInit(): Promise<void> {
-		return new Promise((resolve) => {
-			const checkInit = () => {
-				if (this.isInitialized) {
-					resolve();
-				} else if (!this.isInitializing) {
-					resolve();
-				} else {
-					setTimeout(checkInit, 100);
-				}
-			};
-			checkInit();
-		});
-	}
-
 	terminate() {
+		if (this.cancelActive) this.cancelActive();
+		else this.disposeWorker();
+	}
+	private disposeWorker() {
 		this.worker?.terminate();
 		this.worker = null;
-		this.isInitialized = false;
-		this.isInitializing = false;
 		this.currentModelId = null;
+		this.initialized = false;
 	}
 }
 

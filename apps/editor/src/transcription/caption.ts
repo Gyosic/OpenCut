@@ -1,4 +1,8 @@
-import type { TranscriptionSegment, CaptionChunk } from "@/transcription/types";
+import type {
+	TranscriptionSegment,
+	TranscriptionWord,
+	CaptionChunk,
+} from "@/transcription/types";
 import {
 	DEFAULT_WORDS_PER_CAPTION,
 	MIN_CAPTION_DURATION_SECONDS,
@@ -8,11 +12,56 @@ export function buildCaptionChunks({
 	segments,
 	wordsPerChunk = DEFAULT_WORDS_PER_CAPTION,
 	minDuration = MIN_CAPTION_DURATION_SECONDS,
+	words,
+	audioDuration,
 }: {
 	segments: TranscriptionSegment[];
 	wordsPerChunk?: number;
 	minDuration?: number;
+	words?: TranscriptionWord[];
+	audioDuration?: number;
 }): CaptionChunk[] {
+	if (
+		!Number.isInteger(wordsPerChunk) ||
+		wordsPerChunk < 1 ||
+		!Number.isFinite(minDuration) ||
+		minDuration < 0
+	)
+		throw new Error("Invalid caption grouping options");
+	if (words?.length) {
+		const groups: TranscriptionWord[][] = [];
+		for (const word of words) {
+			const group = groups.at(-1);
+			const previous = group?.at(-1);
+			if (
+				!group ||
+				!previous ||
+				group.length >= wordsPerChunk ||
+				word.start - previous.end >= 0.8 ||
+				/[.!?。！？]$/.test(previous.text.trim())
+			)
+				groups.push([word]);
+			else group.push(word);
+		}
+		return groups
+			.map((group, index) => {
+				const startTime = group[0].start;
+				const end = Math.min(
+					Math.max(group[group.length - 1].end, startTime + minDuration),
+					groups[index + 1]?.[0].start ?? Number.POSITIVE_INFINITY,
+					audioDuration ?? Number.POSITIVE_INFINITY,
+				);
+				return {
+					text: group
+						.map((word) => word.text)
+						.join("")
+						.trim(),
+					startTime,
+					duration: end - startTime,
+				};
+			})
+			.filter((cue) => cue.duration > 0);
+	}
 	const captions: CaptionChunk[] = [];
 	let globalEndTime = 0;
 

@@ -1,0 +1,159 @@
+import { expect, type Page, test } from "@playwright/test";
+import { bridgeTool, fixture, getTracks, openNewProject } from "./helpers";
+
+async function mockRecognition({
+	page,
+	hold = false,
+}: {
+	page: Page;
+	hold?: boolean;
+}) {
+	await page.addInitScript(
+		({ hold }) => {
+			const NativeWorker = window.Worker;
+			const state = {
+				terminated: 0,
+				models: [] as string[],
+				hold,
+				release: () => {},
+			};
+			Object.assign(window, { __stt: state });
+			class RecognitionWorker extends EventTarget {
+				stopped = false;
+				postMessage(message: { type: string; modelId?: string }) {
+					if (message.type === "init") {
+						state.models.push(message.modelId ?? "");
+						setTimeout(() => this.emit({ type: "init-complete" }), 10);
+					} else if (message.type === "transcribe") {
+						state.release = () =>
+							this.emit({
+								type: "transcribe-complete",
+								text: "안녕하세요 화면을 엽니다",
+								segments: [],
+								words: [
+									{ text: "안녕하세요", start: 0.2, end: 0.5 },
+									{ text: " 화면을", start: 1.5, end: 1.8 },
+									{ text: " 엽니다", start: 1.9, end: 2.3 },
+								],
+							});
+						if (!state.hold) setTimeout(state.release, 20);
+					}
+				}
+				emit(data: unknown) {
+					if (!this.stopped)
+						this.dispatchEvent(new MessageEvent("message", { data }));
+				}
+				terminate() {
+					this.stopped = true;
+					state.terminated++;
+				}
+			}
+			window.Worker = function MockWorker(url: string | URL, options?: WorkerOptions) {
+				return options?.name === "opencut-transcription"
+					? new RecognitionWorker()
+					: new NativeWorker(url, options);
+			} as unknown as typeof Worker;
+		},
+		{ hold },
+	);
+}
+
+async function prepare({
+	page,
+	request,
+}: Parameters<typeof openNewProject>[0]) {
+	await openNewProject({ page, request });
+	await page.getByRole("button", { name: "Media", exact: true }).click();
+	await page
+		.locator('input[type="file"]:not([accept=".opencut"])')
+		.first()
+		.setInputFiles(fixture("tone-3s.wav"));
+	const tile = page
+		.locator("div.group", { has: page.locator('span[title="tone-3s.wav"]') })
+		.first();
+	await tile.hover();
+	await tile.locator("button").first().click();
+	await expect
+		.poll(
+			async () =>
+				(await getTracks({ request }))
+					.filter((track) => track.role === "audio")
+					.flatMap((track) => track.clips).length,
+		)
+		.toBe(1);
+	await page.getByRole("button", { name: "Captions", exact: true }).click();
+}
+
+test("speech captions use word timing, preserve pauses and undo in one step", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page });
+	await prepare({ page, request });
+	await page
+		.getByRole("combobox", { name: "Speech recognition model" })
+		.selectOption("whisper-tiny");
+	await page
+		.getByRole("button", { name: "Generate speech captions", exact: true })
+		.click();
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
+	const captions = (await getTracks({ request }))
+		.filter((track) => track.type === "text")
+		.flatMap((track) => track.clips);
+	expect(captions[0].start).toBeCloseTo(0.2);
+	expect(captions[0].duration).toBeCloseTo(0.8);
+	expect(captions[1].start).toBeCloseTo(1.5);
+	expect(captions[1].end).toBeLessThanOrEqual(3);
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { __stt: { models: string[] } }).__stt.models,
+		),
+	).toEqual(["onnx-community/whisper-tiny_timestamped"]);
+	await page.locator("body").click({ position: { x: 5, y: 5 } });
+	await page.keyboard.press("Control+z");
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
+	await page.keyboard.press("Control+Shift+z");
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
+	await page.screenshot({ path: test.info().outputPath("word-captions.png") });
+});
+
+test("cancel and edits during recognition cannot apply outdated captions", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page, hold: true });
+	await prepare({ page, request });
+	await page
+		.getByRole("button", { name: "Generate speech captions", exact: true })
+		.click();
+	await page
+		.getByRole("button", { name: "Cancel caption generation", exact: true })
+		.click();
+	await expect(
+		page.getByRole("button", { name: "Generate speech captions", exact: true }),
+	).toBeEnabled();
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
+	await page
+		.getByRole("button", { name: "Generate speech captions", exact: true })
+		.click();
+	await expect(
+		page.getByRole("button", {
+			name: "Recognizing word timings…",
+			exact: true,
+		}),
+	).toBeVisible();
+	await bridgeTool({
+		request,
+		name: "add_text",
+		input: { text: "수동 편집", start: 0, duration: 1 },
+	});
+	await page.evaluate(() =>
+		(window as unknown as { __stt: { release: () => void } }).__stt.release(),
+	);
+	await expect(
+		page.getByText(
+			"The project or timeline changed during analysis. Generate again using the current edit.",
+		),
+	).toBeVisible();
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
+});

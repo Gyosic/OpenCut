@@ -89,10 +89,10 @@
 |---|---|---|
 | 한국어 음성 인식 | PARTIAL | T1.3에서 `ko` 언어 선택을 추가함. 실제 모델 다운로드·한국어 전사는 미검증 |
 | 다국어 음성 인식 | UNVERIFIED | 10개 언어 + auto |
-| 문장별 타임스탬프 | UNVERIFIED | Whisper 청크 단위 |
-| 단어별 타임스탬프 | MISSING | `return_timestamps: true`(청크)만 사용 |
-| 자동 자막 생성 | UNVERIFIED | `transcription/`, `services/transcription/worker.ts` |
-| 자동 줄바꿈 | PARTIAL | `transcription/caption.ts` 청크 분할 |
+| 문장별 타임스탬프 | PARTIAL | T3.1: 단어 시간으로 문장부호·휴지·최대 단어 수에 따라 자막을 묶음. 문장 단위 별도 전사 데이터는 없음 |
+| 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 한국어/다른 모델 실측·브라우저 실제 추론은 K-031 |
+| 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. AI 채팅 생성 도구는 T3.4 |
+| 자동 줄바꿈 | PARTIAL | `transcription/caption.ts`: 단어 시간·휴지·문장부호 기준 분할, 다음 발화/오디오 끝을 넘기지 않음. 글자 수/줄 수 정책은 후속 |
 | 자막 내용·시간 수정 | UNVERIFIED | TextElement 편집, 트림 |
 | 자막 분할·병합 | PARTIAL | 분할은 일반 분할로 가능, 병합은 없음 |
 | 검색·일괄 수정 | MISSING | |

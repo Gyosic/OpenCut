@@ -8,14 +8,21 @@ export interface TranscriptionSegment {
 	end: number;
 }
 
+/** Word boundaries emitted by the recognition model, in timeline-audio seconds. */
+export type TranscriptionWord = TranscriptionSegment;
+
 export interface TranscriptionResult {
 	text: string;
 	segments: TranscriptionSegment[];
+	words: TranscriptionWord[];
 	language: string;
 }
 
 export type TranscriptionStatus =
 	| "idle"
+	| "extracting-audio"
+	| "preparing-audio"
+	| "generating-captions"
 	| "loading-model"
 	| "transcribing"
 	| "complete"

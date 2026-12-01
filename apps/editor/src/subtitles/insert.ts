@@ -1,10 +1,7 @@
 import type { EditorCore } from "@/core";
-import {
-	AddTrackCommand,
-	BatchCommand,
-	InsertElementCommand,
-} from "@/commands";
+import { AddTrackCommand, InsertElementCommand } from "@/commands";
 import { buildSubtitleTextElement } from "./build-subtitle-text-element";
+import { AgentTransactionCommand } from "@/agent/transaction";
 import type { SubtitleCue } from "./types";
 
 export function insertCaptionChunksAsTextTrack({
@@ -17,6 +14,17 @@ export function insertCaptionChunksAsTextTrack({
 	if (captions.length === 0) {
 		return null;
 	}
+	if (
+		captions.some(
+			(caption) =>
+				!caption.text.trim() ||
+				!Number.isFinite(caption.startTime) ||
+				caption.startTime < 0 ||
+				!Number.isFinite(caption.duration) ||
+				caption.duration <= 0,
+		)
+	)
+		throw new Error("Invalid caption timing or text");
 
 	const addTrackCommand = new AddTrackCommand("text", 0);
 	const trackId = addTrackCommand.getTrackId();
@@ -33,7 +41,13 @@ export function insertCaptionChunksAsTextTrack({
 			}),
 	);
 	editor.command.execute({
-		command: new BatchCommand([addTrackCommand, ...insertCommands]),
+		command: new AgentTransactionCommand({
+			label: "Insert captions",
+			body: (tx) => {
+				tx.run(addTrackCommand);
+				for (const command of insertCommands) tx.run(command);
+			},
+		}),
 	});
 
 	return trackId;

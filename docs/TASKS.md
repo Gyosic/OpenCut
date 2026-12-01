@@ -33,6 +33,18 @@
 | T2.12 | AI 연결·계정 확인, 모델 선택, Claude/Codex 화면 구독 로그인·연결 해제 | done | T2.6, T2.8, T2.10, T2.11 | D-019. 공식 CLI 인증·Codex 채팅·이메일/구독·모델 선택·외부 MCP 최근 호출 앱. 단위 328·전체 E2E 24 통과. 실제 계정 로그인/로그아웃은 K-028, 모델 권한 목록은 K-029 |
 | T2.13 | 구독 계정 관리를 헤더로 이동, Codex 로그인 후 채팅 연결·상태 갱신 수정 | done | T2.12 | D-020. 기존 로그인 재사용, 성공 후 Codex 선택, 공유 상태·포커스 갱신, 탭 전환 중 인증 유지. 단위 330·E2E 26 통과 |
 
-## Phase 3 이후
+## Phase 3 — Subtitle & Audio Intelligence
 
-[DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)의 항목을 Phase 2가 끝날 때 세분화한다.
+| ID | 작업 | 상태 | 선행 | 비고 |
+|---|---|---|---|---|
+| T3.1 | Whisper 단어 타임스탬프·시간 기반 자막, 모델 선택·취소·오래된 결과 보호 | done | T1.3, T2.2 | D-021. 단위 344·E2E 28, 실제 Tiny CPU 영어 22단어 검증. 한국어/다른 모델 실측은 K-031 |
+| T3.2 | 자막 트랙 편집 패널과 SRT/VTT 가져오기·내보내기 | todo | T3.1 | 내용/시간 수정·삭제는 Command, 명시적으로 선택한 텍스트 트랙을 자막으로 취급 |
+| T3.3 | 소스별 전사 결과 저장·캐시·타임라인 시간 매핑 | todo | T3.1 | 미디어 식별/해시, 모델·언어·버전, 단어 시간. 저장 스키마를 바꾸면 마이그레이션 추가 |
+| T3.4 | AI 전사 조회·자막 생성 도구와 장시간 작업 수명 | todo | T3.3, T2.7 | get_transcript/generate_subtitles, 취소·revision 보호, MCP와 UI 공유 |
+| T3.5 | 대본 기반 구간 삭제·복원 | todo | T3.3, T3.4, T2.5 | 소스 단어→편집 타임라인 구간 매핑·싱크·undo |
+| T3.6 | 무음 감지·미리보기·제거 | todo | T3.1, T2.9 | 로컬 RMS부터, 분석 구간 검토 후 remove_time_range 적용 |
+| T3.7 | 음량 정규화·페이드 | todo | T3.1 | 오디오 파라미터/Command·미리보기=출력 검증 |
+
+## Phase 4 이후
+
+[DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)의 순서대로 진행한다. 영상 프레임/Vision 설명 자막은 Phase 5에 유지한다.

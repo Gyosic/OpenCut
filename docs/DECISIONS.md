@@ -197,3 +197,14 @@
 - 로그인 완료는 CLI 종료만으로 확정하지 않는다. 최신 계정 조회 결과를 확인한 뒤 선택 CLI로 전환하고 대화만 초기화한다. `connection-store.ts`의 비영속 공유 상태를 헤더와 채팅이 읽는다. 인증 완료 시에는 진행 중인 이전 조회가 끝난 뒤 새 조회를 강제한다.
 - 계정 컴포넌트는 헤더에 계속 마운트해 설정창 닫기·자산 탭 변경·일시적 조회 오류로 인증을 취소하지 않는다. 인증 중에는 채팅 전송을 막고, 명시적인 취소와 편집기 이탈만 인증 요청을 중단한다. 창 포커스 복귀 시 외부 브라우저에서 바뀐 계정 상태를 다시 읽는다.
 - 기존 native dialog와 `useOverlayOpenChange`를 재사용한다. 새 의존성이나 저장 스키마 변경은 없다. 외부 MCP 앱의 계정·모델 관리 범위는 D-019와 같다.
+
+
+## D-021. Phase 3 자막은 로컬 Whisper 단어 시간과 편집 스냅샷을 사용한다
+
+- 날짜: 2026-12-01 / 상태: 적용 (T3.1)
+- 기존 문장 구간의 글자/단어 수 비례 배분을 새 음성 자막의 기준으로 쓰지 않는다. Whisper `return_timestamps: "word"`의 실제 단어 시작·끝을 보존하고 단어 수·문장 경계·0.8초 이상 쉼에서 자막을 나눈다. 최소 표시 시간은 다음 자막 시작/음성 끝을 넘지 않는다. 기존 문장 결과용 경로는 호환을 유지한다.
+- 실제 모델 확인에서 기존 `onnx-community/whisper-tiny`는 cross-attention 출력을 제공하지 않아 단어 시간 추출이 실패했다. 네 모델을 같은 계열의 `_timestamped` 변형으로 바꾼다. q4 파일 존재를 공식 Hub 목록으로 확인했다. 새 npm 의존성·외부 유료 API는 없다. Whisper 베이스 모델은 MIT이며 Medium timestamped 변형도 MIT로 표시된다.
+- 인식은 Web Worker에 유지한다. 작업 하나만 실행하고 AbortSignal·cancel·오류 시 워커를 종료해 모델 다운로드/인식을 중단하고 대기 Promise를 정리한다. 완료한 같은 모델은 워커를 재사용한다. 사용자 음성은 외부로 전송하지 않는다. 최초 모델 다운로드는 필요하다.
+- 입력 음성은 현재 타임라인의 믹스이므로 시간은 타임라인 초다. 프로젝트/씬 ID·revision과 트랙 스냅샷을 시작 때 확보하고 매 비동기 단계 후 확인한다. 변경됐으면 자막을 적용하지 않는다. 향후 대본 편집은 T3.3에서 별도로 소스별 전사·매핑을 추가한다. 이번 결과 단어는 세션 메모리이며 프로젝트 스키마는 바꾸지 않는다.
+- 자막 트랙 삽입에는 기존 `AgentTransactionCommand`를 UI에서도 재사용해 한 번 undo·실패 전체 롤백을 보장한다. 기존 classic BatchCommand의 비원자성(K-010)은 다른 사용처에 남는다.
+- 참조: [Transformers.js 3.8.1 ASR](https://huggingface.co/docs/transformers.js/v3.8.1/en/api/pipelines), [Tiny timestamped](https://huggingface.co/onnx-community/whisper-tiny_timestamped), [Small timestamped](https://huggingface.co/onnx-community/whisper-small_timestamped), [Medium timestamped](https://huggingface.co/onnx-community/whisper-medium_timestamped).
