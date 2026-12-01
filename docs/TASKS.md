@@ -30,6 +30,7 @@
 | T2.8 | AI 채팅 패널 UI + 작업 이력 | done | T2.7 | 자산 패널 "AI 채팅" 탭, 프로젝트별 세션 대화, 헤더 활동 기록. E2E `agent-chat.e2e.ts`(모의 `/api/agent/turn`). 영속 저장은 K-024 |
 | T2.9 | 편집 계획(create/preview/apply/rollback) | done | T2.5 | `src/agent/plans/`, 도구 6개, 헤더 AI 팝오버 검토 UI. D-017. E2E `edit-plans.e2e.ts` |
 | T2.10 | 편집기 헤더 AI 상태 팝오버: MCP 연결 상태, "Use this tab", 최근 AI 작업, API provider 표시 | done | T2.6, T2.11 | 키 입력 UI는 두지 않음(키는 서버 `.env.local`, D-005). 문구는 ko/en(T1.4) |
+| T2.12 | AI 연결·계정 확인, 모델 선택, Claude/Codex 화면 구독 로그인·연결 해제 | done | T2.6, T2.8, T2.10, T2.11 | D-019. 공식 CLI 인증·Codex 채팅·이메일/구독·모델 선택·외부 MCP 최근 호출 앱. 단위 328·전체 E2E 24 통과. 실제 계정 로그인/로그아웃은 K-028, 모델 권한 목록은 K-029 |
 
 ## Phase 3 이후
 

@@ -44,6 +44,7 @@ describe("createHttpModelCaller", () => {
 		const callModel = createHttpModelCaller({
 			baseUrl: "http://localhost:3000",
 			provider: "openai-compatible",
+			model: "chosen-model",
 			fetchImpl,
 		});
 
@@ -57,6 +58,7 @@ describe("createHttpModelCaller", () => {
 			messages,
 			tools,
 			provider: "openai-compatible",
+			model: "chosen-model",
 		});
 	});
 

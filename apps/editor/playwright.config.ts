@@ -37,6 +37,8 @@ export default defineConfig({
 		env: {
 			CLAUDE_CLI_PATH: join(__dirname, "test/fake-claude.ts"),
 			FAKE_CLAUDE_MODE: "edit",
+			FAKE_AUTH_HANG: "true",
+			CODEX_CLI_PATH: join(__dirname, "test/fake-codex.ts"),
 		},
 	},
 });

@@ -6,14 +6,15 @@
  * same validation, Command path and undo history as every other edit.
  */
 
-export type BridgeRequest =
+export type BridgeRequest = (
 	| { type: "tool"; name: string; input: unknown; expectedRevision?: number }
 	| {
 			type: "batch";
 			label: string;
 			calls: Array<{ name: string; input: unknown }>;
 			expectedRevision?: number;
-	  };
+	  }
+) & { clientName?: string };
 
 /** Server → editor tab (SSE `call` event). */
 export interface BridgeCallEvent {

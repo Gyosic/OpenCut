@@ -15,7 +15,7 @@ export const CLI_CHAT_PROMPT = `You are the chat panel inside the OpenCut video 
 Use only the opencut tools to read and edit the open project. You have no other tools and no file access.
 Keep replies short and in the user's language. For destructive or larger edits, create an edit plan, summarize its preview, and apply it only after the user agrees (they can also apply it from the editor's AI menu).`;
 
-function isExecutable(path: string): boolean {
+export function isExecutable(path: string): boolean {
 	try {
 		accessSync(path, constants.X_OK);
 		return true;
@@ -144,6 +144,9 @@ export function cliEnvironment({
 		"ANTHROPIC_BASE_URL",
 		"OPENAI_API_KEY",
 		"CLAUDE_CLI_PATH",
+		"CODEX_API_KEY",
+		"OPENAI_BASE_URL",
+		"CODEX_CLI_PATH",
 	]) {
 		delete child[key];
 	}
@@ -235,7 +238,17 @@ export function chatWorkingDirectory(): string {
 	return dir;
 }
 
-let running = false;
+const CLI_SLOT_KEY = Symbol.for("opencut.agent.cliSlot");
+/** Shared process slot for chat and account changes, including across tabs. */
+export function acquireCliSlot(): (() => void) | null {
+	// Next bundles routes independently; auth and chat must share this lock.
+	const store = globalThis as typeof globalThis & { [CLI_SLOT_KEY]?: boolean };
+	if (store[CLI_SLOT_KEY]) return null;
+	store[CLI_SLOT_KEY] = true;
+	return () => {
+		store[CLI_SLOT_KEY] = false;
+	};
+}
 
 /**
  * Runs one message through the CLI and yields chat events. Aborting `signal`
@@ -249,6 +262,7 @@ export async function* runClaudeCliTurn({
 	env,
 	cwd,
 	timeoutMs = 10 * 60_000,
+	parseLine = parseClaudeStreamLine,
 }: {
 	claudePath: string;
 	args: string[];
@@ -257,8 +271,10 @@ export async function* runClaudeCliTurn({
 	env?: NodeJS.ProcessEnv;
 	cwd?: string;
 	timeoutMs?: number;
+	parseLine?: (input: { line: string }) => CliChatEvent[];
 }): AsyncGenerator<CliChatEvent> {
-	if (running) {
+	const release = acquireCliSlot();
+	if (!release) {
 		yield {
 			type: "error",
 			code: "BUSY",
@@ -266,7 +282,6 @@ export async function* runClaudeCliTurn({
 		};
 		return;
 	}
-	running = true;
 	const child = spawn(claudePath, args, {
 		cwd,
 		env: env ?? cliEnvironment(),
@@ -306,7 +321,7 @@ export async function* runClaudeCliTurn({
 				const line = buffer.slice(0, newline).trim();
 				buffer = buffer.slice(newline + 1);
 				if (line) {
-					for (const event of parseClaudeStreamLine({ line })) {
+					for (const event of parseLine({ line })) {
 						if (event.type === "done") sawDone = true;
 						yield event;
 					}
@@ -315,7 +330,7 @@ export async function* runClaudeCliTurn({
 			}
 		}
 		if (buffer.trim()) {
-			for (const event of parseClaudeStreamLine({ line: buffer.trim() })) {
+			for (const event of parseLine({ line: buffer.trim() })) {
 				if (event.type === "done") sawDone = true;
 				yield event;
 			}
@@ -326,7 +341,7 @@ export async function* runClaudeCliTurn({
 			yield {
 				type: "error",
 				code: "TIMEOUT",
-				message: "The Claude CLI took too long",
+				message: "The AI CLI took too long",
 			};
 		} else if (!sawDone) {
 			yield {
@@ -334,13 +349,13 @@ export async function* runClaudeCliTurn({
 				code: "CLI_FAILED",
 				message:
 					stderr.trim().split("\n").slice(-3).join(" ") ||
-					`The Claude CLI exited with code ${code}`,
+					`The AI CLI exited with code ${code}`,
 			};
 		}
 	} finally {
 		clearTimeout(timer);
 		signal?.removeEventListener("abort", kill);
 		kill();
-		running = false;
+		release();
 	}
 }

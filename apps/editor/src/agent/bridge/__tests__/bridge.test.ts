@@ -312,6 +312,7 @@ describe("MCP server", () => {
 		});
 		expect(seen).toEqual([
 			{
+				clientName: "test",
 				type: "tool",
 				name: "split_clip",
 				input: { clipId: "v1", time: 4 },

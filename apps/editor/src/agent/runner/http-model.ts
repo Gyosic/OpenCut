@@ -41,10 +41,12 @@ function isModelTurn(value: unknown): value is ModelTurn {
 export function createHttpModelCaller({
 	baseUrl = "",
 	provider,
+	model,
 	fetchImpl = fetch,
 }: {
 	baseUrl?: string;
 	provider?: LLMProviderId;
+	model?: string;
 	fetchImpl?: typeof fetch;
 } = {}): CallModel {
 	return async ({ messages, tools, signal }) => {
@@ -55,6 +57,7 @@ export function createHttpModelCaller({
 				messages,
 				tools,
 				...(provider ? { provider } : {}),
+				...(model ? { model } : {}),
 			}),
 			signal,
 		});

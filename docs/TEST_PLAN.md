@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 39개 파일, 315개 통과 (기존 266 + i18n 7 + 에이전트 루프·HTTP 호출·채팅 스토어 22 + 편집 계획 9 + Claude CLI 등록 2·실행/파서 7·채팅 CLI 모드 2) |
+| Unit | bun test | 41개 파일, 328개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 12개 시나리오. 기존 4개(`agent-status`, `manual-editing` 2개, `mcp-bridge`) + `export-playback` 3개(양쪽 트림, 소스 오프셋, undo/redo, 재생·정지·재시작, 트림 후 MP4/WebM 실제 출력) + `i18n` 3개(ko/en 전환·저장·프로젝트 무변경, 잘못된 언어 값, 선택 상자 단축키 보호). `project-backup` 2개(동일/새 브라우저 복원·미디어 해시·재생·undo 분리, 손상 파일 재시도와 기존 상태 보존) 추가. T1.8에서 `i18n` 상세 화면 1개(텍스트 속성·변형 탭·타임라인 도구 모음 접근 이름·단축키 대화상자·한국어 프로젝트 목록과 날짜) 추가. T2.8에서 `agent-chat` 3개(provider 없음 안내, 모의 모델 턴으로 add_text 실행·도구 결과 재전송·Ctrl+Z, 대기 중 중지 시 revision 불변) 추가. T2.9에서 `edit-plans` 2개(MCP로 제안 → 헤더에서 검토·적용·되돌리기, 이후 편집으로 오래된 계획의 STALE_REVISION → 다시 미리보기 → 적용) 추가. `agent-chat-cli` 2개(가짜 CLI `test/fake-claude.ts`로 구독 모드 자동 선택·브리지 편집·세션 이어가기·undo, 중지 후 다음 메시지) 추가, 총 20개. 최종 실행 결과는 PROGRESS.md 참조 |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **24개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -60,3 +60,13 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `src/services/storage/__tests__/indexeddb-adapter.test.ts`: set/remove/clear가 요청 성공만으로 완료되지 않고 트랜잭션 완료/abort를 기다리는지 확인. 각 연산의 수정 전에 실패를 재현했다(set 2개 실패, 이후 remove/clear 4개 실패). 수정 후 6개 모두 통과했다.
 - `e2e/project-backup.e2e.ts`: WebM+WAV 가져오기 → 분할+한국어 텍스트 → 실제 백업 다운로드 → 새 ID로 복원 → 이전 undo 거부 → 새로고침/원본 재열기 → 저장소가 비어 있는 브라우저로 복원 → OPFS 원본 SHA-256 일치 → 재생. 손상 백업의 실패/재시도는 현재 프로젝트·revision을 보존한다.
 - 프로젝트 전환 후 이전 편집의 undo가 성공하는 실패를 E2E로 먼저 재현했다. 로드/생성 경계의 세션 상태 분리로 해결했다.
+
+
+## AI 연결·계정·인증·모델 검증 (T2.12)
+
+- `agent/cli/__tests__/selection.test.ts`, `auth.test.ts`: Codex JSONL, 격리 인자, 계정 메타데이터만 노출, 키 기반 로그인 거부, 인증 URL allowlist·기기 코드, 중단·시간 초과·실행 슬롯 해제, loopback/요청 검증. 실제 자격 증명을 수정하지 않는 가짜 CLI를 사용한다.
+- `runner/__tests__/chat-store.test.ts`, `http-model.test.ts`, `llm/__tests__/providers.test.ts`: 연결·모델 변경으로 세션과 provider 고유 대화가 비워지는지, 선택 모델이 HTTP 요청과 서버 provider에 반영되는지 검증한다.
+- `e2e/agent-account.e2e.ts` 2개: 계정 이메일·구독, 로그인 후 갱신, 로그아웃 확인/취소·Esc, 실제 인증 엔드포인트 + 가짜 CLI의 링크/코드·취소, 인증 중 다른 라우트의 채팅도 BUSY인지 확인한다. 실제 계정 로그인/로그아웃은 하지 않는다.
+- `e2e/agent-selection.e2e.ts` 2개: Codex 선택·모델 ID 전달·실제 MCP 브리지 편집·resume·모델 변경 초기화·undo, API provider/model 전달·이전 대화 분리. `mcp-bridge.e2e.ts`는 initialize에서 받은 호출 앱 이름도 확인한다.
+- 전체 E2E는 기존 20 + 신규 4 = 24개다. 프로덕션 빌드·수동 편집·출력·백업 회귀를 포함한다. CLI 진짜 모델 턴은 자동 실행하지 않는다.
+- 실제 로컬 Claude/Codex 계정 메타데이터 조회는 두 CLI 모두 authenticated, 이메일/구독 정보 제공 여부를 확인했다. 이메일 원문과 자격 증명은 검증 로그에 기록하지 않았다.

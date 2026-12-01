@@ -23,6 +23,7 @@ function useModel(callModel: CallModel) {
 beforeEach(() => {
 	setupEditor();
 	useAgentChatStore.getState().setMode("api");
+	useAgentChatStore.getState().setSelection({ mode: "api", model: "" });
 	useAgentChatStore.getState().reset("project-test");
 });
 
@@ -230,6 +231,37 @@ describe("useAgentChatStore in Claude CLI mode", () => {
 		// A new conversation forgets the CLI session.
 		useAgentChatStore.getState().reset();
 		expect(useAgentChatStore.getState().cliSessionId).toBeNull();
+	});
+
+	test("changing model or provider clears the CLI session and sends the selection", async () => {
+		const bodies: unknown[] = [];
+		useAgentChatStore.setState({
+			fetchImpl: (url, init) => {
+				bodies.push(JSON.parse(String(init.body)));
+				return ndjson([
+					{
+						type: "session",
+						sessionId: "33333333-3333-4333-8333-333333333333",
+						model: "resolved-model",
+					},
+					{ type: "done", isError: false },
+				])(url, init);
+			},
+		});
+		useAgentChatStore.getState().setSelection({ mode: "cli", model: "sonnet" });
+		await useAgentChatStore.getState().send("first");
+		expect(useAgentChatStore.getState().actualModel).toBe("resolved-model");
+		useAgentChatStore
+			.getState()
+			.setSelection({ mode: "codex", model: "selected-model" });
+		expect(useAgentChatStore.getState().cliSessionId).toBeNull();
+		expect(useAgentChatStore.getState().entries).toEqual([]);
+		expect(useAgentChatStore.getState().actualModel).toBeNull();
+		await useAgentChatStore.getState().send("second");
+		expect(bodies).toEqual([
+			{ message: "first", model: "sonnet" },
+			{ message: "second", provider: "codex", model: "selected-model" },
+		]);
 	});
 
 	test("errors and stop are shown as status notices", async () => {

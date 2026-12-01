@@ -9,6 +9,7 @@ import type { BridgeRequest, BridgeResultBody } from "./protocol";
 
 interface AgentBridgeStore {
 	connection: AgentBridgeState;
+	lastClientName: string | null;
 	activity: AgentActivityEntry[];
 	/** Bumped to make AgentBridge open a fresh connection ("Use this tab"). */
 	connectToken: number;
@@ -24,11 +25,13 @@ let nextId = 1;
 
 export const useAgentBridgeStore = create<AgentBridgeStore>((set) => ({
 	connection: "closed",
+	lastClientName: null,
 	activity: [],
 	connectToken: 0,
 	setConnection: (connection) => set({ connection }),
 	recordActivity: ({ request, result }) =>
 		set((state) => ({
+			...(request.clientName ? { lastClientName: request.clientName } : {}),
 			activity: [
 				{
 					id: nextId++,

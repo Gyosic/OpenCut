@@ -34,7 +34,7 @@
 5. Provider 추상화: LLM 인터페이스, Anthropic, OpenAI 호환(OpenAI/Ollama/LM Studio), 서버 프록시 라우트, 키 관리
 6. 에이전트 루프(도구 호출 반복, 취소, 진행률)
 7. AI 채팅 패널 UI, 작업 이력, 편집 계획 미리보기 후 적용
-8. 모델·API 설정 화면
+8. 모델·연결·계정 설정(T2.12): Claude/Codex 구독 로그인·연결 해제, 이메일·구독 정보, API provider·모델 선택. 키 입력은 서버 `.env.local` 유지(D-005/D-019).
 
 ## Phase 3 — Subtitle & Audio Intelligence
 

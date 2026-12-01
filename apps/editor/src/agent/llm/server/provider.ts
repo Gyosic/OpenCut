@@ -1,3 +1,4 @@
+import { modelIdSchema } from "../../cli/models";
 import { z } from "zod";
 import type { ModelTurn, ModelTurnRequest } from "../types";
 import { runAnthropicTurn } from "./anthropic";
@@ -54,6 +55,7 @@ export const modelTurnRequestSchema = z.object({
 		)
 		.max(MAX_TOOLS),
 	provider: z.enum(["anthropic", "openai-compatible"]).optional(),
+	model: modelIdSchema.optional(),
 }) satisfies z.ZodType<ModelTurnRequest>;
 
 export async function runModelTurn({
@@ -66,11 +68,11 @@ export async function runModelTurn({
 	/** Injected in tests; defaults to the env-configured provider. */
 	settings?: ProviderSettings | null;
 }): Promise<ModelTurn> {
-	const provider =
+	const configuredProvider =
 		settings === undefined
 			? resolveProvider({ requested: request.provider })
 			: settings;
-	if (!provider) {
+	if (!configuredProvider) {
 		throw new ProviderError({
 			code: "NOT_CONFIGURED",
 			message: request.provider
@@ -80,6 +82,10 @@ export async function runModelTurn({
 		});
 	}
 
+	const provider = {
+		...configuredProvider,
+		model: request.model ?? configuredProvider.model,
+	};
 	const args = {
 		system: AGENT_SYSTEM_PROMPT,
 		messages: request.messages,

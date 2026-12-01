@@ -19,6 +19,7 @@ const requestSchema = z.discriminatedUnion("type", [
 		name: toolName,
 		input: z.unknown(),
 		expectedRevision: revision,
+		clientName: z.string().min(1).max(128).optional(),
 	}),
 	z.object({
 		type: z.literal("batch"),
@@ -28,6 +29,7 @@ const requestSchema = z.discriminatedUnion("type", [
 			.min(1)
 			.max(100),
 		expectedRevision: revision,
+		clientName: z.string().min(1).max(128).optional(),
 	}),
 ]);
 

@@ -102,6 +102,11 @@ test("MCP client edits the open editor tab", async ({
 			page.locator(`[data-element-id="${split.output.rightClipId}"]`),
 		).toHaveCount(0);
 
+		await page.locator("[data-agent-connection]").click();
+		await expect(page.getByTestId("agent-last-client")).toHaveText(
+			"Last MCP caller: e2e",
+		);
+		await page.keyboard.press("Escape");
 		await page.close();
 		await expect
 			.poll(async () => {

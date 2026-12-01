@@ -19,6 +19,7 @@ export type CliChatEvent =
 
 export type CliErrorCode =
 	| "CLI_NOT_FOUND"
+	| "CLI_NOT_AUTHENTICATED"
 	| "CLI_FAILED"
 	| "BUSY"
 	| "BAD_REQUEST"

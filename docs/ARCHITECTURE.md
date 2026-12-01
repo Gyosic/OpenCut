@@ -18,8 +18,9 @@ Chromium 브라우저 — apps/editor
 
 로컬 Next.js 서버
   /api/agent/turn → LLM Provider (Anthropic / OpenAI 호환, 선택 사항)
-  /api/agent/config → 키를 제외한 provider 설정 + CLI 사용 가능 여부
-  /api/agent/cli/turn → 사용자 Claude Code CLI 실행(구독, D-018) → opencut MCP → 브리지
+  /api/agent/config → 키를 제외한 provider 설정 + Claude/Codex 설치·로그인·계정·모델 후보
+  /api/agent/cli/turn → 사용자 Claude/Codex CLI 실행(구독, D-018/D-019) → opencut MCP → 브리지
+  /api/agent/cli/auth → 공식 CLI 구독 로그인·로그아웃, 인증 URL/기기 코드만 스트리밍
   /api/agent/bridge/* → BridgeHub (SSE + POST) → 브라우저 AgentBridge
              ▲
   stdio MCP 서버 scripts/opencut-mcp.ts ← 외부 MCP 클라이언트
@@ -62,3 +63,5 @@ Chromium 브라우저 — apps/editor
 - 에이전트 상세 설계: [AI_AGENT_DESIGN.md](AI_AGENT_DESIGN.md)
 - 명령 인터페이스: [EDITING_COMMANDS.md](EDITING_COMMANDS.md)
 - 결정 근거: [DECISIONS.md](DECISIONS.md)
+
+- 계정 관리와 모델 선택(T2.12): `agent/cli/`는 공식 CLI로 인증하고 계정 메타데이터만 반환한다. `runner/cli-accounts.tsx`는 화면 로그인·취소·확인 후 로그아웃을 제공한다. 연결·모델 선택 및 성공한 계정 변경은 채팅 세션만 초기화하며 프로젝트 스키마는 바꾸지 않는다(D-019). 외부 MCP의 최근 호출 앱은 clientInfo.name이며 모델/계정 정보와 구분한다.

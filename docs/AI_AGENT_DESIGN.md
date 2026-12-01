@@ -22,7 +22,7 @@
 | 도구 레지스트리, 검증, 트랜잭션, revision | **구현됨** | `apps/editor/src/agent/` |
 | LLM Provider 인터페이스와 구현 | **구현됨** (T2.6, 실제 API 미검증) | `apps/editor/src/agent/llm/`, `src/app/api/agent/` |
 | 에이전트 루프 (반복, 취소, 진행률) | **구현됨** (T2.7, D-016) | `apps/editor/src/agent/runner/runner.ts`, `http-model.ts` |
-| AI 패널 UI | **구현됨** (T2.8, Claude CLI 구독 모드 D-018) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
+| AI 패널 UI | **구현됨** (T2.8/T2.12, Claude/Codex 구독·계정·모델 선택 D-018/D-019) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
 | 편집 계획 | **구현됨** (T2.9, D-017) | `apps/editor/src/agent/plans/` |
 | MCP 브리지 | **구현됨** (T2.11) | `apps/editor/scripts/opencut-mcp.ts`, `src/agent/mcp/`, `src/agent/bridge/`, `src/app/api/agent/bridge/` |
 
@@ -102,3 +102,7 @@ MCP 클라이언트 ─stdio─► opencut-mcp (bun) ─POST /api/agent/bridge/c
   - 30초 안에 응답이 없으면 `TIMEOUT`, 탭 연결이 끊기면 `EDITOR_DISCONNECTED`다.
 - **보안**: 모든 브리지 라우트는 Host가 루프백인 요청만 받는다(DNS 리바인딩 차단). Origin이 있으면 같은 출처여야 한다. POST는 JSON 요청만 받는다. `OPENCUT_URL`은 로컬 주소만 허용한다.
 - **도구 실행**: 탭은 EventSource 이벤트 순서대로 하나씩 동기 실행한다. 상태를 브라우저 밖에 복제하지 않는다.
+
+## 연결·인증·계정·모델 (T2.12)
+
+AI 채팅의 “연결·계정·모델 설정”은 공식 Claude/Codex CLI 계정(이메일·구독), 화면 로그인·취소·확인 후 로그아웃과 API provider/모델 선택을 제공한다. 기본 채팅 화면에는 현재 계정·선택 모델을 표시한다. CLI 인증과 채팅은 전역 프로세스 슬롯을 공유한다. 인증 정보는 공식 CLI가 저장하고 편집기는 계정 메타데이터만 받아 메모리에 둔다. 외부 MCP의 최근 호출 앱과 내장 채팅 계정·모델을 혼동하지 않는다(D-019, MCP_SETUP.md).

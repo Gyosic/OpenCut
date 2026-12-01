@@ -1,24 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	ArrowUp02Icon,
 	Delete02Icon,
 	StopIcon,
 } from "@hugeicons/core-free-icons";
+import { CliAccounts } from "./cli-accounts";
 import { PanelView } from "@/components/editor/panels/assets/views/base-panel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages";
 import { cn } from "@/utils/ui";
-import type { AgentConfigResponse } from "../llm/types";
+import type { AgentConfigResponse, LLMProviderId } from "../llm/types";
 import { type ChatEntry, type ChatMode, useAgentChatStore } from "./chat-store";
 
 const MODE_TEXT: Record<ChatMode, MessageKey> = {
 	api: "chatModeApi",
 	cli: "chatModeCli",
+	codex: "chatModeCodex",
 };
 
 const STATUS_TEXT: Record<
@@ -32,21 +34,27 @@ const STATUS_TEXT: Record<
 	error: "chatError",
 };
 
-function useAgentConfig(): AgentConfigResponse | null | "error" {
+function useAgentConfig() {
+	const [refreshToken, setRefreshToken] = useState(0);
 	const [config, setConfig] = useState<AgentConfigResponse | null | "error">(
 		null,
 	);
 	useEffect(() => {
 		let active = true;
-		fetch("/api/agent/config")
-			.then((response) => response.json() as Promise<AgentConfigResponse>)
+		fetch("/api/agent/config", {
+			cache: refreshToken > 0 ? "reload" : "no-store",
+		})
+			.then((response) => {
+				if (!response.ok) throw new Error("Config request failed");
+				return response.json() as Promise<AgentConfigResponse>;
+			})
 			.then((body) => active && setConfig(body))
 			.catch(() => active && setConfig("error"));
 		return () => {
 			active = false;
 		};
-	}, []);
-	return config;
+	}, [refreshToken]);
+	return { config, refresh: () => setRefreshToken((value) => value + 1) };
 }
 
 function Entry({ entry }: { entry: ChatEntry }) {
@@ -108,18 +116,38 @@ function Entry({ entry }: { entry: ChatEntry }) {
 /** Built-in AI chat (T2.8). Needs an API provider on the local server. */
 export function AgentChatPanel() {
 	const { t } = useI18n();
-	const config = useAgentConfig();
-	const { entries, running, send, stop, reset, mode, setMode } =
-		useAgentChatStore();
+	const { config, refresh } = useAgentConfig();
+	const {
+		entries,
+		running,
+		send,
+		stop,
+		reset,
+		mode,
+		setMode,
+		provider,
+		model,
+		setSelection,
+		actualModel,
+	} = useAgentChatStore();
 	const [draft, setDraft] = useState("");
+	const [authBusy, setAuthBusy] = useState(false);
 	const loaded = config !== null && config !== "error";
 	const modes: ChatMode[] = loaded
 		? [
 				...(config.available ? (["api"] as const) : []),
 				...(config.cli?.available ? (["cli"] as const) : []),
+				...(config.codex?.available ? (["codex"] as const) : []),
 			]
 		: [];
-	const firstMode = modes[0];
+	const firstMode =
+		loaded && !config.available
+			? config.cli?.auth === "authenticated"
+				? "cli"
+				: config.codex?.auth === "authenticated"
+					? "codex"
+					: modes[0]
+			: modes[0];
 	const modeAvailable = modes.includes(mode);
 
 	// Without an API key, chat through the subscription CLI when it is there.
@@ -134,7 +162,44 @@ export function AgentChatPanel() {
 			scroller.scrollTop = scroller.scrollHeight;
 	}, [entries.length]);
 
-	const available = modeAvailable;
+	const cliStatus = loaded
+		? mode === "codex"
+			? config.codex
+			: config.cli
+		: undefined;
+	const available =
+		!authBusy &&
+		modeAvailable &&
+		(mode === "api" || cliStatus?.auth !== "signed_out");
+	const selectionId = useId();
+	const modelId = useId();
+	const customId = useId();
+	const [customModel, setCustomModel] = useState("");
+	const selectedProvider = loaded
+		? config.providers.find(
+				(item) => item.id === (provider ?? config.defaultProvider),
+			)
+		: undefined;
+	const models =
+		mode === "api"
+			? selectedProvider
+				? [selectedProvider.model]
+				: []
+			: (cliStatus?.models ?? []);
+	const connectionValue =
+		mode === "api"
+			? `api:${provider ?? (loaded ? config.defaultProvider : "")}`
+			: mode;
+	const choose = (value: string) => {
+		setCustomModel("");
+		if (value.startsWith("api:"))
+			setSelection({
+				mode: "api",
+				provider: value.slice(4) as LLMProviderId,
+				model: "",
+			});
+		else setSelection({ mode: value as ChatMode, model: "" });
+	};
 	const submit = () => {
 		if (!draft.trim() || running || !available) return;
 		void send(draft);
@@ -148,29 +213,13 @@ export function AgentChatPanel() {
 			contentClassName="flex flex-col gap-2 pb-2"
 			actions={
 				<div className="flex items-center gap-1">
-					{modes.length > 1 ? (
-						<select
-							aria-label={t("chatMode")}
-							className="bg-background h-7 rounded-md border px-1 text-xs"
-							value={mode}
-							disabled={running}
-							onChange={(event) => setMode(event.target.value as ChatMode)}
+					{modeAvailable && (
+						<span
+							className="text-muted-foreground text-xs"
+							data-testid="agent-chat-mode"
 						>
-							{modes.map((option) => (
-								<option key={option} value={option}>
-									{t(MODE_TEXT[option])}
-								</option>
-							))}
-						</select>
-					) : (
-						available && (
-							<span
-								className="text-muted-foreground text-xs"
-								data-testid="agent-chat-mode"
-							>
-								{t(MODE_TEXT[mode])}
-							</span>
-						)
+							{t(MODE_TEXT[mode])}
+						</span>
 					)}
 					<Button
 						variant="ghost"
@@ -185,6 +234,149 @@ export function AgentChatPanel() {
 			}
 		>
 			<div className="flex min-h-full flex-col gap-2" data-testid="agent-chat">
+				{modeAvailable && (
+					<p
+						className="text-muted-foreground break-all px-1 text-xs"
+						data-testid="agent-chat-current-connection"
+					>
+						{mode === "api"
+							? selectedProvider?.id
+							: (cliStatus?.account?.email ?? t(MODE_TEXT[mode]))}{" "}
+						·{" "}
+						{model ||
+							(mode === "api" ? selectedProvider?.model : cliStatus?.model) ||
+							t("chatDefaultModel")}
+					</p>
+				)}
+				<details className="rounded-md border p-2 text-xs">
+					<summary className="cursor-pointer py-1 font-medium">
+						{t("chatConnectionSettings")}
+					</summary>
+					{loaded && (
+						<CliAccounts
+							config={config}
+							disabled={running}
+							onBusy={setAuthBusy}
+							onChanged={(accountChanged) => {
+								if (accountChanged) reset();
+								refresh();
+							}}
+						/>
+					)}
+					{loaded && modes.length > 0 && (
+						<div
+							className="space-y-2 rounded-md border p-2 text-xs"
+							data-testid="agent-chat-settings"
+						>
+							<Button
+								size="sm"
+								variant="ghost"
+								onClick={refresh}
+								disabled={running || authBusy}
+							>
+								{t("chatRefreshConnection")}
+							</Button>
+							<label htmlFor={selectionId} className="block">
+								{t("chatConnection")}
+							</label>
+							<select
+								id={selectionId}
+								className="bg-background min-h-8 w-full rounded border px-2"
+								value={connectionValue}
+								disabled={running || authBusy}
+								onChange={(event) => choose(event.target.value)}
+							>
+								{config.cli?.available && (
+									<option value="cli">{t("chatModeCli")}</option>
+								)}
+								{config.codex?.available && (
+									<option value="codex">{t("chatModeCodex")}</option>
+								)}
+								{config.providers.map((item) => (
+									<option key={item.id} value={`api:${item.id}`}>
+										{item.id === "anthropic"
+											? "Anthropic API"
+											: "OpenAI-compatible API"}
+									</option>
+								))}
+							</select>
+							<p data-testid="agent-chat-auth">
+								{mode === "api"
+									? t("chatApiConfigured")
+									: t(
+											cliStatus?.auth === "authenticated"
+												? "chatAuthenticated"
+												: cliStatus?.auth === "signed_out"
+													? "chatSignedOut"
+													: "chatAuthUnknown",
+										)}
+							</p>
+							<label htmlFor={modelId} className="block">
+								{t("chatModel")}
+							</label>
+							<select
+								id={modelId}
+								className="bg-background min-h-8 w-full rounded border px-2"
+								value={model}
+								disabled={running || authBusy}
+								onChange={(event) =>
+									setSelection({ mode, provider, model: event.target.value })
+								}
+							>
+								<option value="">
+									{t("chatDefaultModel")}
+									{(mode === "api" ? selectedProvider?.model : cliStatus?.model)
+										? ` · ${mode === "api" ? selectedProvider?.model : cliStatus?.model}`
+										: ""}
+								</option>
+								{[...new Set([...models, ...(model ? [model] : [])])].map(
+									(id) => (
+										<option key={id} value={id}>
+											{id}
+										</option>
+									),
+								)}
+							</select>
+							<label htmlFor={customId} className="block">
+								{t("chatCustomModel")}
+							</label>
+							<div className="flex gap-1">
+								<input
+									id={customId}
+									className="bg-background min-h-8 min-w-0 flex-1 rounded border px-2"
+									value={customModel}
+									maxLength={128}
+									disabled={running || authBusy}
+									spellCheck={false}
+									autoCapitalize="none"
+									onChange={(event) => setCustomModel(event.target.value)}
+								/>
+								<Button
+									size="sm"
+									variant="secondary"
+									disabled={
+										running ||
+										!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(
+											customModel.trim(),
+										)
+									}
+									onClick={() => {
+										setSelection({ mode, provider, model: customModel.trim() });
+										setCustomModel("");
+									}}
+								>
+									{t("chatApplyModel")}
+								</Button>
+							</div>
+							<p className="text-muted-foreground">{t("chatModelHint")}</p>
+							{actualModel && (
+								<p data-testid="agent-chat-actual-model">
+									{t("chatActualModel", { model: actualModel })}
+								</p>
+							)}
+						</div>
+					)}
+				</details>
 				{config === null ? (
 					<p className="text-muted-foreground p-2 text-sm">…</p>
 				) : !available ? (
@@ -192,9 +384,16 @@ export function AgentChatPanel() {
 						className="text-muted-foreground space-y-2 p-2 text-sm"
 						data-testid="agent-chat-unavailable"
 					>
-						<p>{t("chatCliHint")}</p>
+						<p>
+							{modeAvailable && cliStatus?.auth === "signed_out"
+								? t("chatSignedOut")
+								: t("chatCliHint")}
+						</p>
 						<p>{t("chatNotConfigured")}</p>
 						<p>{t("chatUseMcp")}</p>
+						<Button size="sm" variant="secondary" onClick={refresh}>
+							{t("chatRefreshConnection")}
+						</Button>
 					</div>
 				) : entries.length === 0 ? (
 					<p className="text-muted-foreground p-2 text-sm">{t("chatEmpty")}</p>

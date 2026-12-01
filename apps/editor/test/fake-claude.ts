@@ -9,6 +9,21 @@
  * A message starting with "[mode]" overrides FAKE_CLAUDE_MODE.
  */
 const args = process.argv.slice(2);
+if (args[0] === "auth") {
+	if (args[1] === "login") {
+		console.log("https://claude.ai/oauth/authorize?state=test-state");
+		await Bun.sleep(100);
+	} else if (args[1] === "status")
+		console.log(
+			JSON.stringify({
+				loggedIn: true,
+				authMethod: "claude.ai",
+				email: "claude@example.test",
+				subscriptionType: "max",
+			}),
+		);
+	process.exit(0);
+}
 const message = (await new Response(Bun.stdin.stream()).text()).trim();
 // A "[mode]" prefix in the message overrides the env (used by E2E).
 const mode =

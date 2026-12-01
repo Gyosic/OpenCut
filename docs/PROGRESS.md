@@ -2,6 +2,35 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — T2.12 AI 연결·모델·구독 로그인·계정 관리
+
+### 저장소·문서 대조와 우선순위
+
+- AGENTS/CLAUDE, PRD/ARCHITECTURE/DEVELOPMENT_PLAN/TASKS/PROGRESS/DECISIONS/KNOWN_ISSUES 및 설계·검증 문서를 실제 `apps/editor` 코드와 대조했다. 추적 파일은 깨끗했고 사용자 파일 `writing-block.md`, `continue-promt.md`만 미추적이었다. 두 파일은 수정/커밋하지 않는다.
+- Phase 2의 도구·루프·채팅·계획은 완료됐지만 DEVELOPMENT_PLAN의 모델 설정 화면은 TASKS에 빠져 있었고, 현재 구독 채팅은 Claude CLI만 지원했다. 브리지의 “연결됨”도 AI 앱 로그인/모델을 뜻하지 않았다. 사용자 우선순위에 따라 T2.12를 추가하고, 후속 요청인 화면 구독 로그인·연결 해제·연결 계정 표시까지 묶었다.
+
+### 구현 (D-019)
+
+- **AI 채팅 → 연결·계정·모델 설정**: Claude/Codex 계정 이메일·구독 종류, 공식 CLI 구독 로그인·취소·확인 후 로그아웃, 연결 다시 확인. 설정은 접을 수 있으며 현재 계정·선택 모델은 채팅 위에 남는다. ko/en.
+- **모델 선택**: Claude/Codex/API provider 선택, 기본 모델·후보·직접 ID. API 요청과 CLI `--model`까지 전달한다. 연결·모델 변경과 성공한 계정 변경 시 대화·CLI 세션을 초기화하며, 인증 취소/실패는 대화를 지우지 않는다. 프로젝트 편집 데이터와 저장 스키마는 그대로다.
+- **Codex 구독 채팅**: 공식 `exec --json`/resume, opencut MCP 편집. 사용자 config/rules 제외, read-only sandbox, shell/image/apps/다중 에이전트/web 비활성, ChatGPT 로그인 강제. 기존 Claude 실행기·중단·시간 제한과 프로세스 전역 실행 슬롯을 공유한다.
+- **계정 조회**: Claude `auth status --json`, Codex app-server `account/read(refreshToken:false)`. 이메일·구독만 반환하며 키/토큰/자격 증명 파일을 직접 읽지 않는다. API-key-only 로그인을 구독으로 오인하지 않는다. config는 loopback/same-origin·no-store.
+- **화면 인증**: `/api/agent/cli/auth`가 공식 `claude auth login --claudeai` 또는 `codex login --device-auth`를 실행하고 공식 인증 URL/기기 코드만 전달한다. 로그아웃은 공용 CLI 계정에도 영향을 줌을 명시하고 native dialog로 확인한다. 인증 중 채팅 실행은 다른 API 라우트에서도 BUSY로 거부한다.
+- **외부 MCP 구분**: clientInfo.name을 호출 메타데이터로 전달해 헤더에 “최근 MCP 호출 앱”으로 표시한다. 외부 앱의 계정·모델은 MCP가 제공하지 않으므로 외부 앱에서 관리한다.
+- **발견·수정한 결함**: native 로그아웃 확인창의 Esc를 전역 편집 단축키가 가로채는 것을 E2E로 재현했다. 기존 `useOverlayOpenChange`를 재사용해 창이 열린 동안 편집 단축키를 막고 Esc 닫기·취소·확인 후 로그아웃을 모두 검증했다. 좁은 패널의 버튼은 줄바꿈한다. 새 의존성 없음.
+
+### 검증
+
+- `bun test`: **328/328**, 41개 파일. 인증/계정·모델 선택, 실패·취소·시간 초과·동시 실행, API 서버 모델 반영, MCP 호출 앱 식별 포함.
+- `bun run test:e2e`: **24/24**(프로덕션 빌드 포함). 신규 `agent-account` 2개, `agent-selection` 2개. 기존 편집·undo·출력·백업·i18n 회귀 통과. 최종 채팅 화면 스크린샷 확인.
+- `bun run typecheck` 통과. `bunx biome lint src scripts e2e test` 오류 0(기존 경고 16/info 4). `git diff --check` 통과. 테스트용 CLI/서비스 설정 없는 별도 `bun run build`도 성공(`apps/editor/.env.local` 없음).
+- 실제 설치 Claude/Codex 모두 **authenticated + 이메일/구독 메타데이터 제공**을 공식 CLI로 확인했다. 이메일 원문·토큰은 로그에 기록하지 않았다. 실제 모델 호출·계정 로그인/로그아웃은 실행하지 않았다.
+
+### 제한·다음 작업
+
+- **K-028**: 실제 OAuth는 미검증이며 공식 CLI 설치·Codex 기기 인증 허용·Claude 로컬 콜백 환경에 영향을 받는다. 테스트는 모의 CLI/모의 인증을 사용했다. **K-029**: 모델 후보는 권한 목록이 아니고 Codex의 실제 기본 응답 모델 ID 자동 조회는 없다. 실제 유료 API는 K-013대로 미검증이다.
+- 이후 우선순위는 Phase 3 자막·대본 작업 세분화(단어 타임스탬프 → 자막 편집/SRT·VTT → 대본 편집)다. K-001 잔여 E2E와 K-021 오프라인 폰트 빌드는 별도 보완으로 남는다.
+
 ## 2026-12-01 — 편집기 채팅의 Claude CLI(구독) 모드
 
 ### 완료

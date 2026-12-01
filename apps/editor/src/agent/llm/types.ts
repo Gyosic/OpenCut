@@ -44,6 +44,7 @@ export interface ModelTurnRequest {
 	tools: AgentToolSpec[];
 	/** Optional provider override; defaults to the server's configured provider. */
 	provider?: LLMProviderId;
+	model?: string;
 }
 
 export type ModelStopReason =
@@ -73,7 +74,9 @@ export interface AgentConfigResponse {
 	defaultProvider: LLMProviderId | null;
 	providers: ProviderStatus[];
 	/** The local Claude Code CLI can run the chat (subscription, D-018). */
-	cli?: { available: boolean };
+	cli?: Pick<import("../cli/models").CliStatus, "available"> &
+		Partial<import("../cli/models").CliStatus>;
+	codex?: import("../cli/models").CliStatus;
 }
 
 export interface ModelTurnErrorBody {

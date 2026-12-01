@@ -174,8 +174,14 @@ export function createEditorMcpServer({
 			name: request.params.name,
 			args: (request.params.arguments ?? {}) as Record<string, unknown>,
 		});
+		const clientName = server.getClientVersion()?.name?.slice(0, 128);
 		try {
-			return toCallToolResult({ response: await callEditor(bridgeRequest) });
+			return toCallToolResult({
+				response: await callEditor({
+					...bridgeRequest,
+					...(clientName ? { clientName } : {}),
+				}),
+			});
 		} catch (error) {
 			return toCallToolResult({
 				response: {

@@ -52,6 +52,7 @@ describe("useAgentBridgeStore", () => {
 	beforeEach(() =>
 		useAgentBridgeStore.setState({
 			activity: [],
+			lastClientName: null,
 			connectToken: 0,
 			connection: "closed",
 		}),
@@ -68,6 +69,25 @@ describe("useAgentBridgeStore", () => {
 		const { activity } = useAgentBridgeStore.getState();
 		expect(activity).toHaveLength(MAX_ACTIVITY);
 		expect(activity[0].label).toBe(`tool_${MAX_ACTIVITY + 4}`);
+	});
+
+	test("records MCP client identity without guessing it from tool names", () => {
+		const { recordActivity } = useAgentBridgeStore.getState();
+		recordActivity({
+			request: {
+				type: "tool",
+				name: "get_timeline",
+				input: {},
+				clientName: "codex",
+			},
+			result: { ok: true },
+		});
+		expect(useAgentBridgeStore.getState().lastClientName).toBe("codex");
+		recordActivity({
+			request: { type: "tool", name: "get_timeline", input: {} },
+			result: { ok: true },
+		});
+		expect(useAgentBridgeStore.getState().lastClientName).toBe("codex");
 	});
 
 	test("reconnect bumps the connect token", () => {

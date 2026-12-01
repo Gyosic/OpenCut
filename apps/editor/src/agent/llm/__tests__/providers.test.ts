@@ -441,6 +441,39 @@ describe("config and dispatch", () => {
 		for (const key of KEYS) delete process.env[key];
 	};
 
+	test("dispatch applies the requested model to the configured provider", async () => {
+		let body: { model?: string } = {};
+		const server = Bun.serve({
+			port: 0,
+			async fetch(request) {
+				body = (await request.json()) as { model?: string };
+				return Response.json({
+					model: body.model,
+					choices: [{ message: { content: "ok" }, finish_reason: "stop" }],
+				});
+			},
+		});
+		try {
+			const turn = await runModelTurn({
+				request: {
+					messages: [{ role: "user", text: "hi" }],
+					tools: [],
+					model: "selected-model",
+				},
+				settings: {
+					id: "openai-compatible",
+					apiKey: SECRET,
+					model: "default-model",
+					baseURL: server.url.origin,
+				},
+			});
+			expect(body.model).toBe("selected-model");
+			expect(turn.model).toBe("selected-model");
+		} finally {
+			server.stop(true);
+		}
+	});
+
 	test("no env -> no providers, runModelTurn reports NOT_CONFIGURED", async () => {
 		clear();
 		expect(getProviderSettings()).toEqual([]);

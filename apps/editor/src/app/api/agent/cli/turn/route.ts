@@ -1,3 +1,5 @@
+import { buildCodexArgs, parseCodexStreamLine } from "@/agent/cli/codex-cli";
+import { modelIdSchema } from "@/agent/cli/models";
 import { z } from "zod";
 import {
 	buildClaudeArgs,
@@ -6,7 +8,7 @@ import {
 	runClaudeCliTurn,
 } from "@/agent/cli/claude-cli";
 import type { CliChatEvent, CliErrorCode } from "@/agent/cli/protocol";
-import { resolveCliSetup } from "@/agent/cli/server";
+import { cliStatus, resolveCliSetup } from "@/agent/cli/server";
 import {
 	isJsonRequest,
 	isLoopbackSameOriginRequest,
@@ -17,6 +19,8 @@ export const maxDuration = 600;
 
 const bodySchema = z
 	.object({
+		provider: z.enum(["claude", "codex"]).default("claude"),
+		model: modelIdSchema.optional(),
 		message: z.string().trim().min(1).max(20_000),
 		sessionId: z.string().uuid().optional(),
 	})
@@ -53,31 +57,54 @@ export async function POST(request: Request) {
 			400,
 		);
 	}
-	const setup = resolveCliSetup();
+	const setup = resolveCliSetup({ provider: body.provider });
 	if (!setup) {
 		return errorResponse(
 			"CLI_NOT_FOUND",
-			"The claude CLI (and bun) were not found on this computer",
+			`The ${body.provider} CLI (and bun) were not found on this computer`,
 			503,
 		);
 	}
 
+	const status = await cliStatus({ provider: body.provider });
+	if (status.auth === "signed_out")
+		return errorResponse(
+			"CLI_NOT_AUTHENTICATED",
+			"Subscription login required. Run claude auth login or codex login.",
+			401,
+		);
 	const host = request.headers.get("host") ?? "localhost:3000";
-	const args = buildClaudeArgs({
-		mcpConfig: opencutMcpConfig({
-			bunPath: setup.bunPath,
-			scriptPath: setup.scriptPath,
-			editorUrl: `http://${host}`,
-		}),
-		resumeSessionId: body.sessionId,
-		model: process.env.CLAUDE_CLI_MODEL || undefined,
-	});
+	const model =
+		body.model ??
+		(body.provider === "claude"
+			? process.env.CLAUDE_CLI_MODEL
+			: process.env.CODEX_CLI_MODEL) ??
+		undefined;
+	const args =
+		body.provider === "codex"
+			? buildCodexArgs({
+					bunPath: setup.bunPath,
+					scriptPath: setup.scriptPath,
+					editorUrl: `http://${host}`,
+					model,
+					resumeSessionId: body.sessionId,
+				})
+			: buildClaudeArgs({
+					mcpConfig: opencutMcpConfig({
+						bunPath: setup.bunPath,
+						scriptPath: setup.scriptPath,
+						editorUrl: `http://${host}`,
+					}),
+					resumeSessionId: body.sessionId,
+					model,
+				});
 	const events = runClaudeCliTurn({
 		claudePath: setup.claudePath,
 		args,
 		message: body.message,
 		signal: request.signal,
 		cwd: chatWorkingDirectory(),
+		...(body.provider === "codex" ? { parseLine: parseCodexStreamLine } : {}),
 	});
 
 	const encoder = new TextEncoder();

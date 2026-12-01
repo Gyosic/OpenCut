@@ -173,3 +173,17 @@
 - 검증: 단위 테스트와 E2E는 `test/fake-claude.ts`(stream-json을 흉내 내고 실제 브리지로 편집)를 쓴다. 실제 CLI로는 한 번만 확인했다(구독 로그인 실행, opencut 도구가 확인 창 없이 호출됨, 이벤트 스트림 정상).
 - 약관: 사용자가 자기 컴퓨터에서 공식 CLI를 실행하는 방식이며 로그인 정보를 읽거나 복사하지 않는다. 구독 사용 정책은 사용자가 확인한다(K-027).
 - 대안: 구독 OAuth 토큰을 직접 사용(약관 위반 소지, 채택 안 함), Agent SDK(API 키 필요).
+
+
+## D-019. AI 연결·계정·모델 선택은 내장 채팅과 외부 MCP를 구분한다
+
+- 날짜: 2026-12-01 / 상태: 적용 (T2.12)
+- 배경: 기존 헤더의 “연결됨”은 편집기 탭 ↔ 브리지 연결만 뜻했다. 내장 채팅은 API 또는 Claude CLI만 지원했고, 모델은 서버 환경변수로만 지정할 수 있었다. 사용자는 Claude/Codex 선택, 구독 로그인·연결 해제, 연결 계정 확인을 요청했다.
+- 내장 채팅: Claude CLI / Codex CLI / 설정된 API provider를 선택한다. 모델은 기본값, Claude의 안정적인 별칭(sonnet/opus/haiku), 서버의 후보 목록, 사용자 입력 ID 중 고른다. API의 provider/model은 요청에, CLI 모델은 `--model`에 전달한다. 지원 모델의 권한은 호출한 서비스가 최종 검증한다. Codex의 계정별 모델 목록 자동 조회는 하지 않는다.
+- 선택과 대화는 메모리에만 있다. 연결·모델 변경이나 성공한 로그인·로그아웃 시 새 대화를 시작하고 CLI session ID와 provider 고유 응답을 버린다. 기존 프로젝트 편집은 유지한다. 인증 취소·실패는 대화를 비우지 않는다.
+- Codex 채팅: 공식 `codex exec --json` / `exec resume`를 사용한다. `--ignore-user-config --ignore-rules`, 빈 작업 폴더, read-only sandbox, approval never, shell/view_image/apps/multi_agent/web_search 비활성, 프로젝트 지침 로드 비활성, opencut MCP만 지정한다. 사용자 키 환경변수는 제거한다. Claude와 실행 슬롯·중단·시간 제한을 공유한다. 설치 CLI 버전은 해당 플래그를 지원해야 한다.
+- 계정 조회: Claude `auth status --json`의 이메일·구독 종류와 Codex app-server의 `initialize → initialized → account/read(refreshToken:false)`의 이메일·planType만 반환한다. 자격 증명 파일이나 토큰을 직접 읽지 않는다. 키 기반 로그인은 구독 로그인으로 표시하지 않는다. 조회 실패는 unknown으로 표시한다. `/config`는 loopback/same-origin 및 no-store다.
+- 화면 로그인: `/api/agent/cli/auth`가 `claude auth login --claudeai` 또는 `codex login --device-auth`를 실행한다. 공식 HTTPS 인증 URL과 기기 코드만 NDJSON으로 전달하고 원문 stdout/stderr는 노출하지 않는다. 인증은 공식 페이지에서 완료하며 CLI가 자신의 인증 저장소를 관리한다. 5분 제한·취소·동시 실행 거부를 둔다. 외부 모델 턴을 시작하지 않는다.
+- 연결 해제는 실제 공식 CLI `auth logout`/`logout`이다. 공용 CLI 계정이라 다른 세션에 영향을 줄 수 있음을 native dialog에서 명시하고 확인 후 실행한다. 기존 `useOverlayOpenChange`로 편집 단축키를 막아 Esc 닫기를 보장한다. 브라우저 기본 focus/inert 동작을 사용한다.
+- 외부 MCP: initialize의 clientInfo.name을 호출 메타데이터로 전달해 헤더에 “최근 MCP 호출 앱”을 표시한다. 이는 현재 로그인·활성 연결의 증명이 아니다. MCP는 외부 앱의 모델·계정을 전달하지 않으므로 외부 앱에서 선택/확인한다.
+- 참조: [Codex 비대화형 실행](https://developers.openai.com/codex/noninteractive/), [설정](https://developers.openai.com/codex/config-reference/), [인증](https://developers.openai.com/codex/auth/), [app-server 계정 RPC](https://developers.openai.com/codex/app-server/), [Claude CLI](https://code.claude.com/docs/en/cli-reference).

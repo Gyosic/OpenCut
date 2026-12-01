@@ -47,13 +47,14 @@ function formatTime({ at, locale }: { at: number; locale: Locale }): string {
 export function AgentStatusPopover() {
 	const { t, locale } = useI18n();
 	const connection = useAgentBridgeStore((state) => state.connection);
+	const lastClientName = useAgentBridgeStore((state) => state.lastClientName);
 	const activity = useAgentBridgeStore((state) => state.activity);
 	const reconnect = useAgentBridgeStore((state) => state.reconnect);
 	const [config, setConfig] = useState<AgentConfigResponse | null>(null);
 	const draftPlans = useDraftPlanCount();
 
 	const onOpenChange = (open: boolean) => {
-		if (!open || config) return;
+		if (!open) return;
 		fetch("/api/agent/config")
 			.then((response) => response.json() as Promise<AgentConfigResponse>)
 			.then(setConfig)
@@ -111,6 +112,30 @@ export function AgentStatusPopover() {
 					)}
 				</section>
 
+				<section className="border-b p-3 text-xs">
+					<p data-testid="agent-last-client">
+						{t("chatLastClient", {
+							name: lastClientName ?? t("chatUnknownClient"),
+						})}
+					</p>
+					<p className="text-muted-foreground mt-1">
+						{t("chatExternalModelHint")}
+					</p>
+					{config && (
+						<p className="mt-2 break-all">
+							{[
+								config.cli?.available
+									? `Claude CLI · ${config.cli.account?.email ?? ""} · ${t(config.cli.auth === "authenticated" ? "chatAuthenticated" : "chatAuthUnknown")}`
+									: null,
+								config.codex?.available
+									? `Codex CLI · ${config.codex.account?.email ?? ""} · ${t(config.codex.auth === "authenticated" ? "chatAuthenticated" : "chatAuthUnknown")}`
+									: null,
+							]
+								.filter(Boolean)
+								.join(" / ")}
+						</p>
+					)}
+				</section>
 				<EditPlansSection />
 
 				<section className="border-b p-3">

@@ -122,8 +122,8 @@
 
 | 기능 | 상태 | 비고 |
 |---|---|---|
-| 대화형 편집, 채팅 UI | PARTIAL | 자산 패널 "AI 채팅" 탭: API 키 모드(브라우저 에이전트 루프, T2.7/T2.8)와 Claude CLI 구독 모드(D-018, 가짜 CLI로 E2E 2개, 실제 CLI 짧은 확인 1회). 단위 22개, E2E `agent-chat.e2e.ts` 3개(모의 모델로 실제 편집기·undo·중지 검증). **실제 Anthropic/OpenAI 응답은 UNVERIFIED**(K-013). 구독형 앱은 MCP로 같은 편집 가능 |
-| AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
+| 대화형 편집, 채팅 UI | PARTIAL | API 키 모드(T2.7/T2.8)와 Claude/Codex CLI 구독 모드(T2.12/D-019). `agent-chat`, `agent-chat-cli`, `agent-selection` E2E로 모의 모델/CLI → 실제 브리지·레지스트리 편집·undo·중지·resume 검증. 실제 Claude CLI의 기존 짧은 확인 1회 외 실제 모델 응답은 미검증(K-013/K-028). 계정 조회는 실제 양쪽 CLI로 확인 |
+| AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(브리지 상태, 최근 MCP 호출 앱, 로컬 CLI 계정, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
 | 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
@@ -139,7 +139,7 @@
 | 한국어 UI | IMPLEMENTED | `src/i18n/` ko/en, 한국어 기본, 언어 선택·저장. 셸(T1.4)과 속성·자산 패널, 타임라인 도구 모음·메뉴, 온보딩·프로젝트·단축키·저장소 대화상자, 글꼴/색 선택기, 프로젝트 목록(날짜 로캘 포함), 매니저 토스트(T1.8). 카탈로그 단위 테스트, E2E `i18n.e2e.ts` 4개. 효과/그래픽 파라미터 이름 등 남은 영어는 K-009 |
 | AI 채팅 패널·편집 계획·영속 대화 이력 | PARTIAL | 채팅 패널(T2.8), 세션 대화 기록, 편집 계획(T2.9: 시험 실행 미리보기·적용·되돌리기·헤더 검토 UI, 단위 9·E2E 2) 구현. 대화·계획 영속 저장(K-024, K-026)과 타임라인 위 변경 구간 강조는 미구현 |
 | 내보내기 화면 | PARTIAL | `export-playback.e2e.ts`: 트림 후 MP4/H.264(오디오 제외), WebM/VP9+Opus(오디오 포함) 실제 다운로드, 길이·해상도·코덱·프레임 디코딩·오디오 신호 검증. 품질 4단계. 해상도·FPS·비트레이트·MOV 선택과 MP4 오디오 포함은 미검증/미지원(K-012) |
-| 모델·API 설정 화면 | MISSING | |
+| 모델·AI 연결·계정 설정 화면 | PARTIAL | T2.12/D-019: Claude/Codex/API 연결·모델 선택, 공식 CLI 구독 로그인·연결 해제, 이메일·구독 정보. `agent-account`/`agent-selection` E2E 4개·모의 CLI 통과, 실제 양쪽 CLI 계정 조회 확인. 실제 OAuth 로그인/로그아웃은 미검증(K-028), 모델 권한 목록 자동 조회 없음(K-029). 키 입력은 서버 `.env.local` 유지 |
 
 ## 9. 처리·성능
 

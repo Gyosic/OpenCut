@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { EditorCore } from "@/core";
 import { createDefaultAgentToolRegistry } from "@/agent";
 import { useAgentBridgeStore } from "@/agent/bridge/bridge-store";
-import type { AgentMessage } from "../llm/types";
+import type { AgentMessage, LLMProviderId } from "../llm/types";
 import type { CliChatEvent } from "../cli/protocol";
 import { OPENCUT_TOOL_PREFIX } from "../cli/protocol";
 import toolDefinitions from "../mcp/tool-definitions.generated.json";
@@ -44,7 +44,7 @@ export type ChatEntry =
  * - "cli": the user's logged-in Claude Code CLI, i.e. their subscription,
  *   editing through the MCP bridge (D-018).
  */
-export type ChatMode = "api" | "cli";
+export type ChatMode = "api" | "cli" | "codex";
 
 const READ_TOOLS = new Set(
 	(toolDefinitions as Array<{ name: string; kind: string }>)
@@ -67,6 +67,14 @@ interface AgentChatState {
 	running: boolean;
 	controller: AbortController | null;
 	mode: ChatMode;
+	provider?: LLMProviderId;
+	model: string;
+	actualModel: string | null;
+	setSelection: (selection: {
+		mode: ChatMode;
+		provider?: LLMProviderId;
+		model: string;
+	}) => void;
 	/** CLI mode: the CLI session to resume, so the conversation continues. */
 	cliSessionId: string | null;
 	/** Injected in tests; defaults to the local server proxy. */
@@ -103,12 +111,26 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 		callModel: createHttpModelCaller(),
 		mode: "api",
 		cliSessionId: null,
+		model: "",
+		actualModel: null,
+		setSelection: (selection) => {
+			const state = get();
+			if (
+				state.running ||
+				(state.mode === selection.mode &&
+					state.provider === selection.provider &&
+					state.model === selection.model)
+			)
+				return;
+			state.reset();
+			set({ ...selection, provider: selection.provider });
+		},
 		fetchImpl: (input, init) => fetch(input, init),
 
 		setMode: (mode) => {
-			if (mode === get().mode) return;
+			if (get().running || mode === get().mode) return;
 			get().reset();
-			set({ mode });
+			set({ mode, model: "", provider: undefined });
 		},
 
 		send: async (rawText) => {
@@ -117,7 +139,7 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			const controller = new AbortController();
 			set({ running: true, controller });
 			append({ kind: "user", text });
-			if (get().mode === "cli") {
+			if (get().mode !== "api") {
 				await sendViaCli({ text, controller });
 				return;
 			}
@@ -126,7 +148,18 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			const result = await runAgent({
 				editor,
 				registry,
-				callModel: get().callModel,
+				callModel: async (request) => {
+					const caller =
+						get().provider || get().model
+							? createHttpModelCaller({
+									provider: get().provider,
+									model: get().model || undefined,
+								})
+							: get().callModel;
+					const turn = await caller(request);
+					if (get().controller === controller) set({ actualModel: turn.model });
+					return turn;
+				},
 				history: trimHistory({
 					messages: get().messages,
 					maxMessages: MAX_HISTORY_MESSAGES,
@@ -178,6 +211,7 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 				running: false,
 				controller: null,
 				cliSessionId: null,
+				actualModel: null,
 			});
 		},
 	};
@@ -208,7 +242,10 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			if (!current()) return;
 			switch (event.type) {
 				case "session":
-					set({ cliSessionId: event.sessionId });
+					set({
+						cliSessionId: event.sessionId,
+						actualModel: event.model ?? null,
+					});
 					return;
 				case "text":
 					append({ kind: "assistant", text: event.text });
@@ -275,6 +312,8 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({
 					message: text,
+					...(get().mode === "codex" ? { provider: "codex" } : {}),
+					...(get().model ? { model: get().model } : {}),
 					...(get().cliSessionId ? { sessionId: get().cliSessionId } : {}),
 				}),
 				signal: controller.signal,
