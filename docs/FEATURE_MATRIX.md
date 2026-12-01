@@ -121,10 +121,11 @@
 | 기능 | 상태 | 비고 |
 |---|---|---|
 | 대화형 편집, 채팅 UI | MISSING | Phase 2 |
-| 통합 편집 명령 API | PARTIAL | Command 체계는 있음. 도구 스키마·검증·트랜잭션 계층이 없음 |
-| 트랜잭션·롤백 | MISSING | `BatchCommand`는 부분 실패 시 롤백하지 않음 |
-| 프로젝트 revision·충돌 검증 | MISSING | |
-| Provider 추상화(LLM/Vision/STT/TTS/Detect) | MISSING | |
+| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
+| 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
+| 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
+| LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·UI 미구현(T2.7, T2.8) |
+| Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
 | MCP | MISSING | |
 
 ## 6. UI

@@ -22,8 +22,8 @@
 | T2.3 | 도구 레지스트리·스키마·검증·실행기 | done | T2.1 | `src/agent/` |
 | T2.4 | 조회 도구 5종 | done | T2.3 | |
 | T2.5 | 편집 도구 1차(분할, 구간 삭제, 요소 삭제, 이동, 배속, 트랙, 텍스트, 볼륨, undo/redo) | done | T2.3 | |
-| T2.6 | LLM Provider 인터페이스 + Anthropic + OpenAI 호환 + 서버 프록시 | doing | T2.3 | D-010 |
-| T2.7 | 에이전트 루프(반복 호출, 취소, 진행률) | todo | T2.6 | |
+| T2.6 | LLM Provider 인터페이스 + Anthropic + OpenAI 호환 + 서버 프록시 | done | T2.3 | D-010, D-011 |
+| T2.7 | 에이전트 루프(반복 호출, 취소, 진행률) | doing | T2.6 | D-011 |
 | T2.8 | AI 채팅 패널 UI + 작업 이력 | todo | T2.7 | |
 | T2.9 | 편집 계획(create/preview/apply/rollback) | todo | T2.5 | |
 | T2.10 | 모델·API 설정 화면 | todo | T2.6 | |

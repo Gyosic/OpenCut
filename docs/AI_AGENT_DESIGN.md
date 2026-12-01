@@ -20,7 +20,7 @@
 | 구성 요소 | 상태 | 위치 |
 |---|---|---|
 | 도구 레지스트리, 검증, 트랜잭션, revision | **구현됨** | `apps/editor/src/agent/` |
-| LLM Provider 인터페이스와 구현 | 예정 (T2.6) | `apps/editor/src/agent/providers/`, `src/app/api/agent/` |
+| LLM Provider 인터페이스와 구현 | **구현됨** (T2.6, 실제 API 미검증) | `apps/editor/src/agent/llm/`, `src/app/api/agent/` |
 | 에이전트 루프 (반복, 취소, 진행률) | 예정 (T2.7) | `apps/editor/src/agent/runner.ts` |
 | AI 패널 UI | 예정 (T2.8) | `apps/editor/src/components/editor/panels/agent/` |
 | 편집 계획 | 예정 (T2.9) | `apps/editor/src/agent/plan.ts` |
@@ -42,29 +42,32 @@
 | 편집 계획 미리보기, 사용자 확인 | 파괴적 도구(삭제·구간 제거)가 일정 규모를 넘으면 계획 모드로 전환 | 예정 |
 | 작업 로그 | 요청, 도구 호출, 결과, revision 기록 (API 키 제외) | 예정 |
 
-## 4. Provider 추상화 (예정, T2.6)
+## 4. LLM Provider (T2.6 구현, D-011)
 
-모달리티마다 인터페이스를 따로 두고 서로 교체할 수 있게 한다.
+요청 하나가 모델 턴 하나다. 루프와 도구 실행은 브라우저가 맡는다(D-005).
 
-```ts
-interface LLMProvider {
-  id: string;                       // "anthropic" | "openai-compatible" | "gemini" ...
-  chat(req: {
-    system: string;
-    messages: AgentMessage[];
-    tools: AgentToolDefinition[];   // registry.definitions()
-    signal?: AbortSignal;
-  }): AsyncIterable<AgentStreamEvent>; // text delta | tool_use | stop
-}
-interface STTProvider { transcribe(audio, opts): Promise<Transcript> }   // 기존 Whisper 워커를 1순위로 래핑
-interface TTSProvider { synthesize(text, voice, opts): Promise<AudioBuffer> }
-interface VisionProvider { describeFrames(frames, prompt): Promise<...> }
-interface DetectionProvider { detect(frame, classes): Promise<Box[]> }
+```
+브라우저 AgentRunner (T2.7)                     로컬 Next 서버
+  messages + registry.definitions()  ──POST /api/agent/turn──►  zod 검증, same-origin 검사
+                                                               runModelTurn → anthropic | openai-compatible
+  ◄──────── { text, toolCalls, stopReason, native } ───────────
+  toolCalls → registry.execute (zod 재검증) → tool_results 추가 → 다시 POST
 ```
 
-- LLM 1차 구현: Anthropic Messages API, OpenAI 호환 Chat Completions. 후자 하나로 OpenAI, Ollama, LM Studio, vLLM을 지원한다.
-- 키 관리: 서버 측 로컬 설정 파일 또는 env에 둔다(D-005). 클라이언트는 provider ID와 모델명만 안다. 로그에 키를 남기지 않는다.
-- Provider가 설정되지 않으면 AI 패널에 설정 안내만 표시하고 편집기의 나머지 기능은 영향받지 않는다.
+- 공용 타입: `src/agent/llm/types.ts` (`AgentMessage`, `ModelTurn`, `AgentToolSpec`). SDK를 import하지 않으므로 클라이언트에서 써도 된다.
+- 서버 전용: `src/agent/llm/server/` (config, provider, anthropic, openai-compatible, guard, system-prompt).
+- **Anthropic** (`@anthropic-ai/sdk` 1.15.0):
+  - 설정: `claude-opus-5-5`가 기본이고, `ANTHROPIC_MODEL`과 `ANTHROPIC_EFFORT`(기본 high)로 바꾼다.
+  - 요청: 스트리밍 요청 후 `finalMessage()`로 받는다. 도구에는 `eager_input_streaming`을 켠다.
+  - 캐시: `cache_control` 자동 캐시. 시스템 프롬프트와 도구 목록은 고정이다.
+  - 거절 폴백: 지원 모델에서는 `fallbacks: "default"`를 보낸다.
+  - 응답 원본: 어시스턴트 응답 원본(`native`)을 다음 요청에 그대로 되돌려 보낸다. thinking/fallback 블록 보존용이다.
+- **OpenAI 호환**: `fetch`로 `{OPENAI_BASE_URL}/chat/completions`를 호출한다. 비스트리밍, `tool_choice: "auto"`. 인자 JSON을 파싱하지 못하면 원문을 넘겨 브라우저 zod 검증이 INVALID_INPUT으로 보고하게 한다.
+- **입력 검증**: 스트리밍 도구 입력은 서버가 검증하지 않을 수 있다. 그래서 모든 도구 호출은 브라우저 레지스트리의 zod 스키마로 실행 전에 검증한다. `stopReason`이 `max_tokens`나 `refusal`이면 그 턴의 도구를 실행하지 않는다(T2.7 러너 규칙).
+- **키**: `apps/editor/.env.local`에만 둔다(`.env.example` 참고). `/api/agent/config`는 provider ID와 모델명만 반환한다. 오류 메시지와 로그에 키를 넣지 않는다(테스트로 확인).
+- **보호**: `/api/agent/turn`은 `content-type: application/json`과 같은 Origin만 받는다. 다른 사이트가 로컬 서버를 통해 사용자의 키를 쓰지 못하게 하기 위해서다.
+- 미설정: config는 `available:false`를, turn은 503 `NOT_CONFIGURED`를 반환한다. 편집기의 나머지 기능은 영향받지 않는다.
+- Vision/STT/TTS/Detect provider 인터페이스는 해당 Phase에서 추가한다.
 
 ## 5. 도구 로드맵
 

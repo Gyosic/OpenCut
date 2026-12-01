@@ -14,3 +14,5 @@
 | K-010 | `BatchCommand`는 부분 실패 시 롤백하지 않음 (classic) | 기존 UI 경로 한정 | AI 경로는 `AgentTransactionCommand` 사용. 기존 사용처 점검 필요 |
 | K-011 | rewrite 스캐폴드(`apps/web`, `apps/desktop`)는 미사용이지만 CI(`moon ci`) 대상이고, 이 환경에는 Rust 툴체인이 없어 데스크톱 빌드 미검증 | CI 시간 증가 | 업스트림 병합 정책 결정 시 정리 |
 | K-012 | 내보내기 옵션이 mp4/webm과 품질 4단계뿐 (해상도, FPS, 코덱, 비트레이트, MOV 없음) | §9 요구 미충족 | Phase 1~6 |
+| K-013 | LLM provider는 모의 서버로만 검증했고 실제 Anthropic/OpenAI API 호출은 하지 않음(키 미설정, 유료 호출은 사용자 승인 필요) | 실제 응답 형식·오류 차이 미확인 | 사용자가 `.env.local`에 키를 넣은 뒤 T2.7 러너로 수동 확인 |
+| K-014 | `@anthropic-ai/sdk` 1.x는 API 키를 `Authorization: Bearer`로 보낸다(`x-api-key` 아님). 프록시나 게이트웨이를 끼울 경우 헤더 처리 확인 필요 | 없음(공식 엔드포인트) | 참고 |
