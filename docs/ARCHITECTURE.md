@@ -71,3 +71,5 @@ Chromium 브라우저 — apps/editor
 - T3.1/D-021: `transcription/generate.ts`가 프로젝트·씬·revision과 타임라인을 스냅샷으로 고정하고 믹싱 오디오를 16kHz로 준비한다. 로컬 Worker에서 timestamped Whisper의 단어 시간을 받아 자막을 묶는다. 각 비동기 단계 후 취소·revision을 검사하고, 마지막에만 기존 `AgentTransactionCommand`로 트랙과 요소를 원자적으로 추가한다. 서비스는 동시 인식 1개와 모델 재사용을 관리하며 취소/실패 시 Worker를 종료한다.
 
 - T3.2/D-022: `subtitles/components/track-editor.tsx`는 선택한 TextTrack을 표시한다. `subtitles/edit.ts`가 입력을 검증한 뒤 기존 TimelineManager의 Command 경로로 내용/시간을 바꾼다. `vtt.ts`/`serialize.ts`는 DOM 없이 파일 교환을 수행하며 프로젝트 스키마를 바꾸지 않는다.
+
+- T3.3/D-023: `transcription/source.ts`는 파일 SHA-256과 모델/언어/인식 버전으로 프로젝트별 IndexedDB 파생 캐시를 검증·재사용한다. `source-mapping.ts`는 소스 단어와 각 클립의 트림·배속 교집합을 계산하며 원본 인식과 타임라인 편집을 분리한다. 자막 패널의 SourceTranscriptPanel에서 분석/불러오기·재분석·단어 시간 확인·현재 매핑 자막 생성을 제공한다.

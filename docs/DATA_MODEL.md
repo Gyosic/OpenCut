@@ -56,7 +56,13 @@ TProject
 
 ## T3.1 전사 런타임 데이터
 
-현재 `TranscriptionResult.words`는 `{ text, start, end }[]`이며 혼합 타임라인 오디오의 초 단위 좌표다. 단어 데이터는 메모리에만 있고 생성한 자막은 기존 TextElement로 저장된다. 저장 스키마는 v28 그대로다. 아래의 소스별 전사 저장/캐시는 T3.3 설계이며 아직 구현되지 않았다.
+현재 `TranscriptionResult.words`는 `{ text, start, end }[]`이며 혼합 타임라인 오디오의 초 단위 좌표다. 단어 데이터는 메모리에만 있고 생성한 자막은 기존 TextElement로 저장된다. 저장 스키마는 v28 그대로다. T3.3은 아래 별도 파생 저장소를 추가했다.
+
+## T3.3 소스 전사 파생 저장소
+
+`SourceTranscript`는 프로젝트별 IndexedDB `video-editor-transcripts-<projectId>` / `transcripts` v1에 저장한다. `{ id, version:1, projectId, mediaId, mediaHash, modelId, model, modelVersion, language, duration, text, words:[{text,start,end}], createdAt }`이며 시간은 소스 초다. `language`는 요청 언어(auto 포함)이며 실제 감지 언어를 꾸며내지 않는다. 키는 미디어 ID·SHA-256·모델·파이프라인 버전·언어다. 새 파일 객체/새로고침에서도 내용 해시가 같으면 재사용한다. zod 검증 실패/구버전은 miss로 처리한다.
+
+프로젝트/백업 스키마는 바뀌지 않는다. 전사 캐시는 `.opencut`에 포함되지 않으며 복원 후 재분석한다. 삭제한 프로젝트의 캐시는 비우고 제거한 미디어의 이전 캐시는 프로젝트 삭제까지 남을 수 있다. 아래 `project.analysis.*`는 여전히 향후 통합 저장 설계이며 현재 구현 위치가 아니다.
 
 ## 2. 추가 예정 데이터 (설계)
 

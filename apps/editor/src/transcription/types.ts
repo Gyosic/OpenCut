@@ -8,7 +8,7 @@ export interface TranscriptionSegment {
 	end: number;
 }
 
-/** Word boundaries emitted by the recognition model, in timeline-audio seconds. */
+/** Word boundaries in seconds of the input audio (source or mixed timeline). */
 export type TranscriptionWord = TranscriptionSegment;
 
 export interface TranscriptionResult {

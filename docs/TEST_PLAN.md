@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 46개 파일, 351개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
+| Unit | bun test | 47개 파일, 356개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **30개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **32개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -86,3 +86,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `subtitles/__tests__/interchange.test.ts` 7개: BOM/CRLF·한글·여러 줄·VTT 식별자/NOTE/스타일, 잘못된 cue·헤더, SRT/VTT 왕복·리터럴 태그·반올림 경계·최소 duration, 트랙별 출력·숨김 요소 제외, Command 내용/시간 변경·잘못된 입력·no-op·undo/redo.
 - `e2e/subtitles.e2e.ts` 2개: VTT 가져오기 → 내용/시간 수정 → undo/redo → 실제 SRT/VTT 다운로드 → 삭제/undo → 저장/재열기. 잘못된 VTT/역전 시간은 상태를 보존하며 오류 필드로 포커스를 이동한다. 자막 입력 중 S 단축키가 편집을 실행하지 않고, 다른 텍스트 트랙은 출력에 포함하지 않는다.
 - 전체 351 단위·통합 / 30 브라우저 테스트 통과(2026-12-01). VTT 고급 스타일·위치 왕복, 대량 자막 성능은 K-032.
+
+## 소스 전사·캐시·시간 매핑 검증 (T3.3)
+
+- `transcription/__tests__/source.test.ts` 5개: 같은 바이트의 새 File에서도 캐시 적중·디코딩/인식 생략, 파일 내용/모델/언어/force에 따른 무효화, 손상/구버전 레코드 재분석, 취소/잘못된 출력 저장 금지. 트림·배속·반복·부분 단어·음소거/원음 분리 매핑, 현재 매핑 자막 삽입/undo/redo·다른 프로젝트 결과 거부.
+- `e2e/transcription.e2e.ts`의 소스 전사 2개: 실제 WAV 디코딩/다운믹스와 모의 모델로 IndexedDB 저장 → 2배속 시간 매핑 → 자막 생성/undo → 새로고침 → 캐시 적중 시 Worker 초기화 0회 → 강제 재분석. 취소·재시도는 자막을 추가하지 않으며 음성 믹스 생성과 동시 실행을 막는다.
+- 브라우저가 처음 기대한 자막 수와 달리 2배속의 짧아진 휴지를 같은 자막으로 묶는 것을 확인했다. 이는 0.8초 분할 정책에 맞으므로 테스트의 개수 기대값을 수정하고 전사 E2E 4개를 다시 통과했다. 시간 경계는 0.10–1.15초로 확인했다.

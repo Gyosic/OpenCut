@@ -23,6 +23,7 @@ import {
 } from "@/services/storage/migrations";
 import type { Bookmark, SceneTracks, TScene } from "@/timeline";
 import { roundMediaTime } from "@/wasm";
+import { sourceTranscriptCache } from "@/transcription/source";
 
 function normalizeBookmarks({ raw }: { raw: unknown }): Bookmark[] {
 	if (!Array.isArray(raw)) return [];
@@ -279,6 +280,13 @@ class StorageService {
 
 	async deleteProject({ id }: { id: string }): Promise<void> {
 		await this.projectsAdapter.remove(id);
+		await sourceTranscriptCache({ projectId: id })
+			.clear()
+			.catch(() => {
+				console.warn(
+					"Failed to clear derived transcript cache for deleted project",
+				);
+			});
 	}
 
 	async saveMediaAsset({

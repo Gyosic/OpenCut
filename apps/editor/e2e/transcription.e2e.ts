@@ -1,5 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
-import { bridgeTool, fixture, getTracks, openNewProject } from "./helpers";
+import {
+	bridgeTool,
+	fixture,
+	getTracks,
+	openNewProject,
+	projectIdFromUrl,
+	waitForBridge,
+} from "./helpers";
 
 async function mockRecognition({
 	page,
@@ -48,7 +55,10 @@ async function mockRecognition({
 					state.terminated++;
 				}
 			}
-			window.Worker = function MockWorker(url: string | URL, options?: WorkerOptions) {
+			window.Worker = function MockWorker(
+				url: string | URL,
+				options?: WorkerOptions,
+			) {
 				return options?.name === "opencut-transcription"
 					? new RecognitionWorker()
 					: new NativeWorker(url, options);
@@ -156,4 +166,132 @@ test("cancel and edits during recognition cannot apply outdated captions", async
 		),
 	).toBeVisible();
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
+});
+
+test("source transcripts persist across reload and map cached words to retimed clips", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page });
+	await prepare({ page, request });
+	const projectId = projectIdFromUrl({ page });
+	await page
+		.getByRole("combobox", { name: "Speech recognition model" })
+		.selectOption("whisper-tiny");
+	await page.getByText("Source transcript and cache", { exact: true }).click();
+	await page
+		.getByLabel("Original media to analyze")
+		.selectOption({ label: "tone-3s.wav" });
+	await page
+		.getByRole("button", { name: "Analyze or load transcript", exact: true })
+		.click();
+	await expect(
+		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
+	).toBeVisible();
+	const clip = (await getTracks({ request })).find(
+		(track) => track.role === "audio",
+	)?.clips[0];
+	if (!clip) throw new Error("Audio clip missing");
+	expect(
+		(
+			await bridgeTool({
+				request,
+				name: "set_clip_speed",
+				input: { clipId: clip.id, rate: 2 },
+			})
+		).ok,
+	).toBe(true);
+	await page
+		.getByRole("button", {
+			name: "Generate captions from source transcript",
+			exact: true,
+		})
+		.click();
+	const captions = (await getTracks({ request }))
+		.filter((track) => track.type === "text")
+		.flatMap((track) => track.clips);
+	expect(captions.map((clip) => [clip.start, clip.end])).toEqual([
+		[0.1, 1.15],
+	]);
+	await bridgeTool({ request, name: "undo" });
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
+	await page.waitForTimeout(1200);
+	await page.reload();
+	await waitForBridge({ request, projectId });
+	await page.getByRole("button", { name: "Captions", exact: true }).click();
+	await page
+		.getByRole("combobox", { name: "Speech recognition model" })
+		.selectOption("whisper-tiny");
+	await page.getByText("Source transcript and cache", { exact: true }).click();
+	await page
+		.getByLabel("Original media to analyze")
+		.selectOption({ label: "tone-3s.wav" });
+	await page
+		.getByRole("button", { name: "Analyze or load transcript", exact: true })
+		.click();
+	await expect(
+		page.getByText("Loaded saved transcript: 3 words", { exact: true }),
+	).toBeVisible();
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { __stt: { models: string[] } }).__stt.models,
+		),
+	).toEqual([]);
+	await page
+		.getByRole("button", { name: "Analyze again", exact: true })
+		.click();
+	await expect(
+		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
+	).toBeVisible();
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { __stt: { models: string[] } }).__stt.models,
+		),
+	).toEqual(["onnx-community/whisper-tiny_timestamped"]);
+	await page.screenshot({
+		path: test.info().outputPath("source-transcript.png"),
+	});
+});
+
+test("cancelling source recognition saves no transcript or captions and permits retry", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page, hold: true });
+	await prepare({ page, request });
+	await page.getByText("Source transcript and cache", { exact: true }).click();
+	await page
+		.getByLabel("Original media to analyze")
+		.selectOption({ label: "tone-3s.wav" });
+	await page
+		.getByRole("button", { name: "Analyze or load transcript", exact: true })
+		.click();
+	await expect(
+		page.getByRole("status").filter({ hasText: "Recognizing word timings…" }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "Generate speech captions", exact: true }),
+	).toBeDisabled();
+	await page
+		.getByRole("button", { name: "Cancel caption generation", exact: true })
+		.click();
+	await expect(
+		page.getByRole("button", {
+			name: "Analyze or load transcript",
+			exact: true,
+		}),
+	).toBeEnabled();
+	await expect(
+		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
+	).toHaveCount(0);
+	await page.evaluate(() => {
+		(window as unknown as { __stt: { hold: boolean } }).__stt.hold = false;
+	});
+	await page
+		.getByRole("button", { name: "Analyze or load transcript", exact: true })
+		.click();
+	await expect(
+		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
+	).toBeVisible();
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
 });

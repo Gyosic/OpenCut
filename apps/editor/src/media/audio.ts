@@ -20,10 +20,7 @@ import { mediaSupportsAudio } from "@/media/media-utils";
 import { getSourceTimeAtClipTime, renderRetimedBuffer } from "@/retime";
 import { Input, ALL_FORMATS, BlobSource, AudioBufferSink } from "mediabunny";
 import { TICKS_PER_SECOND } from "@/wasm";
-import {
-	computeRmsBuckets,
-	type SampleBucket,
-} from "@/media/waveform-summary";
+import { computeRmsBuckets, type SampleBucket } from "@/media/waveform-summary";
 
 const MAX_AUDIO_CHANNELS = 2;
 const EXPORT_SAMPLE_RATE = 44100;
@@ -56,6 +53,37 @@ export function createAudioContext({
 export interface DecodedAudio {
 	samples: Float32Array;
 	sampleRate: number;
+}
+
+/** Decode the original asset, independently of clip trims, gain or retiming. */
+export async function decodeSourceAudio({
+	asset,
+	sampleRate,
+}: {
+	asset: MediaAsset;
+	sampleRate: number;
+}): Promise<DecodedAudio> {
+	const context = createAudioContext({ sampleRate });
+	try {
+		const buffer = await resolveAudioBufferForAsset({
+			asset,
+			audioContext: context,
+		});
+		if (!buffer) throw new Error("No decodable source audio");
+		const offline = new OfflineAudioContext(
+			1,
+			buffer.length,
+			buffer.sampleRate,
+		);
+		const source = offline.createBufferSource();
+		source.buffer = buffer;
+		source.connect(offline.destination);
+		source.start();
+		const mono = await offline.startRendering();
+		return { samples: mono.getChannelData(0), sampleRate: mono.sampleRate };
+	} finally {
+		await context.close();
+	}
 }
 
 export async function decodeAudioToFloat32({

@@ -3,6 +3,22 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	sourceTranscript: "소스 대본과 캐시",
+	sourceTranscriptHint:
+		"원본 음성을 이 기기에서 분석하고 저장합니다. 자르기·배속 후에도 재사용합니다. 백업 파일에는 포함되지 않습니다.",
+	sourceMedia: "분석할 원본 미디어",
+	sourceSelect: "미디어 선택",
+	sourceAnalyze: "대본 분석·불러오기",
+	sourceReanalyze: "다시 분석",
+	sourceCached: "저장된 대본을 불러왔습니다. 단어 {count}개",
+	sourceStored: "대본을 이 기기에 저장했습니다. 단어 {count}개",
+	sourceMapped:
+		"현재 타임라인의 발화 {count}개에 대응합니다. 음소거된 클립은 제외합니다.",
+	sourceGenerate: "소스 대본에서 자막 생성",
+	sourceWords: "원본 단어별 시간",
+	sourceTruncated:
+		"처음 500단어만 표시합니다. 자막 생성에는 전체 대본을 사용합니다.",
+
 	subtitleEditor: "자막 편집",
 	subtitleTrack: "자막으로 편집할 텍스트 트랙",
 	subtitleSelectTrack: "트랙 선택",
@@ -343,6 +359,22 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	sourceTranscript: "Source transcript and cache",
+	sourceTranscriptHint:
+		"Analyze and save original speech on this device. Reuse it after trims and speed changes. Transcripts are excluded from backup files.",
+	sourceMedia: "Original media to analyze",
+	sourceSelect: "Select media",
+	sourceAnalyze: "Analyze or load transcript",
+	sourceReanalyze: "Analyze again",
+	sourceCached: "Loaded saved transcript: {count} words",
+	sourceStored: "Saved transcript on this device: {count} words",
+	sourceMapped:
+		"Matches {count} word occurrences on the current timeline. Muted clips are excluded.",
+	sourceGenerate: "Generate captions from source transcript",
+	sourceWords: "Original word timings",
+	sourceTruncated:
+		"Showing the first 500 words. Caption generation uses the full transcript.",
+
 	subtitleEditor: "Subtitle editor",
 	subtitleTrack: "Text track to edit as subtitles",
 	subtitleSelectTrack: "Select a track",
