@@ -29,7 +29,7 @@
 
 ## D-004. 데스크톱 패키징: Electron 권장 (확정 보류)
 
-- 날짜: 2026-12-01 / 상태: **제안 — 사용자 확인 필요**
+- 날짜: 2026-12-01 / 상태: **대체됨 → D-009**
 - 근거: 편집기는 WebCodecs, WebGPU, OPFS에 의존한다.
   - Electron은 Chromium을 내장하므로 모든 OS에서 이 API를 보장한다. Next `output: "standalone"` 서버를 메인 프로세스에서 띄울 수 있다. 로컬 Python/FFmpeg 사이드카를 실행하기도 쉽다.
   - Tauri는 OS 웹뷰를 쓴다. Linux(WebKitGTK)와 macOS(WKWebView)는 WebCodecs와 WebGPU 지원이 불완전해서 렌더링·내보내기가 저하 모드로 떨어진다.
@@ -61,3 +61,14 @@
 
 - 날짜: 2026-12-01 / 상태: 적용 (Phase 2)
 - 근거: LLM은 tick 단위를 다루기 어렵다. 입력받은 초를 `mediaTimeFromSeconds`로 tick으로 바꾸고 프로젝트 FPS 프레임 경계로 반올림한다. 출력도 초 단위로 보고한다.
+
+## D-009. 데스크톱 패키징은 하지 않는다. 로컬 웹앱으로 실행한다
+
+- 날짜: 2026-12-01 / 상태: **승인됨 (사용자 결정)**, D-004 대체
+- 결정: 당분간 `apps/editor`를 로컬에서 Next 서버(`bun run dev` 또는 `bun run build && bun run start`)로 띄우고 Chromium 계열 브라우저에서 쓴다. Electron/Tauri 패키징은 하지 않는다.
+- 영향: LLM 프록시는 같은 로컬 Next 서버에서 돈다(D-005 유지). API 키는 `apps/editor/.env.local`(gitignore 대상)에 둔다.
+
+## D-010. LLM Provider 1차 범위: Anthropic + OpenAI 호환
+
+- 날짜: 2026-12-01 / 상태: **승인됨 (사용자 결정)**
+- 결정: Anthropic Messages API와 OpenAI 호환 Chat Completions(OpenAI 및 base URL을 바꿔 쓰는 호환 서비스)를 구현한다. 로컬 LLM(Ollama)은 OpenAI 호환 경로로 나중에 붙일 수 있지만 지금은 검증 대상이 아니다.

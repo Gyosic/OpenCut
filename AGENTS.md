@@ -23,8 +23,9 @@ then the docs below, before changing anything.
 | `docs/DECISIONS.md` | why things are the way they are; add an entry for every significant decision |
 | `docs/KNOWN_ISSUES.md`, `docs/TEST_PLAN.md`, `docs/PRD.md`, `docs/REPOSITORY_AUDIT.md` | issues, verification, requirements, audit |
 
-The original requirements prompt is `writing-block.md`. The resume prompt is
-`continue-promt.md`.
+The original requirements prompt (`writing-block.md`) and resume prompt
+(`continue-promt.md`) are the user's local, untracked files; do not commit them.
+The app runs locally only (no desktop packaging, D-009).
 
 ## Commands (run in `apps/editor`)
 

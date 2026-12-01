@@ -11,7 +11,7 @@
 | T1.3 | STT 언어 목록에 한국어 추가 | done | T1.1 | |
 | T1.4 | i18n 기반(ko/en) + 편집기 셸 한국어화 | todo | T1.1 | 문자열 추출 범위 큼, 점진 진행 |
 | T1.5 | 프로젝트 파일 내보내기/가져오기 | todo | T1.1 | |
-| T1.6 | Electron 셸 PoC, D-004 확정 | todo | T1.2 | 사용자 확인 필요 |
+| T1.6 | ~~Electron 셸 PoC~~ | dropped | — | D-009: 로컬 웹앱으로만 실행 |
 
 ## Phase 2 — AI Agent Foundation
 
@@ -22,7 +22,7 @@
 | T2.3 | 도구 레지스트리·스키마·검증·실행기 | done | T2.1 | `src/agent/` |
 | T2.4 | 조회 도구 5종 | done | T2.3 | |
 | T2.5 | 편집 도구 1차(분할, 구간 삭제, 요소 삭제, 이동, 배속, 트랙, 텍스트, 볼륨, undo/redo) | done | T2.3 | |
-| T2.6 | LLM Provider 인터페이스 + Anthropic + OpenAI 호환 + 서버 프록시 | todo | T2.3 | |
+| T2.6 | LLM Provider 인터페이스 + Anthropic + OpenAI 호환 + 서버 프록시 | doing | T2.3 | D-010 |
 | T2.7 | 에이전트 루프(반복 호출, 취소, 진행률) | todo | T2.6 | |
 | T2.8 | AI 채팅 패널 UI + 작업 이력 | todo | T2.7 | |
 | T2.9 | 편집 계획(create/preview/apply/rollback) | todo | T2.5 | |
