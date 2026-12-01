@@ -112,3 +112,7 @@ MCP는 AI 앱이 연결을 시작하는 구조다. 편집기가 AI를 부르는 
 Claude 계정 정보는 `claude auth status --json`, Codex 계정 정보는 공식 app-server `account/read`를 통해 받는다. 인증 파일/토큰을 편집기에서 직접 읽거나 프로젝트에 저장하지 않는다. 브라우저에는 이메일·구독 정보, 인증 중 공식 링크/기기 코드만 전달된다.
 
 헤더 **AI**의 “연결됨”은 탭 ↔ 브리지 상태다. “최근 MCP 호출 앱”은 외부 앱이 마지막 도구 호출 때 제공한 이름이며 실제 로그인 상태를 뜻하지 않는다. **외부 Claude/Codex 앱의 계정과 모델은 외부 앱에서 관리**한다. MCP는 해당 정보를 보내지 않는다.
+
+## 음성 전사와 자막 작업 (T3.4)
+
+`get_media_assets`로 원본 ID 확인 → `generate_subtitles({mediaId, language:"ko"})`로 작업 시작 → `get_transcription_job({jobId})`으로 완료 확인. 순수 전사는 `transcribe_media`를 사용하고 완료 뒤 `get_transcript({jobId, offset:0, limit:200})`로 단어/매핑을 읽는다. `cancel_transcription_job`과 자막 패널의 분석 작업 취소로 중단할 수 있다. 생성 중 편집하면 자막 적용을 거부하므로 완료 상태를 확인해야 한다. 작업은 브라우저 탭에서 실행되며 처음에는 로컬 모델을 다운로드한다. 이미 실행 중인 외부 MCP 클라이언트에 새 도구가 보이지 않으면 해당 MCP 연결을 다시 시작한다. 화면 내용을 해석하는 Vision 도구는 아직 없다.

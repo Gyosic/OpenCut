@@ -3,6 +3,13 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	transcriptionJobs: "음성 분석 작업",
+	transcriptionRunning: "진행 중",
+	transcriptionComplete: "완료",
+	transcriptionCancelled: "취소됨",
+	transcriptionFailed: "실패",
+	transcriptionCancelJob: "분석 작업 취소",
+
 	sourceTranscript: "소스 대본과 캐시",
 	sourceTranscriptHint:
 		"원본 음성을 이 기기에서 분석하고 저장합니다. 자르기·배속 후에도 재사용합니다. 백업 파일에는 포함되지 않습니다.",
@@ -359,6 +366,13 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	transcriptionJobs: "Speech analysis jobs",
+	transcriptionRunning: "Running",
+	transcriptionComplete: "Complete",
+	transcriptionCancelled: "Cancelled",
+	transcriptionFailed: "Failed",
+	transcriptionCancelJob: "Cancel analysis job",
+
 	sourceTranscript: "Source transcript and cache",
 	sourceTranscriptHint:
 		"Analyze and save original speech on this device. Reuse it after trims and speed changes. Transcripts are excluded from backup files.",

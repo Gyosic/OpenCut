@@ -1,5 +1,175 @@
 [
 	{
+		"name": "transcribe_media",
+		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Original media id from get_media_assets"
+				},
+				"language": {
+					"default": "auto",
+					"type": "string",
+					"enum": [
+						"auto",
+						"ko",
+						"en",
+						"es",
+						"it",
+						"fr",
+						"de",
+						"pt",
+						"ru",
+						"ja",
+						"zh"
+					]
+				},
+				"modelId": {
+					"default": "whisper-small",
+					"type": "string",
+					"enum": [
+						"whisper-tiny",
+						"whisper-small",
+						"whisper-medium",
+						"whisper-large-v3-turbo"
+					]
+				},
+				"force": {
+					"default": false,
+					"description": "Bypass the local source transcript cache",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"mediaId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "generate_subtitles",
+		"description": "Start a local speech caption job for one original media asset's audible clips on the current timeline. Returns a job id immediately. On completion, adds a text track as ONE undo step only if project, scene and revision are unchanged. Uses source cache and maps trims/speed/repeated clips. Poll get_transcription_job; never claim captions exist until complete. Does not analyze screen actions or video frames.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Original media id from get_media_assets"
+				},
+				"language": {
+					"default": "auto",
+					"type": "string",
+					"enum": [
+						"auto",
+						"ko",
+						"en",
+						"es",
+						"it",
+						"fr",
+						"de",
+						"pt",
+						"ru",
+						"ja",
+						"zh"
+					]
+				},
+				"modelId": {
+					"default": "whisper-small",
+					"type": "string",
+					"enum": [
+						"whisper-tiny",
+						"whisper-small",
+						"whisper-medium",
+						"whisper-large-v3-turbo"
+					]
+				},
+				"force": {
+					"default": false,
+					"description": "Bypass the local source transcript cache",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"mediaId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_transcription_job",
+		"description": "Read a transcription job's running/complete/cancelled/failed state, progress and error. Complete caption jobs include the inserted track id. Without jobId lists recent jobs in the current project/scene. Long jobs may finish after this chat reply; the editor shows progress and cancel controls.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_transcript",
+		"description": "Read a completed job's word transcript (source seconds) with current timeline mappings. Paginated, up to 500 words. Start transcribe_media to load saved data after reopening the editor. Speech recognition does not describe visible screen actions.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"offset": {
+					"default": 0,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 9007199254740991
+				},
+				"limit": {
+					"default": 200,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 500
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_transcription_job",
+		"description": "Cancel a running local transcription/caption job. No timeline edit is made by cancellation. A completed caption edit can be reverted with undo.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "get_project_state",
 		"description": "Summary of the open project: name, frame rate, canvas size, total duration (seconds), track/clip counts, undo availability and the current revision. Pass the revision back as expectedRevision when editing to detect concurrent changes.",
 		"kind": "read",
@@ -73,7 +243,10 @@
 					"description": "Timeline time in seconds"
 				}
 			},
-			"required": ["clipId", "time"]
+			"required": [
+				"clipId",
+				"time"
+			]
 		}
 	},
 	{
@@ -96,7 +269,9 @@
 					}
 				}
 			},
-			"required": ["time"]
+			"required": [
+				"time"
+			]
 		}
 	},
 	{
@@ -121,7 +296,9 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["clipIds"]
+			"required": [
+				"clipIds"
+			]
 		}
 	},
 	{
@@ -151,7 +328,10 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["start", "end"]
+			"required": [
+				"start",
+				"end"
+			]
 		}
 	},
 	{
@@ -176,7 +356,10 @@
 					"type": "string"
 				}
 			},
-			"required": ["clipId", "start"]
+			"required": [
+				"clipId",
+				"start"
+			]
 		}
 	},
 	{
@@ -206,7 +389,10 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["clipId", "rate"]
+			"required": [
+				"clipId",
+				"rate"
+			]
 		}
 	},
 	{
@@ -248,7 +434,10 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				},
 				"scale": {
 					"type": "number",
@@ -261,7 +450,9 @@
 					"maximum": 3600
 				}
 			},
-			"required": ["clipId"]
+			"required": [
+				"clipId"
+			]
 		}
 	},
 	{
@@ -303,15 +494,25 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": ["normal", "bold"]
+					"enum": [
+						"normal",
+						"bold"
+					]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": ["normal", "italic"]
+					"enum": [
+						"normal",
+						"italic"
+					]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": ["left", "center", "right"]
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -336,10 +537,17 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				}
 			},
-			"required": ["text", "start", "duration"]
+			"required": [
+				"text",
+				"start",
+				"duration"
+			]
 		}
 	},
 	{
@@ -378,15 +586,25 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": ["normal", "bold"]
+					"enum": [
+						"normal",
+						"bold"
+					]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": ["normal", "italic"]
+					"enum": [
+						"normal",
+						"italic"
+					]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": ["left", "center", "right"]
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -411,10 +629,15 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				}
 			},
-			"required": ["clipIds"]
+			"required": [
+				"clipIds"
+			]
 		}
 	},
 	{
@@ -430,7 +653,9 @@
 					"minLength": 1
 				}
 			},
-			"required": ["trackId"]
+			"required": [
+				"trackId"
+			]
 		}
 	},
 	{
@@ -498,12 +723,18 @@
 								"maxLength": 300
 							}
 						},
-						"required": ["tool", "input"],
+						"required": [
+							"tool",
+							"input"
+						],
 						"additionalProperties": false
 					}
 				}
 			},
-			"required": ["title", "steps"],
+			"required": [
+				"title",
+				"steps"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -521,7 +752,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -550,7 +783,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -568,7 +803,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -586,7 +823,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	}

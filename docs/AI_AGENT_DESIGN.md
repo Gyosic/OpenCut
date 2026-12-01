@@ -106,3 +106,7 @@ MCP 클라이언트 ─stdio─► opencut-mcp (bun) ─POST /api/agent/bridge/c
 ## 연결·인증·계정·모델 (T2.12)
 
 헤더 “AI 계정”(T2.13/D-020)은 공식 Claude/Codex CLI 계정(이메일·구독), 화면 로그인·취소·확인 후 로그아웃과 계정 연결을 제공한다. API provider/모델 선택은 AI 채팅의 “연결·모델 선택”에 둔다. 기본 채팅 화면에는 현재 계정·선택 모델을 표시한다. CLI 인증과 채팅은 전역 프로세스 슬롯을 공유한다. 인증 정보는 공식 CLI가 저장하고 편집기는 계정 메타데이터만 받아 메모리에 둔다. 외부 MCP의 최근 호출 앱과 내장 채팅 계정·모델을 혼동하지 않는다(D-019, MCP_SETUP.md).
+
+## T3.4 구현된 음성 분석 도구
+
+`transcribe_media`/`generate_subtitles`는 비동기 job을 시작하고 `get_transcription_job`/`get_transcript`로 조회하며 `cancel_transcription_job`으로 취소한다. 자막 작업의 완료 시점 revision 검증과 한 번 undo를 적용한다(D-024). 소스 전사 단어를 읽을 수 있지만 영상 프레임/화면 동작 이해는 Phase 5로 남는다. 자세한 입력·수명은 EDITING_COMMANDS.md §5.

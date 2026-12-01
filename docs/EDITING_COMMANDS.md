@@ -91,7 +91,7 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `rollback_edit_plan` | history | `planId` | 계획이 가장 최근 undo 항목일 때만 undo. 이후 편집이 있으면 `CONFLICT` |
 | `discard_edit_plan` | read | `planId` | 초안만 삭제 |
 
-예정 도구(AI_AGENT_DESIGN.md §5): `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`, `generate_subtitles`, `detect_silence`, `save_project`, `render_video` 등.
+예정 도구(AI_AGENT_DESIGN.md §5): `add_media_to_timeline`, `trim_clip`, `duplicate_clip`, `add_keyframe`, `apply_effect`, `detect_silence`, `save_project`, `render_video` 등.
 
 ## 4. 새 도구를 추가하는 방법
 
@@ -100,3 +100,15 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 3. 아무것도 바뀌지 않는 정상 상황에서는 `throw new AgentNoChange(msg)`를 던진다.
 4. `tools/index.ts`의 `DEFAULT_AGENT_TOOLS`에 등록한다.
 5. `__tests__/agent-tools.test.ts`에 헤드리스 `EditorCore` 기반 테스트(성공, 실패 코드, undo)를 추가한다.
+
+## 5. 장시간 음성 작업 (T3.4)
+
+| 도구 | 종류 | 입력 | 동작 |
+|---|---|---|---|
+| `transcribe_media` | job | `mediaId`, `language=auto`, `modelId=whisper-small`, `force=false` | 소스 전사/캐시 불러오기를 시작하고 ID 즉시 반환. 타임라인 불변 |
+| `generate_subtitles` | job | 위와 같음 | 완료 시 프로젝트/씬·시작 revision이 같으면 자막 트랙을 Command 트랜잭션으로 추가. 한 번 undo |
+| `get_transcription_job` | read | `jobId?` | 상태·진행·실패 코드·완료 트랙 ID. 생략하면 현재 프로젝트/씬의 최근 작업 |
+| `get_transcript` | read | `jobId`, `offset=0`, `limit=200`(최대 500) | 완료한 작업의 소스 단어와 현재 타임라인 매핑. 언어는 요청 언어 |
+| `cancel_transcription_job` | job | `jobId` | 진행 중 작업 취소. 완료한 편집은 undo로 취소 |
+
+`job`은 시작 시 expectedRevision을 검사하지만 즉시 편집하지 않는다. 자막 작업의 비동기 완료 경계에서 revision을 재검사하고 기존 자막 삽입의 `AgentTransactionCommand`/`tx.run`을 사용한다. 취소/프로젝트 이탈/시간 제한은 적용을 막는다. job은 edit batch/계획 미리보기에 넣을 수 없다. 성공/실패/취소/충돌·undo는 `transcription/__tests__/jobs.test.ts`와 MCP E2E로 검증한다. 기본 registry는 22개 코어 도구 + 계획 6개, MCP의 추가 batch 도구는 별도다.

@@ -48,6 +48,7 @@ import type { DiagnosticSeverity } from "@/diagnostics/types";
 import { useI18n } from "@/i18n/provider";
 import { SubtitleTrackEditor } from "./track-editor";
 import { SourceTranscriptPanel } from "./source-transcript";
+import { TranscriptionJobsStatus } from "./transcription-jobs";
 
 const DIAGNOSTIC_BUTTON_VARIANT: Record<
 	DiagnosticSeverity,
@@ -109,6 +110,7 @@ export function Captions() {
 	);
 	const [preferredTrackId, setPreferredTrackId] = useState<string | null>(null);
 	const [sourceBusy, setSourceBusy] = useState(false);
+	const [jobsBusy, setJobsBusy] = useState(false);
 
 	const isProcessing = processing.status === "processing";
 
@@ -302,7 +304,7 @@ export function Captions() {
 							variant="outline"
 							size="sm"
 							onClick={handleImportClick}
-							disabled={isProcessing || sourceBusy}
+							disabled={isProcessing || sourceBusy || jobsBusy}
 							className="items-center justify-center gap-1.5"
 						>
 							<HugeiconsIcon icon={CloudUploadIcon} />
@@ -329,7 +331,7 @@ export function Captions() {
 					<SectionFields>
 						<SectionField label={t("language")}>
 							<Select
-								disabled={isProcessing || sourceBusy}
+								disabled={isProcessing || sourceBusy || jobsBusy}
 								value={selectedLanguage}
 								onValueChange={(value) => handleLanguageChange({ value })}
 							>
@@ -351,7 +353,7 @@ export function Captions() {
 								aria-label={t("sttModel")}
 								className="bg-background h-9 w-full rounded-md border px-2 text-sm"
 								value={modelId}
-								disabled={isProcessing || sourceBusy}
+								disabled={isProcessing || sourceBusy || jobsBusy}
 								onChange={(event) =>
 									setModelId(event.target.value as TranscriptionModelId)
 								}
@@ -371,7 +373,10 @@ export function Captions() {
 						className="mt-auto w-full"
 						onClick={handleGenerateTranscript}
 						disabled={
-							isProcessing || sourceBusy || activeDiagnostics.length > 0
+							isProcessing ||
+							sourceBusy ||
+							jobsBusy ||
+							activeDiagnostics.length > 0
 						}
 					>
 						{isProcessing && <Spinner className="mr-1" aria-hidden="true" />}
@@ -401,11 +406,12 @@ export function Captions() {
 					)}
 				</SectionContent>
 			</Section>
+			<TranscriptionJobsStatus key={`jobs:${scope}`} onBusy={setJobsBusy} />
 			<SourceTranscriptPanel
 				key={scope}
 				language={selectedLanguage}
 				modelId={modelId}
-				disabled={isProcessing}
+				disabled={isProcessing || jobsBusy}
 				onBusy={setSourceBusy}
 				onCaptions={setPreferredTrackId}
 			/>

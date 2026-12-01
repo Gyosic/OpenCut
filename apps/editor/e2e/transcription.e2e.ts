@@ -20,6 +20,7 @@ async function mockRecognition({
 			const NativeWorker = window.Worker;
 			const state = {
 				terminated: 0,
+				recognitions: 0,
 				models: [] as string[],
 				hold,
 				release: () => {},
@@ -32,6 +33,7 @@ async function mockRecognition({
 						state.models.push(message.modelId ?? "");
 						setTimeout(() => this.emit({ type: "init-complete" }), 10);
 					} else if (message.type === "transcribe") {
+						state.recognitions++;
 						state.release = () =>
 							this.emit({
 								type: "transcribe-complete",
@@ -210,9 +212,7 @@ test("source transcripts persist across reload and map cached words to retimed c
 	const captions = (await getTracks({ request }))
 		.filter((track) => track.type === "text")
 		.flatMap((track) => track.clips);
-	expect(captions.map((clip) => [clip.start, clip.end])).toEqual([
-		[0.1, 1.15],
-	]);
+	expect(captions.map((clip) => [clip.start, clip.end])).toEqual([[0.1, 1.15]]);
 	await bridgeTool({ request, name: "undo" });
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
 	await page.waitForTimeout(1200);
@@ -294,4 +294,152 @@ test("cancelling source recognition saves no transcript or captions and permits 
 		page.getByText("Saved transcript on this device: 3 words", { exact: true }),
 	).toBeVisible();
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
+});
+
+test("MCP background captions expose paginated transcripts and complete as one undo step", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page, hold: true });
+	await prepare({ page, request });
+	const assets = await bridgeTool<{ assets: Array<{ id: string }> }>({
+		request,
+		name: "get_media_assets",
+	});
+	const started = await bridgeTool<{ id: string; status: string }>({
+		request,
+		name: "generate_subtitles",
+		input: {
+			mediaId: assets.output.assets[0].id,
+			modelId: "whisper-tiny",
+			language: "ko",
+		},
+	});
+	expect(started.ok).toBe(true);
+	expect(started.output.status).toBe("running");
+	await expect(
+		page
+			.getByRole("region", { name: "Speech analysis jobs" })
+			.getByText("Running", { exact: true }),
+	).toBeVisible();
+	await expect
+		.poll(async () =>
+			page.evaluate(
+				() =>
+					(window as unknown as { __stt: { recognitions: number } }).__stt
+						.recognitions,
+			),
+		)
+		.toBe(1);
+	await page.evaluate(() =>
+		(window as unknown as { __stt: { release: () => void } }).__stt.release(),
+	);
+	await expect
+		.poll(
+			async () =>
+				(
+					await bridgeTool<{ status: string }>({
+						request,
+						name: "get_transcription_job",
+						input: { jobId: started.output.id },
+					})
+				).output.status,
+		)
+		.toBe("complete");
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
+	const transcript = await bridgeTool<{
+		totalWords: number;
+		words: Array<{ text: string }>;
+	}>({
+		request,
+		name: "get_transcript",
+		input: { jobId: started.output.id, offset: 1, limit: 1 },
+	});
+	expect(transcript.output.totalWords).toBe(3);
+	expect(transcript.output.words).toEqual([
+		{ text: " 화면을", start: 1.5, end: 1.8 },
+	]);
+	await bridgeTool({ request, name: "undo" });
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(0);
+	await bridgeTool({ request, name: "redo" });
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
+});
+
+test("MCP caption jobs reject stale edits and cancel without adding captions", async ({
+	page,
+	request,
+}) => {
+	await mockRecognition({ page, hold: true });
+	await prepare({ page, request });
+	const assets = await bridgeTool<{ assets: Array<{ id: string }> }>({
+		request,
+		name: "get_media_assets",
+	});
+	const input = {
+		mediaId: assets.output.assets[0].id,
+		modelId: "whisper-tiny",
+		language: "ko",
+	};
+	const first = await bridgeTool<{ id: string }>({
+		request,
+		name: "generate_subtitles",
+		input,
+	});
+	await expect
+		.poll(async () =>
+			page.evaluate(
+				() =>
+					(window as unknown as { __stt: { recognitions: number } }).__stt
+						.recognitions,
+			),
+		)
+		.toBe(1);
+	await bridgeTool({
+		request,
+		name: "add_text",
+		input: { text: "유지할 편집", start: 0, duration: 1 },
+	});
+	await page.evaluate(() =>
+		(window as unknown as { __stt: { release: () => void } }).__stt.release(),
+	);
+	await expect
+		.poll(
+			async () =>
+				(
+					await bridgeTool<{ error?: { code: string } }>({
+						request,
+						name: "get_transcription_job",
+						input: { jobId: first.output.id },
+					})
+				).output.error?.code,
+		)
+		.toBe("STALE_REVISION");
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
+	const retry = await bridgeTool<{ id: string }>({
+		request,
+		name: "generate_subtitles",
+		input: { ...input, force: true },
+	});
+	expect(
+		(
+			await bridgeTool({
+				request,
+				name: "cancel_transcription_job",
+				input: { jobId: retry.output.id },
+			})
+		).ok,
+	).toBe(true);
+	await expect
+		.poll(
+			async () =>
+				(
+					await bridgeTool<{ status: string }>({
+						request,
+						name: "get_transcription_job",
+						input: { jobId: retry.output.id },
+					})
+				).output.status,
+		)
+		.toBe("cancelled");
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
 });

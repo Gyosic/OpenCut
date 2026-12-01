@@ -6,10 +6,8 @@ import type {
 	TranscriptionLanguage,
 	TranscriptionModelId,
 } from "@/transcription/types";
-import {
-	transcribeSource,
-	type SourceTranscript,
-} from "@/transcription/source";
+import type { SourceTranscript } from "@/transcription/source";
+import { transcriptionJobs } from "@/transcription/jobs";
 import {
 	insertSourceCaptions,
 	mapSourceTranscript,
@@ -77,9 +75,9 @@ export function SourceTranscriptPanel({
 		setError(null);
 		setStep(t("sttPreparing"));
 		try {
-			const output = await transcribeSource({
-				projectId: editor.project.getActive().metadata.id,
-				asset,
+			const jobs = transcriptionJobs({ editor });
+			const job = jobs.start({
+				mediaId: asset.id,
 				modelId,
 				language,
 				force,
@@ -96,6 +94,7 @@ export function SourceTranscriptPanel({
 						),
 					),
 			});
+			const output = await jobs.wait({ jobId: job.id });
 			if (!abort.signal.aborted) setResult(output);
 		} catch (error) {
 			if (!abort.signal.aborted)

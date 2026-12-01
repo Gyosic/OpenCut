@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 47개 파일, 356개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
+| Unit | bun test | 48개 파일, 361개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **32개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **34개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -92,3 +92,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `transcription/__tests__/source.test.ts` 5개: 같은 바이트의 새 File에서도 캐시 적중·디코딩/인식 생략, 파일 내용/모델/언어/force에 따른 무효화, 손상/구버전 레코드 재분석, 취소/잘못된 출력 저장 금지. 트림·배속·반복·부분 단어·음소거/원음 분리 매핑, 현재 매핑 자막 삽입/undo/redo·다른 프로젝트 결과 거부.
 - `e2e/transcription.e2e.ts`의 소스 전사 2개: 실제 WAV 디코딩/다운믹스와 모의 모델로 IndexedDB 저장 → 2배속 시간 매핑 → 자막 생성/undo → 새로고침 → 캐시 적중 시 Worker 초기화 0회 → 강제 재분석. 취소·재시도는 자막을 추가하지 않으며 음성 믹스 생성과 동시 실행을 막는다.
 - 브라우저가 처음 기대한 자막 수와 달리 2배속의 짧아진 휴지를 같은 자막으로 묶는 것을 확인했다. 이는 0.8초 분할 정책에 맞으므로 테스트의 개수 기대값을 수정하고 전사 E2E 4개를 다시 통과했다. 시간 경계는 0.10–1.15초로 확인했다.
+
+## AI 음성 작업 수명 검증 (T3.4)
+
+- `transcription/__tests__/jobs.test.ts` 5개: 즉시 작업 ID 반환·완료 후 한 번 undo/redo, 전사 페이지/현재 매핑, 수동 편집 충돌, 잘못된 입력/ID·진행 중 전사 조회·동시 실행 거부, 취소 후 재시도, 시간 제한·프로젝트 이탈·타 프로젝트 결과 격리, 빈 매핑의 무변경 실패.
+- MCP E2E 2개 추가: 실제 브리지로 generate_subtitles 시작 → 패널 Running → 모의 Worker 완료 → get_transcription_job 완료 → get_transcript 페이지 → 실제 자막·undo/redo. 수동 편집 이후 완료는 STALE_REVISION으로 거부하고 취소/재요청도 기존 수동 편집을 보존한다.
+- 전체 단위·통합 361개 / 브라우저 34개 통과. 실제 유료 LLM의 장시간 polling/응답 품질·한국어 실제 인식은 미검증(K-031/K-034). 생성된 MCP 정의 28개(registry), MCP batch 추가 1개는 별도다.

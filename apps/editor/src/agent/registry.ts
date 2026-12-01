@@ -83,7 +83,8 @@ export class AgentToolRegistry {
 
 		try {
 			const input = parseInput({ tool, input: call.input });
-			if (tool.kind === "read") {
+			if (tool.kind === "read" || tool.kind === "job") {
+				if (tool.kind === "job") assertRevision({ editor, expectedRevision });
 				const output = tool.run({ editor, input });
 				return this.success({
 					editor,

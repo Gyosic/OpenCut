@@ -8,7 +8,7 @@ import type { AgentTransactionScope } from "./transaction";
  * - `edit`: mutates the timeline through Commands inside a transaction.
  * - `history`: drives undo/redo directly.
  */
-export type AgentToolKind = "read" | "edit" | "history";
+export type AgentToolKind = "read" | "edit" | "history" | "job";
 
 interface AgentToolBase<TSchema extends z.ZodType> {
 	name: string;
@@ -39,12 +39,20 @@ export interface HistoryTool<TSchema extends z.ZodType, TOutput>
 	run(args: { editor: EditorCore; input: z.output<TSchema> }): TOutput;
 }
 
+/** Starts/cancels tracked async work; a caption job applies a guarded Command later. */
+export interface JobTool<TSchema extends z.ZodType, TOutput>
+	extends AgentToolBase<TSchema> {
+	kind: "job";
+	run(args: { editor: EditorCore; input: z.output<TSchema> }): TOutput;
+}
+
 export type AgentTool<
 	TSchema extends z.ZodType = z.ZodType,
 	TOutput = unknown,
 > =
 	| ReadTool<TSchema, TOutput>
 	| EditTool<TSchema, TOutput>
+	| JobTool<TSchema, TOutput>
 	| HistoryTool<TSchema, TOutput>;
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous tool lists need an erased type
@@ -89,6 +97,12 @@ export function defineReadTool<TSchema extends z.ZodType, TOutput>(
 	tool: Omit<ReadTool<TSchema, TOutput>, "kind">,
 ): ReadTool<TSchema, TOutput> {
 	return { ...tool, kind: "read" };
+}
+
+export function defineJobTool<TSchema extends z.ZodType, TOutput>(
+	tool: Omit<JobTool<TSchema, TOutput>, "kind">,
+): JobTool<TSchema, TOutput> {
+	return { ...tool, kind: "job" };
 }
 
 export function defineEditTool<TSchema extends z.ZodType, TOutput>(

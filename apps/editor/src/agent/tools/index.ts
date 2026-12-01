@@ -1,5 +1,12 @@
 import type { AnyAgentTool } from "../types";
 import {
+	transcribeMediaTool,
+	generateSubtitlesTool,
+	getTranscriptionJobTool,
+	getTranscriptTool,
+	cancelTranscriptionJobTool,
+} from "./transcription";
+import {
 	addTextTool,
 	deleteClipsTool,
 	moveClipTool,
@@ -22,6 +29,11 @@ import {
 } from "./read";
 
 export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
+	transcribeMediaTool,
+	generateSubtitlesTool,
+	getTranscriptionJobTool,
+	getTranscriptTool,
+	cancelTranscriptionJobTool,
 	getProjectStateTool,
 	getTimelineTool,
 	getMediaAssetsTool,

@@ -91,7 +91,7 @@
 | 다국어 음성 인식 | UNVERIFIED | 10개 언어 + auto |
 | 문장별 타임스탬프 | PARTIAL | T3.1: 단어 시간으로 문장부호·휴지·최대 단어 수에 따라 자막을 묶음. 문장 단위 별도 전사 데이터는 없음 |
 | 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 한국어/다른 모델 실측·브라우저 실제 추론은 K-031 |
-| 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. AI 채팅 생성 도구는 T3.4 |
+| 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. T3.4 AI 백그라운드 생성·상태/취소·전사 조회도 MCP E2E 검증 |
 | 자동 줄바꿈 | PARTIAL | `transcription/caption.ts`: 단어 시간·휴지·문장부호 기준 분할, 다음 발화/오디오 끝을 넘기지 않음. 글자 수/줄 수 정책은 후속 |
 | 자막 내용·시간 수정 | IMPLEMENTED | T3.2: 선택한 텍스트 트랙의 내용·시작/끝 시간·삭제·이동 시점 확인, Command·undo/redo·재열기 E2E |
 | 자막 분할·병합 | PARTIAL | 분할은 일반 분할로 가능, 병합은 없음 |
@@ -124,7 +124,7 @@
 |---|---|---|
 | 대화형 편집, 채팅 UI | PARTIAL | API 키 모드(T2.7/T2.8)와 Claude/Codex CLI 구독 모드(T2.12/D-019). `agent-chat`, `agent-chat-cli`, `agent-selection` E2E로 모의 모델/CLI → 실제 브리지·레지스트리 편집·undo·중지·resume 검증. 실제 Claude CLI의 기존 짧은 확인 1회 외 실제 모델 응답은 미검증(K-013/K-028). 계정 조회는 실제 양쪽 CLI로 확인 |
 | AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(브리지 상태, 최근 MCP 호출 앱, 로컬 CLI 계정, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
-| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
+| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 코어 도구 22종(zod 검증, JSON Schema), 계획 도구 6종. 모든 편집 변경은 Command 경유. 비동기 음성 작업은 job으로 구분하고 완료 시 revision 검사 후 자막 트랜잭션. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·채팅 UI는 T2.7/T2.8에서 구현 |
