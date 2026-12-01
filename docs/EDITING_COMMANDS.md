@@ -116,3 +116,7 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 ## 6. 대본 기반 삭제·복원 (T3.5)
 
 UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오른쪽부터 `remove_time_range(closeGap:true)` 계획을 만든다. 기존 preview/apply/rollback과 하나의 Command history를 공유한다. 모든 트랙을 같은 구간만큼 이동해 싱크를 유지한다. 계획은 프로젝트와 씬 양쪽에 묶이며 다른 씬에서 조회/적용은 NOT_FOUND다. 복원은 가장 최근 계획일 때 rollback 또는 일반 undo이고, 나중 편집을 덮어쓰지 않는다.
+
+## 7. 무음 후보 제거 (T3.6)
+
+로컬 RMS 분석은 프로젝트/씬/revision에 묶인 후보를 반환한다. 사용자가 선택한 구간(최대 50개)을 오른쪽부터 remove_time_range 계획으로 미리 보고 적용한다. 분석/설정/후보 선택은 편집 이력을 바꾸지 않으며, 적용만 한 트랜잭션·undo 1단계다. 변경된 타임라인의 오래된 분석은 STALE_REVISION으로 거부한다.

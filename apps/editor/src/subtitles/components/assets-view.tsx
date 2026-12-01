@@ -49,6 +49,7 @@ import { useI18n } from "@/i18n/provider";
 import { SubtitleTrackEditor } from "./track-editor";
 import { SourceTranscriptPanel } from "./source-transcript";
 import { TranscriptionJobsStatus } from "./transcription-jobs";
+import { SilenceEditing } from "./silence-editing";
 
 const DIAGNOSTIC_BUTTON_VARIANT: Record<
 	DiagnosticSeverity,
@@ -407,6 +408,7 @@ export function Captions() {
 				</SectionContent>
 			</Section>
 			<TranscriptionJobsStatus key={`jobs:${scope}`} onBusy={setJobsBusy} />
+			<SilenceEditing key={`silence:${scope}`} />
 			<SourceTranscriptPanel
 				key={scope}
 				language={selectedLanguage}

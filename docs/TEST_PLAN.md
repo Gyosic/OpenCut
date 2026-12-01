@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 49개 파일, 364개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
+| Unit | bun test | 50개 파일, 368개 통과. T2.12: CLI 모델·인자·계정 메타데이터·인증/취소/시간 제한/보안 경계, 모델 선택 세션 초기화·API 전달, MCP 호출 앱 표시 추가. 최종 실행은 PROGRESS.md |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **35개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **37개**: 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -104,3 +104,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `transcription/__tests__/editing.test.ts` 3개: 연속 선택 사이 쉼 포함·비연속 구간 분리·반복 클립 격리·존재하지 않는 선택 거부. 계획 미리보기 무변경·전 트랙 동시 제거·소스 단어 매핑 갱신·한 번 원상 복원. 오른쪽부터 삭제·stale 계획 거부·후속 편집을 보존하는 rollback 거부·다른 씬에서 계획 조회/적용 거부.
 - `e2e/transcription.e2e.ts`의 대본 편집 테스트: 실제 4초 영상+3초 WAV → 소스 분석(모의 인식) → 클립/단어 선택 → 삭제 미리보기 무변경 → 적용으로 영상 3.7초/오디오 2.7초(같은 0.3초 제거) → PlanCard 되돌리기로 원래 클립 ID/시간/선택 단어 복원.
 - 전체 단위·통합 364개 / 브라우저 35개 통과. 임의 과거 구간의 비선형 복원·장시간 대본 탐색·실제 한국어 발음 경계는 미검증(K-031/K-035).
+
+## 무음 분석·선택 제거 검증 (T3.6)
+
+- `transcription/__tests__/silence.test.ts` 4개: 20ms RMS·짧은 휴지 제외·음량 threshold·시작/끝/중간 padding, 잘못된 설정/비정상 샘플 거부·취소, 추출 중 revision 변경 보호, 미리보기 무변경·선택한 구간만 전 트랙 동시 제거/복원·오래된 분석 거부.
+- `e2e/silence.e2e.ts` 2개는 모의 음성 인식 없이 실제 로컬 오디오 추출/디코딩/RMS를 실행한다. 4초 영상+3초 WAV의 조용한 꼬리를 감지하고 후보 선택 → 계획 검토 → 영상 약 3.15초로 단축(발화 보호 padding) → rollback으로 원래 ID/시간을 복원한다. 분석 후 수동 편집은 stale 후보 계획을 거부하고 설정 변경은 기존 결과를 지운다.
+- 전체 단위·통합 368개 / 브라우저 37개 통과. 실제 음성/배경음 혼합에서 threshold 정확도·긴 프로젝트·VAD는 미검증(K-036).

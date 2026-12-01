@@ -179,7 +179,10 @@ export function computeRmsBuckets({
 	buffer,
 	buckets,
 }: {
-	buffer: AudioBuffer;
+	buffer: Pick<
+		AudioBuffer,
+		"numberOfChannels" | "sampleRate" | "getChannelData"
+	>;
 	buckets: SampleBucket[];
 }): number[] {
 	const channels = buffer.numberOfChannels;

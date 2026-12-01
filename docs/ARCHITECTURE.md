@@ -77,3 +77,5 @@ Chromium 브라우저 — apps/editor
 - T3.4/D-024: `transcription/jobs.ts`는 UI/MCP 공유 비동기 작업 수명·취소·문맥/버전 보호를 맡는다. registry의 `job` 도구는 ID를 즉시 반환하고 완료 시 Command 트랜잭션으로 자막을 적용한다. 읽기 도구는 페이지 단위 전사/매핑과 작업 상태를 반환하며 자막 패널에서도 동일 상태를 표시한다.
 
 - T3.5/D-025: `transcription/editing.ts`는 현재 소스 단어 매핑에서 선택 구간을 만들고 기존 편집 계획/구간 삭제를 재사용한다. 소스 전사는 그대로이며 모든 트랙 시간 구간을 함께 닫는다. 계획은 projectId와 sceneId에 묶고 적용/복원은 기존 트랜잭션 history를 사용한다. `TranscriptEditing`은 클립·단어 선택과 PlanCard 검토를 제공한다.
+
+- T3.6/D-026: `transcription/silence.ts`는 타임라인 믹스 오디오와 기존 RMS 버킷 계산을 재사용해 취소 가능한 창 단위 후보를 만든다. 프로젝트/씬/revision 스냅샷 검사를 거쳐 `SilenceEditing`에서 후보를 선택하고 기존 편집 계획으로 전 트랙 구간 제거/복원을 검토한다.

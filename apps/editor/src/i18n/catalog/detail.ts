@@ -3,6 +3,23 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	silenceStale: "타임라인이 바뀌었습니다. 무음 구간을 다시 분석해 주세요.",
+	silenceEditing: "무음 편집",
+	silenceHint:
+		"이 기기에서 타임라인의 혼합 음량을 RMS로 분석합니다. 말소리 구분이 아니므로 음악·작은 목소리가 후보에 영향을 줍니다. 선택한 구간은 모든 트랙에서 제거하고 뒤 구간을 당깁니다.",
+	silenceSettings: "무음 분석 설정",
+	silenceThreshold: "무음 기준(dBFS)",
+	silenceMinimum: "최소 무음 길이(초)",
+	silencePadding: "발화 주변 보존(초)",
+	silenceAnalyze: "무음 구간 분석",
+	silenceCancel: "무음 분석 취소",
+	silenceAnalyzing: "무음 구간 분석 중…",
+	silenceFound: "무음 후보 {count}개를 찾았습니다.",
+	silenceChooseRanges: "제거할 후보 선택",
+	silencePlanTitle: "선택한 무음 구간 제거",
+	silencePreview: "무음 제거 미리보기",
+	silenceFailed: "무음 분석에 실패했습니다.",
+
 	transcriptEditing: "대본 기반 편집",
 	transcriptDeleteHint:
 		"한 클립의 단어를 선택해 삭제를 검토합니다. 연속 선택한 단어 사이의 쉼도 포함하며, 적용하면 모든 트랙의 같은 시간 구간을 제거하고 뒤 구간을 당깁니다.",
@@ -378,6 +395,23 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	silenceStale: "The timeline changed. Analyze silence again.",
+	silenceEditing: "Silence editing",
+	silenceHint:
+		"Analyze mixed timeline volume locally with RMS. This is not speech detection: music and quiet speech affect candidates. Selected ranges are removed from all tracks and gaps are closed.",
+	silenceSettings: "Silence analysis settings",
+	silenceThreshold: "Silence threshold (dBFS)",
+	silenceMinimum: "Minimum silence (seconds)",
+	silencePadding: "Keep around speech (seconds)",
+	silenceAnalyze: "Analyze silence",
+	silenceCancel: "Cancel silence analysis",
+	silenceAnalyzing: "Analyzing silence…",
+	silenceFound: "Found {count} silence candidates.",
+	silenceChooseRanges: "Choose candidates to remove",
+	silencePlanTitle: "Remove selected silence ranges",
+	silencePreview: "Preview silence removal",
+	silenceFailed: "Silence analysis failed.",
+
 	transcriptEditing: "Transcript editing",
 	transcriptDeleteHint:
 		"Select words from one clip to review deletion. Pauses between consecutive selected words are included. Applying removes the same time ranges from all tracks and closes the gaps.",
