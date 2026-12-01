@@ -148,6 +148,14 @@ function transformFreesoundResult(
 }
 
 export async function GET(request: NextRequest) {
+	const freesoundApiKey = webEnv.FREESOUND_API_KEY;
+	if (!freesoundApiKey) {
+		return NextResponse.json(
+			{ error: "Sound search is not configured on this server" },
+			{ status: 503 },
+		);
+	}
+
 	try {
 		const { limited } = await checkRateLimit({ request });
 		if (limited) {
@@ -202,7 +210,7 @@ export async function GET(request: NextRequest) {
 
 		const params = new URLSearchParams({
 			query: query || "",
-			token: webEnv.FREESOUND_API_KEY,
+			token: freesoundApiKey,
 			page: page.toString(),
 			page_size: pageSize.toString(),
 			sort: sortParam,

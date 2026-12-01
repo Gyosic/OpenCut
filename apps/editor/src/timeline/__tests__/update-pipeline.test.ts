@@ -60,7 +60,7 @@ describe("applyElementUpdate", () => {
 			},
 		});
 
-		expect(updatedElement.duration).toBe(7);
+		expect<number>(updatedElement.duration).toBe(7);
 		expect(Number.isInteger(updatedElement.duration)).toBe(true);
 	});
 });

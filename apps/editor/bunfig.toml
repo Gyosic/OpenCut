@@ -1,0 +1,2 @@
+[test]
+preload = ["./test/wasm-esm-plugin.ts", "./test/canvas-polyfill.ts"]

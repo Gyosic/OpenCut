@@ -463,9 +463,11 @@ describe("custom mask point insertion", () => {
 			id: "new",
 			x: 0,
 			y: -0.1,
-			inX: 0,
+			// de Casteljau split: the new point gets collinear handles so the
+			// original curve shape is preserved exactly.
+			inX: -0.1,
 			inY: 0,
-			outX: 0,
+			outX: 0.1,
 			outY: 0,
 		});
 	});
