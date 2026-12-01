@@ -14,6 +14,8 @@ export type AgentErrorCode =
 	/** The operation is not valid for this element/track type. */
 	| "UNSUPPORTED"
 	| "UNKNOWN_TOOL"
+	/** The user cancelled the agent run before this call ran. */
+	| "CANCELLED"
 	| "INTERNAL";
 
 export class AgentToolError extends Error {

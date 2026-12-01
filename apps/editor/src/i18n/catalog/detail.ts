@@ -221,6 +221,26 @@ export const detailKo = {
 	someProjectsMissing: "일부 프로젝트를 찾을 수 없습니다",
 	duplicateFailed: "프로젝트를 복제하지 못했습니다",
 	storageFull: "브라우저 저장 공간이 부족합니다",
+	agent: "AI 채팅",
+	chatNew: "새 대화",
+	chatEmpty: "편집 요청을 입력하세요. 예: \"0~5초에 '안녕하세요' 자막 넣어줘\"",
+	chatNotConfigured:
+		"내장 AI 채팅에는 API 키가 필요합니다. apps/editor/.env.local에 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY와 OPENAI_MODEL을 설정한 뒤 서버를 다시 시작하세요.",
+	chatUseMcp:
+		"API 키 없이 Claude/ChatGPT 구독 앱으로 편집하려면 MCP 연결을 사용하세요(docs/MCP_SETUP.md).",
+	chatWorking: "작업 중…",
+	chatInput: "AI에게 보낼 메시지",
+	chatPlaceholder: "무엇을 편집할까요? (Enter 보내기, Shift+Enter 줄바꿈)",
+	chatSend: "보내기",
+	chatStop: "중지",
+	chatCancelled:
+		"중지했습니다. 이미 적용된 편집은 Ctrl+Z로 되돌릴 수 있습니다.",
+	chatIterationLimit:
+		"단계 한도에 도달해 멈췄습니다. 이어서 진행하려면 다시 요청하세요.",
+	chatMaxTokens:
+		"응답이 길이 제한으로 잘렸습니다. 잘린 도구 호출은 실행하지 않았습니다.",
+	chatRefusal: "모델이 이 요청을 거절했습니다. 편집은 실행하지 않았습니다.",
+	chatError: "요청 실패 ({code}): {message}",
 } as const;
 
 export const detailEn = {
@@ -444,4 +464,24 @@ export const detailEn = {
 	someProjectsMissing: "Some projects could not be found",
 	duplicateFailed: "Failed to duplicate projects",
 	storageFull: "Not enough browser storage",
+	agent: "AI chat",
+	chatNew: "New chat",
+	chatEmpty:
+		"Describe an edit. For example: \"Add a 'Hello' caption from 0 to 5 seconds\"",
+	chatNotConfigured:
+		"The built-in AI chat needs an API key. Set ANTHROPIC_API_KEY, or OPENAI_API_KEY and OPENAI_MODEL, in apps/editor/.env.local and restart the server.",
+	chatUseMcp:
+		"To edit with a Claude/ChatGPT subscription app instead (no API key), connect over MCP (docs/MCP_SETUP.md).",
+	chatWorking: "Working…",
+	chatInput: "Message to the AI",
+	chatPlaceholder:
+		"What should I edit? (Enter to send, Shift+Enter for a new line)",
+	chatSend: "Send",
+	chatStop: "Stop",
+	chatCancelled: "Stopped. Edits already applied can be undone with Ctrl+Z.",
+	chatIterationLimit: "Stopped at the step limit. Ask again to continue.",
+	chatMaxTokens:
+		"The reply hit the length limit. Its cut-off tool calls were not run.",
+	chatRefusal: "The model declined this request. No edits were made.",
+	chatError: "Request failed ({code}): {message}",
 } satisfies Record<keyof typeof detailKo, string>;

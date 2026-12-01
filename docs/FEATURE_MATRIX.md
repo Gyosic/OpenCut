@@ -122,12 +122,12 @@
 
 | 기능 | 상태 | 비고 |
 |---|---|---|
-| 대화형 편집, 채팅 UI | MISSING | Phase 2 |
+| 대화형 편집, 채팅 UI | PARTIAL | 자산 패널 "AI 채팅" 탭 + 브라우저 에이전트 루프(T2.7/T2.8). 단위 22개, E2E `agent-chat.e2e.ts` 3개(모의 모델로 실제 편집기·undo·중지 검증). **실제 Anthropic/OpenAI 응답은 UNVERIFIED**(K-013). 구독형 앱은 MCP로 같은 편집 가능 |
 | AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(연결 상태, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
 | 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 도구 17종(zod 검증, JSON Schema). 모든 변경은 Command 경유. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
-| LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·UI 미구현(T2.7, T2.8) |
+| LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·채팅 UI는 T2.7/T2.8에서 구현 |
 | Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
 | MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Desktop/Codex 설정은 미검증 |
 
@@ -137,7 +137,7 @@
 |---|---|---|
 | 미디어 라이브러리·미리보기·속성·타임라인 | PARTIAL | 가져오기·편집·재생·기본 셸과 언어 전환은 E2E 검증. 상세 속성·고급 조작은 미검증 |
 | 한국어 UI | IMPLEMENTED | `src/i18n/` ko/en, 한국어 기본, 언어 선택·저장. 셸(T1.4)과 속성·자산 패널, 타임라인 도구 모음·메뉴, 온보딩·프로젝트·단축키·저장소 대화상자, 글꼴/색 선택기, 프로젝트 목록(날짜 로캘 포함), 매니저 토스트(T1.8). 카탈로그 단위 테스트, E2E `i18n.e2e.ts` 4개. 효과/그래픽 파라미터 이름 등 남은 영어는 K-009 |
-| AI 채팅 패널·편집 계획·영속 대화 이력 | MISSING | T2.8/T2.9. 현재 탭 최근 AI 도구 이력은 T2.10에서 구현 |
+| AI 채팅 패널·편집 계획·영속 대화 이력 | PARTIAL | 채팅 패널(T2.8)과 세션 대화 기록 구현. 편집 계획(T2.9)과 대화 영속 저장(K-024)은 미구현 |
 | 내보내기 화면 | PARTIAL | `export-playback.e2e.ts`: 트림 후 MP4/H.264(오디오 제외), WebM/VP9+Opus(오디오 포함) 실제 다운로드, 길이·해상도·코덱·프레임 디코딩·오디오 신호 검증. 품질 4단계. 해상도·FPS·비트레이트·MOV 선택과 MP4 오디오 포함은 미검증/미지원(K-012) |
 | 모델·API 설정 화면 | MISSING | |
 

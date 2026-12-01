@@ -2,6 +2,27 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — T2.7 에이전트 루프, T2.8 AI 채팅 패널 완료
+
+### 완료
+
+- **T2.7 `runAgent`** (`src/agent/runner/runner.ts`, D-016): 모델 턴 → 레지스트리 도구 실행 → 결과 전달 반복. 취소(AbortSignal), 반복 한도(12), 진행 이벤트, `max_tokens`/`refusal` 턴 도구 미실행, 모델이 본 revision 기준 STALE_REVISION 보호, 도구 결과 크기 제한, 예외 없이 상태 반환. `createHttpModelCaller`(`http-model.ts`)가 `/api/agent/turn` 오류 본문을 코드로 변환. 오래된 대화를 교환 단위로 자르는 `trimHistory`.
+- **T2.8 채팅 패널** (`agent-chat-panel.tsx`, `chat-store.ts`): 자산 패널 첫 탭 "AI 채팅". Enter 보내기/Shift+Enter 줄바꿈(한국어 IME 조합 중 Enter 무시), 실행 중 중지 버튼, 도구 호출 줄(✎ 변경/· 읽기/✕ 실패+코드), 중지·한도·잘림·거절·오류 안내, 새 대화. provider가 없으면 `.env.local`과 MCP 사용을 안내하고 입력을 막는다. 도구 실행은 헤더 AI 활동 목록에도 기록. 프로젝트가 바뀌면 실행 취소·대화 초기화.
+- 에이전트 오류 코드에 `CANCELLED` 추가. ko/en 문구 추가.
+
+### 검증
+
+- `bun test` **295/295 통과**(러너 12, HTTP 호출 4, 채팅 스토어·trimHistory 6 추가). 러너 테스트는 매 요청을 서버의 `modelTurnRequestSchema`로 검증한다. revision 규칙과 stop reason 규칙을 일부러 깨면 해당 테스트가 실패함을 확인했다.
+- `bun run test:e2e` **16/16 통과**(프로덕션 빌드 포함). `agent-chat.e2e.ts`: provider 없음 안내, 모의 모델 턴으로 실제 add_text 실행 → 두 번째 요청에 실제 도구 결과 → 답변 표시 → Ctrl+Z로 제거, 대기 중 중지 시 revision 불변. 스크린샷 확인.
+- `bun run typecheck` 통과, `bunx biome lint src scripts e2e` 오류 0(기존 경고 16/info 4).
+- 실제 Anthropic/OpenAI 호출은 하지 않았다(K-013, 유료·키 없음).
+
+### 제한과 다음 작업
+
+- **K-013**: 실제 모델로 채팅 확인 필요. `apps/editor/.env.local`에 `ANTHROPIC_API_KEY`(또는 `OPENAI_API_KEY`+`OPENAI_MODEL`)를 넣고 `bun run dev` 후 "AI 채팅" 탭에서 확인.
+- **K-024**: 대화는 세션 메모리 한정. **K-025**: AI 작업 중 수동 편집 시 STALE_REVISION 왕복.
+- 다음 우선순위: **T2.9 편집 계획(create/preview/apply/rollback)**. 이후 K-001 잔여 E2E, K-021 오프라인 빌드.
+
 ## 2026-12-01 — T1.8 상세 화면 한국어화 완료
 
 ### 완료

@@ -12,6 +12,7 @@ import { Timeline } from "@/timeline/components";
 import { PreviewPanel } from "@/preview/components";
 import { EditorHeader } from "@/components/editor/editor-header";
 import { EditorProvider } from "@/components/providers/editor-provider";
+import { AgentChatSession } from "@/agent/runner/agent-chat-panel";
 import { AgentBridge } from "@/agent/bridge/agent-bridge";
 import { Onboarding } from "@/components/editor/onboarding";
 import { MigrationDialog } from "@/project/components/migration-dialog";
@@ -54,6 +55,7 @@ export default function Editor() {
 					<MigrationDialog />
 					<ChangelogNotification />
 					<AgentBridge />
+					<AgentChatSession projectId={projectId} />
 				</div>
 			</EditorProvider>
 		</MobileGate>

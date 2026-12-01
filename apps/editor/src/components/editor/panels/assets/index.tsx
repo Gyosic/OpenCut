@@ -10,11 +10,13 @@ import { SoundsView } from "@/sounds/components/assets-view";
 import { StickersView } from "@/stickers/components/assets-view";
 import { TextView } from "@/text/components/assets-view";
 import { EffectsView } from "@/effects/components/assets-view";
+import { AgentChatPanel } from "@/agent/runner/agent-chat-panel";
 
 export function AssetsPanel() {
 	const { activeTab } = useAssetsPanelStore();
 
 	const viewMap: Record<Tab, React.ReactNode> = {
+		agent: <AgentChatPanel />,
 		media: <MediaView />,
 		sounds: <SoundsView />,
 		text: <TextView />,

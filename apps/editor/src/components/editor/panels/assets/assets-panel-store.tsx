@@ -12,10 +12,12 @@ import {
 	Settings01Icon,
 	SlidersHorizontalIcon,
 	ColorsIcon,
+	AiChat02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 export const TAB_KEYS = [
+	"agent",
 	"media",
 	"sounds",
 	"text",
@@ -36,6 +38,10 @@ const createHugeiconsIcon =
 	);
 
 export const tabs = {
+	agent: {
+		icon: createHugeiconsIcon({ icon: AiChat02Icon }),
+		label: "AI chat",
+	},
 	media: {
 		icon: createHugeiconsIcon({ icon: Folder03Icon }),
 		label: "Media",

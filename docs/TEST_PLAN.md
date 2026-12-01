@@ -14,10 +14,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 | 종류 | 도구 | 현황 (2026-12-01) |
 |---|---|---|
-| Unit | bun test | 33개 파일, 273개 통과 (기존 266 + i18n 카탈로그·보간·활성 로캘 7) |
+| Unit | bun test | 36개 파일, 295개 통과 (기존 266 + i18n 7 + 에이전트 루프·HTTP 호출·채팅 스토어 22) |
 | Integration (헤드리스 EditorCore) | bun test + `src/agent/__tests__/fixtures.ts` | 실제 매니저와 Command로 에이전트 도구 검증. IndexedDB 저장만 끔 |
 | LLM provider | bun test + 모의 서버 | Anthropic은 `Bun.serve` SSE 모의 서버로 SDK 스트리밍 경로와 요청 본문 검증. OpenAI 호환은 fetch 주입. 실제 API 호출은 미검증(K-013) |
-| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 12개 시나리오. 기존 4개(`agent-status`, `manual-editing` 2개, `mcp-bridge`) + `export-playback` 3개(양쪽 트림, 소스 오프셋, undo/redo, 재생·정지·재시작, 트림 후 MP4/WebM 실제 출력) + `i18n` 3개(ko/en 전환·저장·프로젝트 무변경, 잘못된 언어 값, 선택 상자 단축키 보호). `project-backup` 2개(동일/새 브라우저 복원·미디어 해시·재생·undo 분리, 손상 파일 재시도와 기존 상태 보존) 추가. T1.8에서 `i18n` 상세 화면 1개(텍스트 속성·변형 탭·타임라인 도구 모음 접근 이름·단축키 대화상자·한국어 프로젝트 목록과 날짜) 추가, 총 13개. 최종 실행 결과는 PROGRESS.md 참조 |
+| E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | 12개 시나리오. 기존 4개(`agent-status`, `manual-editing` 2개, `mcp-bridge`) + `export-playback` 3개(양쪽 트림, 소스 오프셋, undo/redo, 재생·정지·재시작, 트림 후 MP4/WebM 실제 출력) + `i18n` 3개(ko/en 전환·저장·프로젝트 무변경, 잘못된 언어 값, 선택 상자 단축키 보호). `project-backup` 2개(동일/새 브라우저 복원·미디어 해시·재생·undo 분리, 손상 파일 재시도와 기존 상태 보존) 추가. T1.8에서 `i18n` 상세 화면 1개(텍스트 속성·변형 탭·타임라인 도구 모음 접근 이름·단축키 대화상자·한국어 프로젝트 목록과 날짜) 추가. T2.8에서 `agent-chat` 3개(provider 없음 안내, 모의 모델 턴으로 add_text 실행·도구 결과 재전송·Ctrl+Z, 대기 중 중지 시 revision 불변) 추가, 총 16개. 최종 실행 결과는 PROGRESS.md 참조 |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
 | Performance | 장시간·대용량 샘플 | 미구축 |
@@ -27,7 +27,7 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 | # | 시나리오 | 검증 방법 | 상태 |
 |---|---|---|---|
 | 1 | 영상 불러와 수동 편집 후 출력 | E2E | 불러오기·분할·삭제 및 트림 후 MP4(무음)/WebM(오디오 포함) 출력 검증. 프레임 정확도·장시간 A/V 싱크는 미검증 |
-| 2 | AI 명령으로 분할·삭제 | 통합 테스트 (`split_clip`, `remove_time_range`, `delete_clips`) | 도구 수준 통과. LLM 경로는 미구현 |
+| 2 | AI 명령으로 분할·삭제 | 통합 테스트 (`split_clip`, `remove_time_range`, `delete_clips`) + 러너 테스트 | 도구·루프 통과(모의 모델). 실제 LLM 응답은 미검증(K-013) |
 | 3 | AI 수정 결과가 타임라인에 반영 | 통합 테스트 + E2E `mcp-bridge` | 통과 (타임라인 UI에 표시됨) |
 | 4 | AI 결과를 사용자가 직접 수정 | 통합 테스트 "undo reverts the last AI edit; manual edits…" | 통과 |
 | 5 | AI 작업 실행 취소 | 통합 테스트 (undo 1단계, batch undo) | 통과 |

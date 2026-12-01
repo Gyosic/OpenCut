@@ -21,8 +21,8 @@
 |---|---|---|
 | 도구 레지스트리, 검증, 트랜잭션, revision | **구현됨** | `apps/editor/src/agent/` |
 | LLM Provider 인터페이스와 구현 | **구현됨** (T2.6, 실제 API 미검증) | `apps/editor/src/agent/llm/`, `src/app/api/agent/` |
-| 에이전트 루프 (반복, 취소, 진행률) | 예정 (T2.7) | `apps/editor/src/agent/runner.ts` |
-| AI 패널 UI | 예정 (T2.8) | `apps/editor/src/components/editor/panels/agent/` |
+| 에이전트 루프 (반복, 취소, 진행률) | **구현됨** (T2.7, D-016) | `apps/editor/src/agent/runner/runner.ts`, `http-model.ts` |
+| AI 패널 UI | **구현됨** (T2.8) | `apps/editor/src/agent/runner/agent-chat-panel.tsx`, `chat-store.ts` (자산 패널 "AI 채팅" 탭) |
 | 편집 계획 | 예정 (T2.9) | `apps/editor/src/agent/plan.ts` |
 | MCP 브리지 | **구현됨** (T2.11) | `apps/editor/scripts/opencut-mcp.ts`, `src/agent/mcp/`, `src/agent/bridge/`, `src/app/api/agent/bridge/` |
 
@@ -37,10 +37,10 @@
 | 트랜잭션, 부분 실패 롤백 | `AgentTransactionCommand`, `executeEditBatch` | 구현, 테스트 |
 | AI 작업 취소 | 작업 1건 = history 1항목 → Ctrl+Z 또는 `undo` 도구 | 구현, 테스트 |
 | 충돌 감지 | `expectedRevision` → `STALE_REVISION` | 구현, 테스트 |
-| 진행률, 장시간 작업 취소 | AgentRunner의 AbortController, 도구별 진행 이벤트 | 예정 |
-| 중복 작업 방지 | 실행 중에는 같은 세션의 새 요청을 큐잉 또는 거부 | 예정 |
+| 진행률, 장시간 작업 취소 | `runAgent`의 AbortSignal과 `onEvent`(model_request/assistant/tool_result). 중지 시 실행하지 않은 도구 호출엔 CANCELLED 결과 | 구현(T2.7) |
+| 중복 작업 방지 | 채팅 실행 중에는 새 요청을 거부(보내기 버튼 → 중지 버튼). 사용자가 그 사이 편집하면 revision 불일치로 STALE_REVISION | 구현(T2.8) |
 | 편집 계획 미리보기, 사용자 확인 | 파괴적 도구(삭제·구간 제거)가 일정 규모를 넘으면 계획 모드로 전환 | 예정 |
-| 작업 로그 | 현재 탭 최근 AI 도구 실행 30건(성공/실패, 오류 코드, 시각), 키 제외 | 부분 구현(T2.10). 영속 대화 이력은 T2.8 |
+| 작업 로그 | 헤더 최근 AI 도구 실행 30건(MCP+채팅), 채팅 대화 기록(세션 한정) | 구현. 대화 영속 저장은 미구현(K-024) |
 
 ## 4. LLM Provider (T2.6 구현, D-011)
 
