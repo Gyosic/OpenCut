@@ -1,0 +1,35 @@
+import { defineConfig } from "@playwright/test";
+
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+
+/**
+ * Browser E2E (T1.2). Runs the production build in the system Chrome; the
+ * MCP bridge is a single-tab relay, so tests run serially in one worker.
+ * Run: bun run test:e2e
+ */
+export default defineConfig({
+	testDir: "./e2e",
+	testMatch: "**/*.e2e.ts",
+	workers: 1,
+	fullyParallel: false,
+	timeout: 90_000,
+	expect: { timeout: 15_000 },
+	reporter: [["list"]],
+	outputDir: "test-results/e2e",
+	use: {
+		baseURL: `http://localhost:${PORT}`,
+		channel: "chrome",
+		headless: true,
+		viewport: { width: 1440, height: 900 },
+		trace: "retain-on-failure",
+		screenshot: "only-on-failure",
+	},
+	webServer: {
+		command: `bun run build && bunx next start -p ${PORT}`,
+		url: `http://localhost:${PORT}/api/health`,
+		reuseExistingServer: !process.env.CI,
+		timeout: 300_000,
+		stdout: "ignore",
+		stderr: "pipe",
+	},
+});

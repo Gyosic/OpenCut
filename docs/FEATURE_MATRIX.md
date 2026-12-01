@@ -8,16 +8,16 @@
 - **BROKEN**: 구현되었지만 정상 동작하지 않는다
 - **UNVERIFIED**: 코드는 있으나 실제 동작(브라우저 E2E)을 확인하지 못했다
 
-> 2026-12-01 기준이다. classic 편집기의 UI 기능은 빌드와 단위 테스트만 확인했고 브라우저 E2E는 아직 수행하지 않았다. 그래서 코드가 있는 UI 기능은 대부분 UNVERIFIED로 분류했다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
+> 2026-12-01 기준이다. 브라우저 E2E(T1.2)는 가져오기(영상·오디오), 타임라인 추가, 분할, 삭제, undo/redo, 단축키, 저장 후 재열기만 다룬다. 그 외 UI 기능은 빌드와 단위 테스트만 확인했으므로 UNVERIFIED로 둔다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
 > "근거" 열은 `apps/editor/src` 기준 경로다.
 
 ## 4.1 기본 영상 편집
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 영상·이미지·오디오 가져오기 | UNVERIFIED | `core/managers/media-manager.ts`, `media/`, OPFS 저장 |
+| 영상·이미지·오디오 가져오기 | PARTIAL | 영상(WebM VP8)과 오디오(WAV) 가져오기는 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 이미지, MP4/H.264, 대용량은 미검증 |
 | 멀티트랙 타임라인 | UNVERIFIED | `timeline/` (main/overlay/audio 트랙, 5개 트랙 타입) |
-| 자르기(트림)·분할 | UNVERIFIED | `SplitElementsCommand`, 트림 컨트롤러. 분할 로직은 단위 테스트 있음 |
+| 자르기(트림)·분할 | PARTIAL | 분할(재생헤드 + S키)은 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 트림 핸들 드래그는 미검증 |
 | 영상 병합 | MISSING | 인접 클립 결합 명령 없음 |
 | 구간 삭제 | PARTIAL | 요소 단위 삭제만 가능(`DeleteElementsCommand`). 시간 범위 삭제는 분할 2회 + 삭제로 조합해야 함 |
 | Ripple Delete | UNVERIFIED | `ripple/`, `CommandManager.isRippleEnabled` |
@@ -42,9 +42,9 @@
 | 영상 필터 | PARTIAL | 효과 레지스트리에 가우시안 블러 1종만 있음 |
 | 색상·밝기 보정 | MISSING | |
 | 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |
-| 실행 취소·다시 실행 | UNVERIFIED | `CommandManager` |
-| 키보드 단축키 | UNVERIFIED | `actions/keybindings*`, 사용자 재지정 가능 |
-| 프로젝트 저장·불러오기 | UNVERIFIED | IndexedDB 자동 저장, 마이그레이션 v0→v28(단위 테스트 있음). 파일 내보내기/가져오기 없음 |
+| 실행 취소·다시 실행 | IMPLEMENTED | `CommandManager`. Ctrl+Z / Ctrl+Shift+Z E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). AI 편집 undo는 `mcp-bridge.e2e.ts` |
+| 키보드 단축키 | PARTIAL | S, Delete, Ctrl+Z, Ctrl+Shift+Z는 E2E로 확인. 나머지와 재지정은 미검증 |
+| 프로젝트 저장·불러오기 | PARTIAL | IndexedDB 자동 저장 후 새로고침해도 유지됨(E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01)). 마이그레이션 v0→v28 단위 테스트 있음. 파일 내보내기/가져오기는 없음(T1.5) |
 
 ## 4.2 오디오 편집
 
@@ -70,7 +70,7 @@
 | 직선·곡선·화살표 | MISSING | 커스텀 마스크 경로(베지어)는 있지만 그래픽 객체가 아님 |
 | 사각형·원 | UNVERIFIED | `graphics/definitions` rectangle, ellipse, polygon, star |
 | 강조 표시 | MISSING | |
-| 텍스트 | UNVERIFIED | TextElement (배경, 정렬, 폰트) |
+| 텍스트 | PARTIAL | AI 도구(add_text)로 한국어 텍스트를 넣으면 타임라인과 미리보기에 표시됨(`mcp-bridge.e2e.ts`). 수동 텍스트 UI와 스타일 편집은 미검증 |
 | 말풍선 | MISSING | |
 | 이미지 오버레이 | UNVERIFIED | ImageElement on overlay track |
 | 스티커 | UNVERIFIED | `stickers/` (Iconify 등 제공자) |
@@ -126,7 +126,7 @@
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·UI 미구현(T2.7, T2.8) |
 | Provider 추상화(Vision/STT/TTS/Detect) | MISSING | |
-| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, 실제 Chrome + MCP stdio E2E 수동 확인(스크립트는 아직 저장소에 없음, T1.2). Claude Desktop/Code/Codex 앱 자체와의 연동은 UNVERIFIED |
+| MCP (구독형 AI 앱 연동) | IMPLEMENTED | `scripts/opencut-mcp.ts`, `/api/agent/bridge/*`, `src/agent/bridge/`. 단위·통합 테스트 16개, 실제 Chrome + MCP stdio E2E 수동 확인(스크립트는 아직 저장소에 없음, T1.2). E2E `e2e/mcp-bridge.e2e.ts`. 사용자가 실사용으로 동작 확인(2026-12-01). Claude Desktop/Codex 설정은 미검증 |
 
 ## 6. UI
 

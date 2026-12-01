@@ -34,6 +34,7 @@ The app runs locally only (no desktop packaging, D-009).
 bun install
 bun run typecheck      # tsc
 bun test               # unit + headless EditorCore integration tests
+bun run test:e2e       # Playwright E2E in system Chrome (builds and starts the app)
 bunx biome lint src    # lint (0 errors required)
 bun run build          # must pass with NO env vars set (local-first)
 bun run dev            # http://localhost:3000

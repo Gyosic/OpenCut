@@ -2,7 +2,7 @@
 
 | ID | 내용 | 영향 | 대응 |
 |---|---|---|---|
-| K-001 | 브라우저 E2E 미실시. classic UI 기능(가져오기, 재생, 내보내기 등)은 빌드·단위 테스트만 확인함 | 실제 동작 회귀 여부 불명 | T1.2 Playwright 하네스 |
+| K-001 | 브라우저 E2E는 핵심 경로(가져오기·분할·삭제·undo·재열기·MCP)만 다룬다. 재생, 내보내기, 트림, 드래그, 텍스트 UI, 이미지·MP4 가져오기는 미검증 | 해당 기능의 회귀 여부 불명 | 시나리오 추가(내보내기 우선) |
 | K-002 | `SplitElementsCommand`/`InsertElementCommand`의 redo가 새 UUID를 만든다. 일반 redo에서도 선택 ID가 바뀔 수 있다 | 에이전트 트랜잭션은 redo 때 본문을 다시 실행해 대응함 | 필요 시 ID를 고정하도록 명령 개선 |
 | K-003 | `InsertElementCommand`가 첫 미디어를 넣을 때 바꾸는 프로젝트 설정(canvas, fps)은 `pushHistory: false`라 undo로 복원되지 않는다 (classic 동작) | 첫 삽입을 undo해도 캔버스 크기가 유지됨 | 검토 후 수정 |
 | K-004 | 가변 프레임레이트(VFR) 소스 정확도 미검증 | 싱크 오차 가능 | Phase 6 테스트 |
@@ -19,4 +19,6 @@
 | K-015 | MCP 브리지는 탭 하나만 연결한다(마지막 탭 우선). 편집기 UI에 연결 상태 표시가 없다 | 여러 탭 사용 시 어느 탭이 편집되는지 혼동 가능 | T2.10에서 상태 표시 |
 | K-016 | BridgeHub는 프로세스 메모리에 있다. dev 서버 재시작이나 HMR 시 대기 중인 호출이 실패할 수 있다. 탭은 EventSource가 자동 재연결한다 | 개발 중 일시 오류 | 재시도로 해결 |
 | K-017 | 백그라운드 탭에서 브라우저가 타이머·이벤트를 늦추면 MCP 호출이 30초 TIMEOUT 날 수 있음(미검증) | 긴 대기 | 탭을 앞으로. 필요 시 Web Lock·알림 검토 |
-| K-018 | Claude Desktop, Claude Code, Codex 실제 앱과의 연동은 미검증. MCP SDK 클라이언트로만 검증함 | 설정 차이 가능 | 사용자 확인 |
+| K-018 | 사용자가 실사용으로 MCP 연동이 동작함을 확인했다(2026-12-01). Claude Desktop, Codex 설정 예시는 미검증 | 설정 차이 가능 | 사용자 피드백 |
+| K-019 | E2E는 시스템 Chrome(`channel: "chrome"`)과 Playwright가 내려받은 ffmpeg(픽스처 재생성 시)에 의존한다. moon CI에서는 실행하지 않는다(`runInCI: false`) | CI 회귀 감지 안 됨 | CI 정책 결정 시(K-011) |
+| K-020 | 웹서버를 `next start`로 띄우면 `output: standalone` 경고가 뜬다(classic 설정). 동작에는 문제없음 | 경고 로그 | 배포 방식 정리 시 |

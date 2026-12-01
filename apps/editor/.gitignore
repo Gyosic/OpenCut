@@ -14,3 +14,7 @@ next-env.d.ts
 *.tsbuildinfo
 # content-collections build output
 .content-collections
+
+# Playwright
+/test-results/
+/playwright-report/

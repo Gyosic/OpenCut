@@ -2,6 +2,33 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-01 — 세션 1 (계속): T1.2 E2E 하네스 완료
+
+사용자가 MCP 브리지를 실사용으로 확인했다("잘 되는것 같아").
+
+### 완료
+
+- **T1.2 Playwright E2E** (`apps/editor/e2e/`, `playwright.config.ts`, `bun run test:e2e`)
+  - 설치: `@playwright/test` 1.65.1(Apache-2.0, devDependency). 시스템 Chrome을 쓰므로 브라우저를 내려받지 않는다. 프로덕션 빌드 서버(포트 3100)에서 한 워커로 직렬 실행한다(브리지는 탭 하나).
+  - 상태 검증: 브리지 조회 도구로 실제 EditorCore 상태를 읽는다. 이를 위해 타임라인 요소에 `data-element-id`, `data-element-type` 속성을 추가했다.
+  - 시나리오:
+    1. 영상 가져오기 → "+" 추가 → 룰러 클릭으로 탐색 → S 분할 → Delete → Ctrl+Z/Ctrl+Shift+Z → 새로고침 후 유지.
+    2. 오디오 가져오기 → 오디오 트랙에 추가.
+    3. MCP stdio 클라이언트 → 탭 편집이 UI에 표시됨, STALE_REVISION, 배치 롤백, Ctrl+Z로 AI 편집 취소, 탭 종료 후 NO_EDITOR.
+  - 픽스처: `e2e/fixtures/make-fixtures.ts`가 4초 WebM(VP8, Playwright ffmpeg)과 3초 WAV를 생성한다(커밋함).
+  - 결과: E2E 3/3 통과, 3회 반복 9/9. 단위 테스트 233/233, typecheck 통과, 린트 오류 0(e2e와 scripts 포함), 빌드 성공.
+
+### 미검증
+
+- 내보내기, 트림, 재생, 텍스트 UI, 이미지·MP4 가져오기(K-001) → T1.7.
+
+### 다음 작업 (우선순위)
+
+1. T2.10 편집기 내 MCP 연결 상태 표시(K-015).
+2. T1.7 내보내기 E2E.
+3. T1.4 i18n 기반(한국어 UI).
+4. T2.7, T2.8 내장 채팅(API 키 사용자용).
+
 ## 2026-12-01 — 세션 1 (계속): T2.11 MCP 브리지 완료
 
 ### 완료

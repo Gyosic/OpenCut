@@ -19,9 +19,11 @@ tasks:
       - 'package.json'
 
   lint:
-    command: 'bunx biome lint src'
+    command: 'bunx biome lint src scripts e2e playwright.config.ts'
     inputs:
       - 'src/**/*'
+      - 'scripts/**/*'
+      - 'e2e/**/*'
       - 'biome.json'
 
   test:
@@ -31,6 +33,12 @@ tasks:
       - 'test/**/*'
       - 'bunfig.toml'
       - 'package.json'
+
+  test-e2e:
+    command: 'bun run test:e2e'
+    options:
+      cache: false
+      runInCI: false
 
   build:
     command: 'bun run build'
