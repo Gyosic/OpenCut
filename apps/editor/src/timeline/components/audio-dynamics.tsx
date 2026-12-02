@@ -8,6 +8,7 @@ import { useEditor } from "@/editor/use-editor";
 import type { MessageKey } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { DEFAULT_LOUDNESS_TARGET, LOUDNESS_TARGETS } from "@/media/loudness";
+import { type DuckingJob, duckingJobs } from "@/media/ducking-jobs";
 import { type LoudnessJob, loudnessJobs } from "@/media/loudness-jobs";
 import type { AudioElement, VideoElement } from "@/timeline";
 import { type MediaTime, mediaTimeFromSeconds, TICKS_PER_SECOND } from "@/wasm";
@@ -209,6 +210,122 @@ export function AudioDynamics({
 					</div>
 				</SectionField>
 			)}
+			<DuckingField element={element} />
 		</>
+	);
+}
+
+const DUCK_AMOUNTS = [-6, -9, -12, -18, -24] as const;
+const DUCK_ERROR_TEXT: Record<string, MessageKey> = {
+	CONFLICT: "duckHasKeyframes",
+	OUT_OF_RANGE: "duckNoSpeech",
+	STALE_REVISION: "loudnessStale",
+};
+
+/** T4.5: lower this music clip under speech from the other clips. */
+export function DuckingField({
+	element,
+}: {
+	element: AudioElement | VideoElement;
+}) {
+	const { t } = useI18n();
+	const editor = useEditor();
+	const jobs = duckingJobs({ editor });
+	const snapshot = useSyncExternalStore(
+		jobs.subscribe,
+		jobs.getSnapshot,
+		jobs.getSnapshot,
+	);
+	const [duckDb, setDuckDb] = useState<number>(-12);
+	const [replace, setReplace] = useState(false);
+	const [startError, setStartError] = useState<string | null>(null);
+	const job: DuckingJob | undefined = [...snapshot]
+		.reverse()
+		.find((candidate) =>
+			candidate.clips.some((clip) => clip.clipId === element.id),
+		);
+	const result = job?.clips.find((clip) => clip.clipId === element.id);
+	const running = snapshot.some((candidate) => candidate.status === "running");
+	const start = () => {
+		setStartError(null);
+		try {
+			jobs.start({
+				clipIds: [element.id],
+				duckDb,
+				replaceKeyframes: replace,
+			});
+		} catch (error) {
+			setStartError((error as { code?: string }).code ?? "INTERNAL");
+		}
+	};
+	const errorCode =
+		startError ?? (job?.status === "failed" ? job.error?.code : null);
+	const status = startError ? "failed" : (job?.status ?? "idle");
+	return (
+		<SectionField label={t("duckMusic")}>
+			<div className="space-y-2" data-testid="ducking">
+				<div className="flex items-center gap-2">
+					<select
+						aria-label={t("duckAmount")}
+						className="bg-background h-8 min-w-0 flex-1 rounded-md border px-1 text-xs"
+						value={duckDb}
+						disabled={running}
+						onChange={(event) => setDuckDb(Number(event.target.value))}
+					>
+						{DUCK_AMOUNTS.map((value) => (
+							<option key={value} value={value}>
+								{value} dB
+							</option>
+						))}
+					</select>
+					{running && job?.status === "running" ? (
+						<Button
+							size="sm"
+							variant="secondary"
+							onClick={() => jobs.cancel({ jobId: job.id })}
+						>
+							{t("loudnessCancel")}
+						</Button>
+					) : (
+						<Button
+							size="sm"
+							variant="secondary"
+							disabled={running}
+							onClick={start}
+						>
+							{t("duckApply")}
+						</Button>
+					)}
+				</div>
+				<label className="flex items-center gap-2 text-xs">
+					<input
+						type="checkbox"
+						checked={replace}
+						disabled={running}
+						onChange={(event) => setReplace(event.target.checked)}
+					/>
+					{t("duckReplace")}
+				</label>
+				<p
+					className="text-muted-foreground text-xs"
+					data-testid="ducking-status"
+					data-ducking-status={status}
+				>
+					{job?.status === "running" && !startError
+						? t("duckRunning")
+						: errorCode
+							? t(DUCK_ERROR_TEXT[errorCode] ?? "duckFailed")
+							: job?.status === "complete" && result
+								? result.keyframes > 0
+									? t("duckResult", {
+											db: String(job.settings.duckDb),
+											seconds: String(result.duckedSeconds),
+											keys: String(result.keyframes),
+										})
+									: t("duckNoOverlap")
+								: t("duckHint")}
+				</p>
+			</div>
+		</SectionField>
 	);
 }

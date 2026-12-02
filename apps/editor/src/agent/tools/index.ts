@@ -1,6 +1,9 @@
 import type { AnyAgentTool } from "../types";
 import {
+	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
+	duckMusicTool,
+	getDuckingJobTool,
 	getLoudnessJobTool,
 	normalizeLoudnessTool,
 } from "./audio";
@@ -45,6 +48,9 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	normalizeLoudnessTool,
 	getLoudnessJobTool,
 	cancelLoudnessJobTool,
+	duckMusicTool,
+	getDuckingJobTool,
+	cancelDuckingJobTool,
 	getProjectStateTool,
 	getTimelineTool,
 	getMediaAssetsTool,

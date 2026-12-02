@@ -82,6 +82,8 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `set_clip_properties` | edit | `clipId`, `volumeDb`(-60~+20 dB, 0 = 원래)/`muted`/`fadeIn`/`fadeOut`(초)/`opacity`/`hidden`/`position`/`scale`/`rotation` | 타입별 적용 가능 여부 검증. 페이드 합이 클립보다 길면 `OUT_OF_RANGE`, 0은 페이드 제거(D-027) |
 | `normalize_loudness` | job | `clipIds[]`(1–50), `targetLufs=-16`(-40~-5), `peakCeilingDb=-1` | 로컬 BS.1770 측정 후 모든 클립 볼륨을 Command 1개로 적용. 즉시 job id 반환. 측정 중 타임라인이 바뀌면 적용하지 않음(`STALE_REVISION`). 키프레임/라이브러리 오디오는 `UNSUPPORTED` |
 | `get_loudness_job` / `cancel_loudness_job` | read / job | `jobId` | 상태·진행·클립별 측정 LUFS/피크/볼륨 전후·제한 이유 / 실행 중 취소(타임라인 불변) |
+| `duck_music` | job | `clipIds[]`(1–20), `duckDb=-12`(-40~-1), `attack=0.2`(0–3 s), `release=0.5`(0–5 s), `thresholdDb=-40`(-70~-10), `replaceKeyframes=false` | 음악 클립을 뺀 믹스다운에서 소리 구간을 찾아 각 음악 클립에 볼륨 키프레임을 Command 1개로 작성. 즉시 job id 반환. 기존 볼륨 키프레임은 `CONFLICT`(replaceKeyframes로 덮어씀), 소리 없음 `OUT_OF_RANGE`, 분석 중 편집 `STALE_REVISION` |
+| `get_ducking_job` / `cancel_ducking_job` | read / job | `jobId` | 상태, 찾은 소리 구간(최대 100개), 클립별 키프레임 수·감소 시간(초) |
 | `add_text` | edit | `text`, `start`, `duration`, 스타일, `trackId?` | 텍스트(자막) 클립 추가 |
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `add_graphic` | edit | `shape`(arrow/speech-bubble/rectangle/ellipse/polygon/star), `start`, `duration`, `params?`, `position?`/`scale?`/`scaleX?`/`scaleY?`/`rotation?`, `opacity?`, `trackId?` | 그래픽 트랙(없으면 생성)에 추가. params는 도형 정의로 검증(D-028) |

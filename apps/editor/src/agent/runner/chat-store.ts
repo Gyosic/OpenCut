@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { EditorCore } from "@/core";
 import { transcriptionJobs } from "@/transcription/jobs";
+import { duckingJobs } from "@/media/ducking-jobs";
 import { loudnessJobs } from "@/media/loudness-jobs";
 import { createDefaultAgentToolRegistry } from "@/agent";
 import { useAgentBridgeStore } from "@/agent/bridge/bridge-store";
@@ -206,12 +207,14 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			get().controller?.abort();
 			transcriptionJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			loudnessJobs({ editor: EditorCore.getInstance() }).cancelAll();
+			duckingJobs({ editor: EditorCore.getInstance() }).cancelAll();
 		},
 
 		reset: (projectId) => {
 			get().controller?.abort();
 			transcriptionJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			loudnessJobs({ editor: EditorCore.getInstance() }).cancelAll();
+			duckingJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			set({
 				projectId: projectId === undefined ? get().projectId : projectId,
 				messages: [],

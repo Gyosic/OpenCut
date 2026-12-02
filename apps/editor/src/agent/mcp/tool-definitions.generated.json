@@ -244,6 +244,96 @@
 		}
 	},
 	{
+		"name": "duck_music",
+		"description": "Start BGM ducking: lower music clips while anything else on the timeline makes sound (speech, narration). Mixes down every clip except the given music clips on this device, finds the sound, then writes a volume envelope (volume keyframes: duckDb lower during speech, attack/release ramps) on each music clip in ONE undo step, only if the timeline is unchanged when analysis ends. Returns a job id immediately; poll get_ducking_job. Clips with volume keyframes need replaceKeyframes: true.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 20,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"duckDb": {
+					"default": -12,
+					"type": "number",
+					"minimum": -40,
+					"maximum": -1
+				},
+				"attack": {
+					"default": 0.2,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 3
+				},
+				"release": {
+					"default": 0.5,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 5
+				},
+				"thresholdDb": {
+					"default": -40,
+					"type": "number",
+					"minimum": -70,
+					"maximum": -10
+				},
+				"replaceKeyframes": {
+					"default": false,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"clipIds"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_ducking_job",
+		"description": "Read a ducking job: running/complete/cancelled/failed, the detected sound ranges (seconds) and per music clip how many volume keyframes were written and how many seconds are ducked. STALE_REVISION means the timeline changed while analysing: start again.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_ducking_job",
+		"description": "Cancel a running ducking job. Nothing changes on the timeline when it is cancelled.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "get_project_state",
 		"description": "Summary of the open project: name, frame rate, canvas size, total duration (seconds), track/clip counts, undo availability and the current revision. Pass the revision back as expectedRevision when editing to detect concurrent changes.",
 		"kind": "read",

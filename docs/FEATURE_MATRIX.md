@@ -61,7 +61,7 @@
 | 음량 정규화 | IMPLEMENTED | T3.7: 로컬 BS.1770 integrated loudness(-14/-16/-23 LUFS), -1 dBFS 샘플 피크 상한, Command 1개 undo, stale 보호, AI `normalize_loudness`. true peak/LRA 없음(K-037) |
 | 배경 소음 감소 | MISSING | |
 | 음성 강조 | MISSING | |
-| 음성 기반 BGM 자동 볼륨(ducking) | MISSING | |
+| 음성 기반 BGM 자동 볼륨(ducking) | IMPLEMENTED | T4.5: 음악 클립을 뺀 타임라인 믹스다운을 기기에서 분석(20ms RMS, 임계값 -40 dB)해 소리 구간 동안 음악을 낮추는 볼륨 키프레임을 작성. 한 번에 undo, 분석 중 편집 시 적용 안 함. 오디오 탭·AI `duck_music`. 출력 RMS로 -12 dB 감소 E2E 확인. 말소리/효과음 구분 없음(K-042) |
 | 효과음 추천·AI 자동 삽입 | MISSING | |
 
 ## 4.3 그래픽·CG·자유 그리기
