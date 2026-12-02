@@ -154,6 +154,10 @@ export function describeElement({
 			rotate === 0;
 		if (!isDefault) base.transform = element.transform;
 	}
+	if (element.type === "graphic") {
+		base.shape = element.definitionId;
+		base.params = element.params;
+	}
 	if (element.type === "text") {
 		base.text = element.content;
 		base.style = {

@@ -69,11 +69,11 @@
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
 | 자유 그리기·펜·형광펜·지우개 | MISSING | |
-| 직선·곡선·화살표 | MISSING | 커스텀 마스크 경로(베지어)는 있지만 그래픽 객체가 아님 |
+| 직선·곡선·화살표 | IMPLEMENTED | T4.1: `arrow` 그래픽(직선/화살표/양방향/곡선 bend/점선), 도형 패널·속성·AI `add_graphic`/`update_graphic`. 미리보기 렌더·undo E2E. 끝점 핸들 없음(K-038) |
 | 사각형·원 | UNVERIFIED | `graphics/definitions` rectangle, ellipse, polygon, star |
 | 강조 표시 | MISSING | |
 | 텍스트 | PARTIAL | AI 도구(add_text)로 한국어 텍스트를 넣으면 타임라인과 미리보기에 표시됨(`mcp-bridge.e2e.ts`). 수동 텍스트 UI와 스타일 편집은 미검증 |
-| 말풍선 | MISSING | |
+| 말풍선 | IMPLEMENTED | T4.1: `speech-bubble`(둥근/타원/생각, 꼬리 5방향/없음). 글자는 텍스트 클립을 겹침(K-038). 패널 삽입·색/꼬리 변경 E2E |
 | 이미지 오버레이 | UNVERIFIED | ImageElement on overlay track |
 | 스티커 | UNVERIFIED | `stickers/` (Iconify 등 제공자) |
 | GIF | UNVERIFIED | 이미지 디코딩 경로 확인 필요 |

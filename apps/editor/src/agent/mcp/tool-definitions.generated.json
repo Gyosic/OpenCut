@@ -45,7 +45,9 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["mediaId"],
+			"required": [
+				"mediaId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -95,7 +97,9 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["mediaId"],
+			"required": [
+				"mediaId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -140,7 +144,9 @@
 					"maximum": 500
 				}
 			},
-			"required": ["jobId"],
+			"required": [
+				"jobId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -157,7 +163,9 @@
 					"minLength": 1
 				}
 			},
-			"required": ["jobId"],
+			"required": [
+				"jobId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -191,7 +199,9 @@
 					"maximum": 0
 				}
 			},
-			"required": ["clipIds"],
+			"required": [
+				"clipIds"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -208,7 +218,9 @@
 					"minLength": 1
 				}
 			},
-			"required": ["jobId"],
+			"required": [
+				"jobId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -225,7 +237,9 @@
 					"minLength": 1
 				}
 			},
-			"required": ["jobId"],
+			"required": [
+				"jobId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -303,7 +317,10 @@
 					"description": "Timeline time in seconds"
 				}
 			},
-			"required": ["clipId", "time"]
+			"required": [
+				"clipId",
+				"time"
+			]
 		}
 	},
 	{
@@ -326,7 +343,9 @@
 					}
 				}
 			},
-			"required": ["time"]
+			"required": [
+				"time"
+			]
 		}
 	},
 	{
@@ -351,7 +370,9 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["clipIds"]
+			"required": [
+				"clipIds"
+			]
 		}
 	},
 	{
@@ -381,7 +402,10 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["start", "end"]
+			"required": [
+				"start",
+				"end"
+			]
 		}
 	},
 	{
@@ -406,7 +430,10 @@
 					"type": "string"
 				}
 			},
-			"required": ["clipId", "start"]
+			"required": [
+				"clipId",
+				"start"
+			]
 		}
 	},
 	{
@@ -436,7 +463,10 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["clipId", "rate"]
+			"required": [
+				"clipId",
+				"rate"
+			]
 		}
 	},
 	{
@@ -488,7 +518,10 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				},
 				"scale": {
 					"type": "number",
@@ -501,7 +534,9 @@
 					"maximum": 3600
 				}
 			},
-			"required": ["clipId"]
+			"required": [
+				"clipId"
+			]
 		}
 	},
 	{
@@ -543,15 +578,25 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": ["normal", "bold"]
+					"enum": [
+						"normal",
+						"bold"
+					]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": ["normal", "italic"]
+					"enum": [
+						"normal",
+						"italic"
+					]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": ["left", "center", "right"]
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -576,10 +621,17 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				}
 			},
-			"required": ["text", "start", "duration"]
+			"required": [
+				"text",
+				"start",
+				"duration"
+			]
 		}
 	},
 	{
@@ -618,15 +670,25 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": ["normal", "bold"]
+					"enum": [
+						"normal",
+						"bold"
+					]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": ["normal", "italic"]
+					"enum": [
+						"normal",
+						"italic"
+					]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": ["left", "center", "right"]
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -651,10 +713,199 @@
 							"type": "number"
 						}
 					},
-					"required": ["x", "y"]
+					"required": [
+						"x",
+						"y"
+					]
 				}
 			},
-			"required": ["clipIds"]
+			"required": [
+				"clipIds"
+			]
+		}
+	},
+	{
+		"name": "add_graphic",
+		"description": "Add an annotation graphic (arrow, line, curved arrow, speech bubble or basic shape) from `start` for `duration` seconds on a graphics track (created if needed). Position/scale/rotation place it on the canvas. Returns the new clip; restyle later with update_graphic, move or fade with set_clip_properties.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"shape": {
+					"type": "string",
+					"enum": [
+						"arrow",
+						"speech-bubble",
+						"rectangle",
+						"ellipse",
+						"polygon",
+						"star"
+					],
+					"description": "arrow: arrow/line/curved arrow pointing right before rotation (params color, thickness 2–80, heads end|both|none, headSize 1.5–6, bend -100–100, dashed). speech-bubble: params style rounded|oval|thought, tail bottom-left|bottom-center|bottom-right|top-left|top-right|none, fill, stroke, strokeWidth 0–40; put an add_text clip on top for the words. rectangle/ellipse/polygon/star: fill, stroke, strokeWidth (polygon sides, star points/depth, rectangle cornerRadius)."
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"duration": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					},
+					"description": "Shape parameters; omitted ones keep their defaults"
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				},
+				"scale": {
+					"description": "Uniform scale; the shape is 512 px at scale 1",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleX": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleY": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"description": "Degrees clockwise. An arrow points right at 0, down at 90",
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				},
+				"opacity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"trackId": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"shape",
+				"start",
+				"duration"
+			]
+		}
+	},
+	{
+		"name": "update_graphic",
+		"description": "Change shape params (e.g. arrow color/bend/heads, bubble tail/style) and/or position, scale, rotation of existing graphic clips. Several clipIds share the same change. Params are checked against each clip's shape.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					},
+					"description": "Shape parameters; omitted ones keep their defaults"
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				},
+				"scale": {
+					"description": "Uniform scale; the shape is 512 px at scale 1",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleX": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleY": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"description": "Degrees clockwise. An arrow points right at 0, down at 90",
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				}
+			},
+			"required": [
+				"clipIds"
+			]
 		}
 	},
 	{
@@ -670,7 +921,9 @@
 					"minLength": 1
 				}
 			},
-			"required": ["trackId"]
+			"required": [
+				"trackId"
+			]
 		}
 	},
 	{
@@ -738,12 +991,18 @@
 								"maxLength": 300
 							}
 						},
-						"required": ["tool", "input"],
+						"required": [
+							"tool",
+							"input"
+						],
 						"additionalProperties": false
 					}
 				}
 			},
-			"required": ["title", "steps"],
+			"required": [
+				"title",
+				"steps"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -761,7 +1020,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -790,7 +1051,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -808,7 +1071,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	},
@@ -826,7 +1091,9 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": ["planId"],
+			"required": [
+				"planId"
+			],
 			"additionalProperties": false
 		}
 	}

@@ -1,7 +1,9 @@
 import { graphicsRegistry } from "../registry";
+import { arrowGraphicDefinition } from "./arrow";
 import { ellipseGraphicDefinition } from "./ellipse";
 import { polygonGraphicDefinition } from "./polygon";
 import { rectangleGraphicDefinition } from "./rectangle";
+import { speechBubbleGraphicDefinition } from "./speech-bubble";
 import { starGraphicDefinition } from "./star";
 
 const defaultGraphicDefinitions = [
@@ -9,6 +11,8 @@ const defaultGraphicDefinitions = [
 	ellipseGraphicDefinition,
 	polygonGraphicDefinition,
 	starGraphicDefinition,
+	arrowGraphicDefinition,
+	speechBubbleGraphicDefinition,
 ];
 
 export function registerDefaultGraphics(): void {
@@ -21,9 +25,11 @@ export function registerDefaultGraphics(): void {
 }
 
 export {
+	arrowGraphicDefinition,
 	ellipseGraphicDefinition,
 	polygonGraphicDefinition,
 	rectangleGraphicDefinition,
+	speechBubbleGraphicDefinition,
 	starGraphicDefinition,
 };
 export { STROKE_ALIGN_PARAM } from "./shared";

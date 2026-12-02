@@ -45,6 +45,19 @@
 | T3.6 | 무음 감지·미리보기·제거 | done | T3.1, T2.9 | D-026. 로컬 RMS·설정/후보 선택·stale/취소·전 트랙 제거 계획/복원. VAD/장시간 품질은 K-036 |
 | T3.7 | 음량 정규화·페이드 | done | T3.1 | D-027. 클립 fadeIn/fadeOut(스키마 v28 유지·백업 포함)·분할 처리, 로컬 BS.1770 정규화 job·Command 1개 undo, AI 도구 3개·volumeDb 단위 수정, 출력 디코딩 E2E. 한계 K-037 |
 
-## Phase 4 이후
+## Phase 4 — Graphics & Effects
 
-[DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)의 순서대로 진행한다. 영상 프레임/Vision 설명 자막은 Phase 5에 유지한다.
+순서는 의존성과 위험도 기준이다(D-028). 그래픽 정의는 TypeScript Canvas 2D라 바로 확장 가능하지만, 기존 효과(블러)는 prebuilt `opencut-wasm` 셰이더를 쓰고 GPU가 없으면 효과를 건너뛴다. 그래서 새 영상 효과는 T4.3에서 경로를 먼저 정한다.
+
+| ID | 작업 | 상태 | 선행 | 비고 |
+|---|---|---|---|---|
+| T4.1 | 주석 그래픽: 화살표·직선·곡선 화살표, 말풍선(둥근/타원/생각), AI `add_graphic`/`update_graphic` | done | T2.5 | D-028. 도형 패널·속성 패널 재사용, 렌더 크기 비례 선 굵기. 단위 390·E2E 40 |
+| T4.2 | 자유 그리기(펜·형광펜·지우개) 그래픽 객체 | todo | T4.1 | 경로 점 데이터·미리보기 위 입력·undo. 저장 스키마 필요 여부 결정 |
+| T4.3 | 영상 효과 경로 결정 + 모자이크(픽셀화)·색 보정(밝기/대비/채도) | todo | — | wasm 셰이더 재빌드 vs Canvas 2D CPU 경로. GPU 없는 환경과 출력 일치 검증 |
+| T4.4 | 전환 효과(크로스페이드·페이드 투 블랙) | todo | T4.3 | 인접 클립 겹침 모델·출력 일치 |
+| T4.5 | BGM 덕킹(말소리 구간에서 배경음 자동 감소) | todo | T3.6, T3.7 | 음량 키프레임 또는 구간 이득, 미리보기 = 출력 |
+| T4.6 | 효과음 라이브러리·삽입(로컬, 라이선스 확인된 소스만) | todo | — | 외부 API 없이 동작해야 함 |
+| T4.7 | TTS 나레이션 Provider(선택형) | todo | T2.6 | 로컬 우선, 외부 Provider는 선택·키 서버 보관 |
+| T4.8 | 얼굴·객체 감지·추적 그래픽/모자이크 | todo | T4.3 | D-007, 로컬 모델. Phase 5 Vision과 경계 정리 |
+
+Phase 5 이후는 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 순서대로 진행한다. 영상 프레임/Vision 설명 자막은 Phase 5에 유지한다.
