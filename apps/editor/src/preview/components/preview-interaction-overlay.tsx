@@ -8,6 +8,8 @@ import { SnapGuides } from "./snap-guides";
 import { TextEditOverlay } from "./text-edit-overlay";
 import { usePropertiesStore } from "@/components/editor/panels/properties/stores/properties-store";
 import { useEditor } from "@/editor/use-editor";
+import { useDrawingStore } from "@/preview/drawing-store";
+import { DrawingOverlay } from "./drawing-overlay";
 
 export function PreviewInteractionOverlay() {
 	const [snapLines, setSnapLines] = useState<SnapLine[]>([]);
@@ -41,6 +43,8 @@ export function PreviewInteractionOverlay() {
 		isMaskMode,
 	});
 
+	const drawTool = useDrawingStore((state) => state.tool);
+
 	const handlePointerDown = (event: React.PointerEvent) => {
 		if (viewport.handlePanPointerDown({ event })) {
 			return;
@@ -64,6 +68,14 @@ export function PreviewInteractionOverlay() {
 
 		onPointerUp(event);
 	};
+
+	if (drawTool) {
+		return (
+			<div className="absolute inset-0">
+				<DrawingOverlay />
+			</div>
+		);
+	}
 
 	return (
 		<div className="absolute inset-0">

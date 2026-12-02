@@ -68,7 +68,7 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 자유 그리기·펜·형광펜·지우개 | MISSING | |
+| 자유 그리기·펜·형광펜·지우개 | IMPLEMENTED | T4.2: 미리보기 "그리기" 모드(펜·형광펜·지우개, 색·굵기), 획마다 undo, 그리기 클립에 누적, 2048px 원본, 획 기준 선택. 미리보기 픽셀·지우개·선택·출력 프레임 E2E. 부분 지우기·쓰기 애니메이션 없음(K-041) |
 | 직선·곡선·화살표 | IMPLEMENTED | T4.1: `arrow` 그래픽(직선/화살표/양방향/곡선 bend/점선), 도형 패널·속성·AI `add_graphic`/`update_graphic`. 미리보기 렌더·undo E2E. 끝점 핸들 없음(K-038) |
 | 사각형·원 | UNVERIFIED | `graphics/definitions` rectangle, ellipse, polygon, star |
 | 강조 표시 | MISSING | |

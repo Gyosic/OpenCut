@@ -25,7 +25,24 @@ import { PREVIEW_ZOOM_PRESETS } from "@/preview/zoom";
 import { usePreviewViewport } from "./preview-viewport";
 import { GridPopover } from "./guide-popover";
 import { usePreviewStore } from "@/preview/preview-store";
+import { useDrawingStore } from "@/preview/drawing-store";
 import type { MediaTime } from "@/wasm";
+
+function DrawToggle() {
+	const { t } = useI18n();
+	const tool = useDrawingStore((state) => state.tool);
+	const setTool = useDrawingStore((state) => state.setTool);
+	return (
+		<Button
+			variant={tool ? "secondary" : "text"}
+			size="sm"
+			aria-pressed={tool !== null}
+			onClick={() => setTool(tool ? null : "pen")}
+		>
+			{t("draw")}
+		</Button>
+	);
+}
 
 export function PreviewToolbar({
 	onToggleFullscreen,
@@ -37,6 +54,7 @@ export function PreviewToolbar({
 			<TimecodeDisplay />
 			<PlayPauseButton />
 			<div className="justify-self-end flex items-center gap-2.5">
+				<DrawToggle />
 				<ZoomSelect />
 				<Separator orientation="vertical" className="h-4" />
 				{/* v0.4.0 */}

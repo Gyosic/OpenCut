@@ -1,7 +1,7 @@
 import type { SceneTracks, TimelineElement } from "@/timeline";
 import type { MediaAsset } from "@/media/types";
 import { STICKER_INTRINSIC_SIZE_FALLBACK } from "@/stickers/intrinsic-size";
-import { DEFAULT_GRAPHIC_SOURCE_SIZE } from "@/graphics";
+import { DEFAULT_GRAPHIC_SOURCE_SIZE, getGraphicDefinition } from "@/graphics";
 import { measureTextElement } from "@/text/measure-element";
 import {
 	getElementLocalTime,
@@ -105,7 +105,7 @@ function getTransformedRectBounds({
  * glow) and mask-clipped regions are intentionally excluded — handles manipulate
  * the canonical element geometry, not visual effect output.
  */
-function getElementBounds({
+export function getElementBounds({
 	element,
 	canvasSize,
 	mediaAsset,
@@ -159,6 +159,25 @@ function getElementBounds({
 			animations: element.animations,
 			localTime,
 		});
+		const definition = getGraphicDefinition({
+			definitionId: element.definitionId,
+		});
+		const content = definition.contentRect?.(element.params);
+		if (content) {
+			// A square source is contained into min(W, H) canvas px at scale 1.
+			const side = Math.min(canvasWidth, canvasHeight);
+			return getTransformedRectBounds({
+				canvasWidth,
+				canvasHeight,
+				rect: {
+					left: (content.left - 0.5) * side,
+					top: (content.top - 0.5) * side,
+					width: content.width * side,
+					height: content.height * side,
+				},
+				transform,
+			});
+		}
 		return getVisualElementBounds({
 			canvasWidth,
 			canvasHeight,

@@ -11,7 +11,7 @@ import type { ResolvedCanvasEffect } from "./nodes/visual-node";
 import { opacityRampFactor } from "@/timeline/transitions";
 import { getSourceTimeAtClipTime } from "@/retime";
 import {
-	DEFAULT_GRAPHIC_SOURCE_SIZE,
+	getGraphicSourceSize,
 	resolveGraphicElementParamsAtTime,
 } from "@/graphics";
 import {
@@ -339,8 +339,12 @@ function resolveGraphicNode({
 	const visualState = resolveVisualState({
 		params: node.params,
 		context,
-		sourceWidth: DEFAULT_GRAPHIC_SOURCE_SIZE,
-		sourceHeight: DEFAULT_GRAPHIC_SOURCE_SIZE,
+		sourceWidth: getGraphicSourceSize({
+			definitionId: node.params.definitionId,
+		}),
+		sourceHeight: getGraphicSourceSize({
+			definitionId: node.params.definitionId,
+		}),
 	});
 	if (!visualState) {
 		return null;

@@ -1,3 +1,4 @@
+import { FREEHAND_DEFINITION_ID, parseStrokes } from "@/graphics/freehand";
 import type { FrameRate } from "opencut-wasm";
 import type { EditorCore } from "@/core";
 import type { TProject } from "@/project/types";
@@ -156,7 +157,12 @@ export function describeElement({
 	}
 	if (element.type === "graphic") {
 		base.shape = element.definitionId;
-		base.params = element.params;
+		if (element.definitionId === FREEHAND_DEFINITION_ID) {
+			// Raw stroke data is large and not editable by tools; report a count.
+			base.strokes = parseStrokes({ value: element.params.strokes }).length;
+		} else {
+			base.params = element.params;
+		}
 	}
 	if (element.type === "text") {
 		base.text = element.content;

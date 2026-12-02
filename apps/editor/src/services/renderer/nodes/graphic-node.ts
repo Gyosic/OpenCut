@@ -48,9 +48,10 @@ export class GraphicNode extends VisualNode<
 			return this.cachedSource;
 		}
 
+		const size = definition.sourceSize ?? DEFAULT_GRAPHIC_SOURCE_SIZE;
 		const canvas = createOffscreenCanvas({
-			width: DEFAULT_GRAPHIC_SOURCE_SIZE,
-			height: DEFAULT_GRAPHIC_SOURCE_SIZE,
+			width: size,
+			height: size,
 		});
 		const ctx = canvas.getContext("2d") as
 			| CanvasRenderingContext2D
@@ -63,8 +64,8 @@ export class GraphicNode extends VisualNode<
 		definition.render({
 			ctx,
 			params: resolvedParams,
-			width: DEFAULT_GRAPHIC_SOURCE_SIZE,
-			height: DEFAULT_GRAPHIC_SOURCE_SIZE,
+			width: size,
+			height: size,
 		});
 
 		this.cachedKey = cacheKey;

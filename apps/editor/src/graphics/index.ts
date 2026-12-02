@@ -92,6 +92,18 @@ export function resolveGraphicElementParamsAtTime({
 	});
 }
 
+/** Source square size for a graphic definition (T4.2). */
+export function getGraphicSourceSize({
+	definitionId,
+}: {
+	definitionId: string;
+}): number {
+	return (
+		getGraphicDefinition({ definitionId }).sourceSize ??
+		DEFAULT_GRAPHIC_SOURCE_SIZE
+	);
+}
+
 export function buildGraphicPreviewUrl({
 	definitionId,
 	params,
