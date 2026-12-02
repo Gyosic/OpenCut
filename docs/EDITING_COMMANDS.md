@@ -157,3 +157,10 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 - `cancel_edit_suggestions({jobId})`.
 - `plan_edit_suggestions({jobId, mode=remove|keep, suggestionIds?, title?})`: read(계획 생성). remove는 고른 제거 제안을 합쳐 자르고, keep은 고른 하이라이트 밖을 자른다. 결과는 `create_edit_plan`과 같은 계획/미리보기이며 `apply_edit_plan`/`rollback_edit_plan`으로 적용·되돌린다. 실패: STALE_REVISION(분석 후 편집), CONFLICT(미완료), NOT_FOUND(제안 id), INVALID_INPUT(모드와 다른 종류), OUT_OF_RANGE(대상 없음·50개 초과·전체가 하이라이트).
 
+### 스타일 프리셋 (T5.5)
+
+- `list_style_presets()`: read. 사용자 라이브러리의 프리셋과 그룹.
+- `save_style_preset({clipId, name, groups?})`: job(타임라인 무변경, undo 없음). groups = text|look|transform|audio, 기본은 클립이 가진 전부. 같은 이름은 덮어쓴다. 실패: NOT_FOUND(클립), UNSUPPORTED(그 타입에 없는 그룹), OUT_OF_RANGE(50개 초과).
+- `apply_style_preset({preset: id|이름, clipIds, groups?})`: edit, 여러 클립 undo 1단계. 타입별로 받을 수 있는 그룹만 적용, 하나도 못 받는 클립이 있으면 UNSUPPORTED로 전체 거부. 이미 같으면 no-op. 실패: NOT_FOUND(프리셋/클립).
+- `delete_style_preset({preset})`: job. 이미 적용한 클립은 그대로.
+

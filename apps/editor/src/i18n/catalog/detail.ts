@@ -3,6 +3,19 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	stylePresets: "스타일 프리셋",
+	stylePresetsHint:
+		"클립의 글꼴·색·배경, 불투명도·효과, 위치·크기, 음량·페이드를 저장해 다른 클립에 한 번에 적용합니다(실행 취소 1단계). 내용과 시간은 바뀌지 않습니다. 프리셋은 이 브라우저의 모든 프로젝트에서 쓸 수 있습니다.",
+	stylePresetName: "새 프리셋 이름",
+	stylePresetSave: "이 클립 스타일 저장",
+	stylePresetChoose: "저장된 프리셋",
+	stylePresetApply: "적용",
+	stylePresetApplySelected: "선택한 클립에 적용",
+	stylePresetDelete: "프리셋 삭제",
+	stylePresetNone: "저장된 프리셋이 없습니다.",
+	stylePresetSaved: "저장했습니다.",
+	stylePresetApplied: "적용했습니다.",
+	stylePresetUnchanged: "이미 같은 스타일입니다.",
 	suggestions: "편집 제안",
 	suggestionsHint:
 		"무음, 머뭇거림(음/어/um), 바로 반복한 말, 화면 설명 속 하이라이트를 이 기기에서 찾습니다. 머뭇거림·반복은 음성 자막(대본)을 먼저 만든 경우에만 찾습니다. 제안은 근거일 뿐이니 계획 미리보기를 확인한 뒤 적용하세요.",
@@ -515,6 +528,19 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	stylePresets: "Style presets",
+	stylePresetsHint:
+		"Save a clip's font, colours and background, opacity and effects, placement, and volume and fades, then give other clips that look in one undo step. Content and timing never change. Presets are shared by every project in this browser.",
+	stylePresetName: "New preset name",
+	stylePresetSave: "Save this clip's style",
+	stylePresetChoose: "Saved preset",
+	stylePresetApply: "Apply",
+	stylePresetApplySelected: "Apply to selected clips",
+	stylePresetDelete: "Delete preset",
+	stylePresetNone: "No saved presets.",
+	stylePresetSaved: "Saved.",
+	stylePresetApplied: "Applied.",
+	stylePresetUnchanged: "Already has that style.",
 	suggestions: "Edit suggestions",
 	suggestionsHint:
 		"Finds silences, hesitations (um/uh), immediately repeated words and highlights in saved visual descriptions on this device. Hesitations and repeats need a speech transcript first. Suggestions are evidence only: check the plan preview before applying.",

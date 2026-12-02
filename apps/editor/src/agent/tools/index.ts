@@ -18,6 +18,12 @@ import {
 	getEditSuggestionsTool,
 } from "./suggestions";
 import {
+	applyStylePresetTool,
+	deleteStylePresetTool,
+	listStylePresetsTool,
+	saveStylePresetTool,
+} from "./presets";
+import {
 	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
 	duckMusicTool,
@@ -82,6 +88,10 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	findEditSuggestionsTool,
 	getEditSuggestionsTool,
 	cancelEditSuggestionsTool,
+	listStylePresetsTool,
+	saveStylePresetTool,
+	applyStylePresetTool,
+	deleteStylePresetTool,
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,

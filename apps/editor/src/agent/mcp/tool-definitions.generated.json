@@ -355,6 +355,119 @@
 		}
 	},
 	{
+		"name": "list_style_presets",
+		"description": "List the user's saved clip style presets (shared across projects in this browser) with their style groups.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "save_style_preset",
+		"description": "Save a clip's style as a reusable preset (the user's library, not the project; not undoable). Copies style only, never content, media or timing; keyframes are not copied. Saving under an existing name replaces that preset.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 60
+				},
+				"groups": {
+					"description": "text = font/size/colour/background/alignment; look = opacity, blend mode, effects; transform = position/scale/rotation; audio = volume, mute, fades. Default: all the clip has",
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"text",
+							"look",
+							"transform",
+							"audio"
+						]
+					}
+				}
+			},
+			"required": [
+				"clipId",
+				"name"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_style_preset",
+		"description": "Give clips a saved style preset (by id or name) in ONE undo step. Each clip takes only the groups its type supports (text style only on text clips, audio only on video/audio); a clip that can take none of them fails the call with UNSUPPORTED. Replacing effects drops that clip's effect keyframes. Content and timing never change.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"preset": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Preset id or name"
+				},
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"groups": {
+					"description": "text = font/size/colour/background/alignment; look = opacity, blend mode, effects; transform = position/scale/rotation; audio = volume, mute, fades. Default: all the clip has",
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"text",
+							"look",
+							"transform",
+							"audio"
+						]
+					}
+				}
+			},
+			"required": [
+				"preset",
+				"clipIds"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "delete_style_preset",
+		"description": "Delete a saved style preset (by id or name) from the user's library. Clips styled with it keep their look. Not undoable.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"preset": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"preset"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "transcribe_media",
 		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
 		"kind": "job",

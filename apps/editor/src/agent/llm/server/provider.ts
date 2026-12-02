@@ -9,7 +9,8 @@ import { runOpenAICompatibleTurn } from "./openai-compatible";
 import { AGENT_SYSTEM_PROMPT } from "./system-prompt";
 
 const MAX_MESSAGES = 400;
-const MAX_TOOLS = 64;
+/** Request sanity bound, not a design limit: OpenAI-compatible APIs accept 128 tools. */
+const MAX_TOOLS = 128;
 
 const toolCallSchema = z.object({
 	id: z.string().min(1).max(256),

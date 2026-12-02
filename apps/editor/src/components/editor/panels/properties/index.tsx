@@ -15,6 +15,7 @@ import { getPropertiesConfig } from "./registry";
 import { cn } from "@/utils/ui";
 import { EmptyView } from "./empty-view";
 import { useI18n } from "@/i18n/provider";
+import { StylePresetsSection } from "@/presets/components/style-presets-section";
 
 export function PropertiesPanel() {
 	const { t } = useI18n();
@@ -36,8 +37,13 @@ export function PropertiesPanel() {
 		return (
 			<div className="panel bg-background flex h-full flex-col items-center justify-center overflow-hidden rounded-sm border">
 				<p className="text-muted-foreground text-sm">
-					{selectedElements.length} elements selected.0
+					{selectedElements.length} elements selected.
 				</p>
+				<div className="w-full">
+					<StylePresetsSection
+						clipIds={selectedElements.map((item) => item.elementId)}
+					/>
+				</div>
 			</div>
 		);
 	}
@@ -91,6 +97,7 @@ export function PropertiesPanel() {
 			</TooltipProvider>
 			<ScrollArea className="flex-1 scrollbar-hidden">
 				{activeTab.content({ trackId: track.id })}
+				<StylePresetsSection key={element.id} clipIds={[element.id]} />
 			</ScrollArea>
 		</div>
 	);
