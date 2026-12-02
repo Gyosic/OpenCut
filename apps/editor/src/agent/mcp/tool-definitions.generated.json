@@ -468,6 +468,134 @@
 		}
 	},
 	{
+		"name": "make_short_format",
+		"description": "Turn the CURRENT project into a vertical 1080×1920 short in ONE undo step: optional keepRanges cut everything else (all tracks, sync kept), visual clips are reframed (fit contain or cover), text and graphics keep their relative place and width, background blur fills letterboxing. Changes this project; to leave the original alone use create_short, which makes a copy first.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"keepRanges": {
+					"description": "Timeline seconds to keep (e.g. highlight suggestions); everything else is cut on all tracks. Omit to keep the whole timeline",
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"start": {
+								"type": "number",
+								"minimum": 0
+							},
+							"end": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							}
+						},
+						"required": [
+							"start",
+							"end"
+						]
+					}
+				},
+				"fit": {
+					"default": "contain",
+					"description": "contain = whole picture over a blurred copy (safe for screen recordings); cover = fill the frame, cropping the sides",
+					"type": "string",
+					"enum": [
+						"contain",
+						"cover"
+					]
+				},
+				"background": {
+					"default": "blur",
+					"description": "blur = blurred video behind letterboxed media",
+					"type": "string",
+					"enum": [
+						"blur",
+						"keep"
+					]
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "create_short",
+		"description": "Make a vertical short as a NEW COPY of this project (the original is never changed): copies the project and its media, opens the copy in the editor, then applies make_short_format there (one undo step in the copy). Returns a job id; poll get_short_job. Afterwards your tools act on the copy. Take keepRanges from highlight suggestions (find_edit_suggestions with highlightQuery) after the user agrees.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"keepRanges": {
+					"description": "Timeline seconds to keep (e.g. highlight suggestions); everything else is cut on all tracks. Omit to keep the whole timeline",
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"start": {
+								"type": "number",
+								"minimum": 0
+							},
+							"end": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							}
+						},
+						"required": [
+							"start",
+							"end"
+						]
+					}
+				},
+				"fit": {
+					"default": "contain",
+					"description": "contain = whole picture over a blurred copy (safe for screen recordings); cover = fill the frame, cropping the sides",
+					"type": "string",
+					"enum": [
+						"contain",
+						"cover"
+					]
+				},
+				"background": {
+					"default": "blur",
+					"description": "blur = blurred video behind letterboxed media",
+					"type": "string",
+					"enum": [
+						"blur",
+						"keep"
+					]
+				},
+				"name": {
+					"description": "Name of the copy",
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 100
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_short_job",
+		"description": "Status of create_short: running, complete (with the copy's projectId and the reframe/cut summary) or failed. Omit jobId for recent jobs.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "transcribe_media",
 		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
 		"kind": "job",

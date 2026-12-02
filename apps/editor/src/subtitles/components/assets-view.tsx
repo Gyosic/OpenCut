@@ -51,6 +51,7 @@ import { SourceTranscriptPanel } from "./source-transcript";
 import { TranscriptionJobsStatus } from "./transcription-jobs";
 import { SilenceEditing } from "./silence-editing";
 import { EditSuggestions } from "@/editing/components/edit-suggestions";
+import { ShortsSection } from "@/shorts/components/shorts-section";
 
 const DIAGNOSTIC_BUTTON_VARIANT: Record<
 	DiagnosticSeverity,
@@ -411,6 +412,7 @@ export function Captions() {
 			<TranscriptionJobsStatus key={`jobs:${scope}`} onBusy={setJobsBusy} />
 			<SilenceEditing key={`silence:${scope}`} />
 			<EditSuggestions />
+			<ShortsSection />
 			<SourceTranscriptPanel
 				key={scope}
 				language={selectedLanguage}

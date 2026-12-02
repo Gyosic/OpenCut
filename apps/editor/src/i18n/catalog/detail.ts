@@ -3,6 +3,18 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	shorts: "쇼츠 만들기",
+	shortsHint:
+		"이 프로젝트를 복사해 세로 1080×1920 쇼츠로 바꿉니다. 원본 프로젝트는 바뀌지 않고, 복사본이 열립니다(복사본에서 실행 취소 1단계).",
+	shortsFit: "화면 맞춤",
+	shortsFitContain: "전체 화면 유지 + 흐린 배경",
+	shortsFitCover: "화면 꽉 채우기(좌우 잘림)",
+	shortsUseHighlights: "편집 제안의 하이라이트만 남기기",
+	shortsNoHighlights: "먼저 편집 제안에서 하이라이트를 찾으세요.",
+	shortsCreate: "쇼츠 복사본 만들기",
+	shortsWorking: "복사본을 만드는 중…",
+	shortsDone: "쇼츠 복사본을 열었습니다.",
+	shortsFailed: "쇼츠를 만들지 못했습니다.",
 	stylePresets: "스타일 프리셋",
 	stylePresetsHint:
 		"클립의 글꼴·색·배경, 불투명도·효과, 위치·크기, 음량·페이드를 저장해 다른 클립에 한 번에 적용합니다(실행 취소 1단계). 내용과 시간은 바뀌지 않습니다. 프리셋은 이 브라우저의 모든 프로젝트에서 쓸 수 있습니다.",
@@ -528,6 +540,18 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	shorts: "Make a short",
+	shortsHint:
+		"Copies this project and turns the copy into a vertical 1080×1920 short. The original project is not changed; the copy opens (one undo step there).",
+	shortsFit: "Fit",
+	shortsFitContain: "Whole picture over a blurred background",
+	shortsFitCover: "Fill the frame (crops the sides)",
+	shortsUseHighlights: "Keep only highlights from Edit suggestions",
+	shortsNoHighlights: "Find highlights in Edit suggestions first.",
+	shortsCreate: "Create short copy",
+	shortsWorking: "Making the copy…",
+	shortsDone: "Opened the short copy.",
+	shortsFailed: "Could not make the short.",
 	stylePresets: "Style presets",
 	stylePresetsHint:
 		"Save a clip's font, colours and background, opacity and effects, placement, and volume and fades, then give other clips that look in one undo step. Content and timing never change. Presets are shared by every project in this browser.",

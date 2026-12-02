@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { EditorCore } from "@/core";
 import { useEditor } from "@/editor/use-editor";
+import { registerEditorNavigation } from "@/editor/navigation";
 import { useKeybindingsListener } from "@/actions/use-keybindings";
 import { useKeybindingsStore } from "@/actions/keybindings-store";
 import { useTimelineStore } from "@/timeline/timeline-store";
@@ -30,6 +31,11 @@ export function EditorProvider({ projectId, children }: EditorProviderProps) {
 	useEffect(() => {
 		setLoadingProject(isLoading);
 	}, [isLoading, setLoadingProject]);
+
+	useEffect(
+		() => registerEditorNavigation((path) => router.push(path)),
+		[router],
+	);
 
 	useEffect(() => {
 		let cancelled = false;

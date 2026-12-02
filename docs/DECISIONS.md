@@ -395,3 +395,11 @@
 - 패널과 AI가 같은 도구를 레지스트리로 실행해 규칙이 같다. 속성 패널 아래 "스타일 프리셋"(단일 선택: 저장·적용, 다중 선택: 선택 클립에 적용).
 - 함께 고친 것: 내장 채팅 프록시의 요청 도구 수 상한이 64여서 도구가 65개가 되자 모든 채팅 요청이 거부되었다(runner 단위 테스트가 발견). 이 상한은 요청 크기 안전장치일 뿐이라 OpenAI 호환 API 한도인 128로 올렸다.
 
+## D-041. 쇼츠는 프로젝트 복사본에서만 만들고, 재배치는 기존 Command로 한다
+
+- 날짜: 2026-12-02 / 상태: 적용 (T5.6)
+- 캔버스는 프로젝트 단위라(씬별 캔버스 없음) "같은 프로젝트 안의 세로 버전"은 불가능하다. 원본을 지키려면 복사가 필요하다: `create_short` job이 저장 → `duplicateProjects`(미디어 포함) → 이름 "… (Short)" → 복사본 열기 → `make_short_format` → 저장. 복사본이 열리지 않으면 CONFLICT로 실패하고 아무것도 바꾸지 않는다.
+- `make_short_format`은 한 트랜잭션(undo 1단계): (1) keepRanges 여집합을 오른쪽부터 `remove_time_range(closeGap)`로 모든 트랙에서 잘라 싱크 유지, (2) `UpdateElementsCommand` 재배치, (3) `UpdateProjectSettingsCommand`로 1080×1920·`originalCanvasSize`·흐린 배경.
+- 재배치(`src/shorts/reframe.ts`, 순수 함수): 위치는 중심 기준 캔버스 픽셀이라 축별로 비율 조정. 미디어는 렌더러가 scale 1에서 contain 맞춤하므로 contain은 그대로, cover는 화면 전체 크기 클립만 `max/min` 비율로 확대(PiP는 크기 유지). 텍스트는 글자 크기가 캔버스 높이에 비례해 렌더되므로 `fontSize × (sx/sy)`로 화면 폭 대비 크기를 유지하고, 그래픽은 `scale × sx`.
+- 복사본 열기는 UI와 같은 Next 라우터 이동이다(`src/editor/navigation.ts`에 에디터가 등록). history만 바꾸거나 `loadProject`를 직접 부르면 열린 패널 아래에서 프로젝트가 바뀌어 패널이 예외로 앱을 멈출 수 있다. 라우터가 없는 헤드리스 환경에서는 직접 로드한다.
+- 함께 고친 것: 영상 캐시는 새 요청에 밀린 요청에 현재 프레임을 돌려주는데, 첫 프레임 전에는 `null`을 돌려줘 미리보기 흐린 배경이 빠졌다. 현재 프레임이 없으면 디코딩한다.

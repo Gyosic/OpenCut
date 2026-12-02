@@ -32,18 +32,23 @@ export function DescriptionsSection({ element }: { element: VideoElement }) {
 	const { t } = useI18n();
 	const analyses = useEditor((current) =>
 		analysesForMedia({
-			analyses: current.project.getActive()?.analyses,
+			analyses: current.project.getActiveOrNull()?.analyses,
 			mediaId: element.mediaId,
 		}),
 	);
-	const tracks = useEditor((current) => current.scenes.getActiveScene().tracks);
+	// OrNull: this panel can render while another project is loading.
+	const tracks = useEditor(
+		(current) => current.scenes.getActiveSceneOrNull()?.tracks ?? null,
+	);
 	/** Where a segment shows inside this clip, if anywhere. */
 	const placement = (analysis: MediaAnalysis, segmentIndex: number) =>
-		mapDescriptionsToTimeline({
-			tracks,
-			analysis,
-			segmentIndexes: [segmentIndex],
-		}).find((caption) => caption.clipId === element.id);
+		tracks
+			? mapDescriptionsToTimeline({
+					tracks,
+					analysis,
+					segmentIndexes: [segmentIndex],
+				}).find((caption) => caption.clipId === element.id)
+			: undefined;
 	const [error, setError] = useState<string | null>(null);
 	const run = (label: string, body: (execute: Execute) => void) => {
 		setError(null);

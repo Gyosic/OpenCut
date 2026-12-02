@@ -42,8 +42,15 @@ export class VideoCache {
 
 		const previous = this.frameChain.get(mediaId) ?? Promise.resolve();
 		const current = previous.then(() => {
-			if (this.seekGenerations.get(mediaId) !== generation) {
-				return sinkData.currentFrame ?? null;
+			// A newer request supersedes this one: hand back the frame on screen.
+			// Before the first frame there is none, so decode instead of
+			// returning null (the blur background asks in parallel with its
+			// clip, and a paused preview would never draw it, D-041).
+			if (
+				this.seekGenerations.get(mediaId) !== generation &&
+				sinkData.currentFrame
+			) {
+				return sinkData.currentFrame;
 			}
 			return this.resolveFrame({ sinkData, time });
 		});

@@ -164,3 +164,8 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 - `apply_style_preset({preset: id|이름, clipIds, groups?})`: edit, 여러 클립 undo 1단계. 타입별로 받을 수 있는 그룹만 적용, 하나도 못 받는 클립이 있으면 UNSUPPORTED로 전체 거부. 이미 같으면 no-op. 실패: NOT_FOUND(프리셋/클립).
 - `delete_style_preset({preset})`: job. 이미 적용한 클립은 그대로.
 
+### 쇼츠 (T5.6)
+
+- `make_short_format({keepRanges?, fit=contain|cover, background=blur|keep})`: edit, 현재 프로젝트를 1080×1920으로 undo 1단계 변환. keepRanges(타임라인 초, 최대 50) 밖은 모든 트랙에서 잘라 간격을 닫는다. 타임라인 끝 이후에서 시작하는 구간은 OUT_OF_RANGE.
+- `create_short({...같은 입력, name?})`: job. 저장 → 프로젝트·미디어 복사 → 복사본 열기 → `make_short_format` → 저장. 원본은 바뀌지 않는다. 진행 중이면 CONFLICT, 복사본을 열지 못하면 job이 CONFLICT로 실패.
+- `get_short_job({jobId?})`: read. running/complete(복사본 projectId와 결과)/failed.

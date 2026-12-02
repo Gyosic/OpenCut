@@ -118,6 +118,7 @@
 | 장면·내용 분석 | PARTIAL | T5.1: 로컬 장면 후보·대표 이미지·트림/배속 시간 매핑·검토 후 한 번 undo 분할. T5.2 분석별 사용자 승인·철회 후 MCP/내장 API 실제 이미지 전달. T5.3: AI가 본 내용을 원본 초·모델·신뢰도와 함께 프로젝트에 저장(v29, 백업 포함), 블렌딩 탭 검토와 설명 자막 넣기(undo 1단계). 설명은 연결된 AI 클라이언트가 생성하며 에디터 자체 Vision 모델은 없음, 실제 모델 설명 품질 UNVERIFIED. 한계 K-046/K-047/K-049 |
 | 편집안 생성·미리보기·적용 | PARTIAL | T5.4: 무음·머뭇거림·반복·화면 설명 하이라이트 근거를 이유와 함께 제안하고, 제거 또는 "하이라이트만 남기기" 편집 계획(T2.9)으로 미리보기 → undo 1단계 적용 → rollback. 하이라이트는 저장된 화면 설명(T5.3)의 검색어 일치뿐, 자동 중요도 판단 없음(K-050) |
 | 편집 스타일 프리셋 | IMPLEMENTED | T5.5: 클립의 텍스트 스타일·불투명도/블렌드/효과·위치/크기·음량/페이드를 사용자 프리셋으로 저장(이 브라우저의 모든 프로젝트, localStorage), 선택한 여러 클립에 타입별로 한 번에 적용(undo 1단계). 속성 패널 "스타일 프리셋", AI `save_style_preset`/`apply_style_preset`. 키프레임은 복사하지 않음(K-051) |
+| 쇼츠 구성 | IMPLEMENTED | T5.6: 자막 패널 "쇼츠 만들기"·AI `create_short`가 프로젝트와 미디어를 복사하고 복사본만 세로 1080×1920으로 변환(원본 무변경, 복사본 undo 1단계). 편집 제안 하이라이트만 남기기, 전체 화면+흐린 배경 또는 꽉 채우기, 텍스트·그래픽·PiP 비율 유지. `make_short_format`은 현재 프로젝트 변환. 미리보기·출력 흐린 배경 E2E 픽셀 검증. 자동 대상 프레이밍 없음(K-052) |
 
 ## 5. AI 에이전트
 
@@ -125,7 +126,7 @@
 |---|---|---|
 | 대화형 편집, 채팅 UI | PARTIAL | API 키 모드(T2.7/T2.8)와 Claude/Codex CLI 구독 모드(T2.12/D-019). `agent-chat`, `agent-chat-cli`, `agent-selection` E2E로 모의 모델/CLI → 실제 브리지·레지스트리 편집·undo·중지·resume 검증. 실제 Claude CLI의 기존 짧은 확인 1회 외 실제 모델 응답은 미검증(K-013/K-028). 계정 조회는 실제 양쪽 CLI로 확인 |
 | AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(브리지 상태, 최근 MCP 호출 앱, 로컬 CLI 계정, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
-| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 코어 도구 58종(zod 검증, JSON Schema), 계획 도구 7종(MCP 정의 65개, 별도 batch 1개). 모든 편집 변경은 Command 경유. 비동기 음성 작업은 job으로 구분하고 완료 시 revision 검사 후 자막 트랜잭션. 헤드리스 통합 테스트 27개 |
+| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 코어 도구 58종(zod 검증, JSON Schema), 계획 도구 7종(MCP 정의 68개, 별도 batch 1개). 모든 편집 변경은 Command 경유. 비동기 음성 작업은 job으로 구분하고 완료 시 revision 검사 후 자막 트랜잭션. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·채팅 UI는 T2.7/T2.8에서 구현 |

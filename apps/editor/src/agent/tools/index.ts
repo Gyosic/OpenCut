@@ -23,6 +23,7 @@ import {
 	listStylePresetsTool,
 	saveStylePresetTool,
 } from "./presets";
+import { createShortTool, getShortJobTool, makeShortFormatTool } from "./shorts";
 import {
 	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
@@ -92,6 +93,9 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	saveStylePresetTool,
 	applyStylePresetTool,
 	deleteStylePresetTool,
+	makeShortFormatTool,
+	createShortTool,
+	getShortJobTool,
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,
