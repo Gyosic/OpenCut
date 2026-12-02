@@ -28,6 +28,7 @@ import { BlendingTab } from "@/rendering/components/blending-tab";
 import { TransitionSection } from "@/timeline/components/transition-section";
 import { TrackingSection } from "@/vision/components/tracking-section";
 import { SceneSection } from "@/vision/components/scene-section";
+import { DescriptionsSection } from "@/vision/components/descriptions-section";
 import { AudioTab } from "@/timeline/components/audio-tab";
 import { TextTab } from "@/text/components/text-tab";
 import {
@@ -85,6 +86,7 @@ function buildBlendingTab({
 				{element.type === "video" && (
 					<SceneSection key={element.id} element={element} />
 				)}
+				{element.type === "video" && <DescriptionsSection element={element} />}
 				{(element.type === "video" || element.type === "image") && (
 					<TransitionSection element={element} trackId={trackId} />
 				)}

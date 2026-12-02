@@ -122,6 +122,160 @@
 		}
 	},
 	{
+		"name": "save_visual_descriptions",
+		"description": "Save your structured description of what is visible in a video's source, so it is kept with the project (backups included) and can become reviewed subtitles. Describe only what you actually inspected (e.g. via get_scene_frames); still frames do not prove actions between them, so lower confidence accordingly. Segments are SOURCE seconds (sourceStart/sourceEnd from get_scene_job), in order, without overlap. Give your model name. Does not touch the timeline; undoable.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"description": "A clip of the video; or give mediaId",
+					"type": "string",
+					"minLength": 1
+				},
+				"mediaId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"model": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 100
+				},
+				"language": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 35
+				},
+				"sceneJobId": {
+					"description": "Scene analysis the description is based on; must still be current",
+					"type": "string",
+					"minLength": 1
+				},
+				"replaceAnalysisId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"segments": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"sourceStart": {
+								"type": "number",
+								"minimum": 0
+							},
+							"sourceEnd": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"text": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 300
+							},
+							"confidence": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1,
+								"description": "Your own 0–1 certainty that the description is right"
+							}
+						},
+						"required": [
+							"sourceStart",
+							"sourceEnd",
+							"text",
+							"confidence"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"model",
+				"segments"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_visual_descriptions",
+		"description": "List saved visual descriptions (all, or of one media file / analysis), with model, confidence and where each segment is visible on the current timeline. Read-only.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "insert_description_captions",
+		"description": "Put saved visual descriptions on a NEW top text track as subtitles, wherever their source spans are visible on the timeline now (split/trimmed/retimed clips handled). Optionally only some segment indexes or a minimum confidence. ONE undo step. Show the user the descriptions first; they are model output.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"segmentIndexes": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					}
+				},
+				"minConfidence": {
+					"default": 0,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"analysisId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "delete_visual_descriptions",
+		"description": "Delete a saved visual description analysis. Subtitles already inserted stay. Undoable.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"analysisId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "transcribe_media",
 		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
 		"kind": "job",

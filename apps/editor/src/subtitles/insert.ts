@@ -1,19 +1,18 @@
 import type { EditorCore } from "@/core";
 import { AddTrackCommand, InsertElementCommand } from "@/commands";
+import type { Command } from "@/commands/base-command";
 import { buildSubtitleTextElement } from "./build-subtitle-text-element";
 import { AgentTransactionCommand } from "@/agent/transaction";
 import type { SubtitleCue } from "./types";
 
-export function insertCaptionChunksAsTextTrack({
+/** Commands that add a new top text track holding one text clip per caption. */
+export function captionTrackCommands({
 	editor,
 	captions,
 }: {
 	editor: EditorCore;
 	captions: SubtitleCue[];
-}): string | null {
-	if (captions.length === 0) {
-		return null;
-	}
+}): { trackId: string; commands: Command[] } {
 	if (
 		captions.some(
 			(caption) =>
@@ -40,12 +39,25 @@ export function insertCaptionChunksAsTextTrack({
 				}),
 			}),
 	);
+	return { trackId, commands: [addTrackCommand, ...insertCommands] };
+}
+
+export function insertCaptionChunksAsTextTrack({
+	editor,
+	captions,
+}: {
+	editor: EditorCore;
+	captions: SubtitleCue[];
+}): string | null {
+	if (captions.length === 0) {
+		return null;
+	}
+	const { trackId, commands } = captionTrackCommands({ editor, captions });
 	editor.command.execute({
 		command: new AgentTransactionCommand({
 			label: "Insert captions",
 			body: (tx) => {
-				tx.run(addTrackCommand);
-				for (const command of insertCommands) tx.run(command);
+				for (const command of commands) tx.run(command);
 			},
 		}),
 	});

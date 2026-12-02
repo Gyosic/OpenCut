@@ -2,6 +2,7 @@ import type { TimelineElement } from "@/timeline";
 import type { TProject } from "@/project/types";
 import type { MediaAsset } from "@/media/types";
 import { CURRENT_PROJECT_VERSION } from "@/services/storage/migrations";
+import { transformProjectV28ToV29 } from "@/services/storage/migrations/transformers/v28-to-v29";
 import { manifestSchema, type ArchiveManifest } from "./schema";
 
 const MAGIC = "OCUTBKP1";
@@ -50,6 +51,9 @@ function validateReferences({ manifest }: { manifest: ArchiveManifest }) {
 	const assets = new Map(manifest.assets.map((asset) => [asset.id, asset]));
 	if (assets.size !== manifest.assets.length)
 		throw new ProjectArchiveError("INVALID_ARCHIVE");
+	for (const analysis of manifest.project.analyses ?? [])
+		if (!assets.has(analysis.mediaId))
+			throw new ProjectArchiveError("MISSING_MEDIA");
 	const scenes = manifest.project.scenes;
 	if (
 		new Set(scenes.map((scene) => scene.id)).size !== scenes.length ||
@@ -90,6 +94,11 @@ export async function createProjectArchive({
 	mediaAssets: MediaAsset[];
 }): Promise<Blob> {
 	const snapshot = JSON.parse(JSON.stringify(project));
+	// Analyses of media no longer in the project are not part of the backup.
+	if (project.analyses)
+		snapshot.analyses = project.analyses.filter((analysis) =>
+			mediaAssets.some((asset) => asset.id === analysis.mediaId),
+		);
 	// Library audio is a remote URL, not an imported local file. Never silently
 	// produce a backup that depends on that URL still working at restore time.
 	for (const scene of project.scenes) {
@@ -167,6 +176,9 @@ export async function readProjectArchive({
 		if (!hash.every((value, index) => value === header[index + 12]))
 			throw new ProjectArchiveError("INVALID_ARCHIVE");
 		const raw = JSON.parse(await json.text());
+		// v28 backups (before saved analyses) are upgraded in place.
+		if (raw?.version === 1 && raw?.project?.version === 28)
+			raw.project = transformProjectV28ToV29({ project: raw.project }).project;
 		if (raw?.version !== 1 || raw?.project?.version !== CURRENT_PROJECT_VERSION)
 			throw new ProjectArchiveError("UNSUPPORTED_VERSION");
 		const manifest = manifestSchema.parse(raw);

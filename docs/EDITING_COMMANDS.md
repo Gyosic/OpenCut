@@ -142,3 +142,11 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 ### T5.2 승인형 이미지 조회
 
 `get_scene_frames({jobId, sceneIndexes:[0,2]})`는 read 도구다. 사용자가 해당 완료 분석의 AI 프레임 공유를 허용해야 하며 1~3개의 중복 없는 0-based 인덱스를 받는다. 이미지당 JPEG base64 400,000자, 긴 변 최대 640px. 출력 구간 start/end와 timelineTime은 타임라인 초, sourceTime은 원본 초이며 MCP는 텍스트 메타데이터와 image 블록을 반환한다. 실패: PERMISSION_DENIED(동의 없음), STALE_REVISION(클립 변경), NOT_FOUND(다른 프로젝트/씬/만료), INVALID_INPUT(형식/개수/중복), OUT_OF_RANGE(장면 인덱스). 동의 자체를 부여하는 AI 도구는 없다. 조회/동의/철회는 Command/undo를 만들지 않는다. 단위 테스트와 실제 로컬 MCP E2E로 차단/허용/철회 및 undo 후 재허용 필요를 확인한다.
+
+### 저장된 화면 설명 (T5.3)
+
+- `save_visual_descriptions({clipId | mediaId, model, segments:[{sourceStart, sourceEnd, text, confidence}], language?, sceneJobId?, replaceAnalysisId?})`: edit. 원본 초, 순서대로·겹침 없음. 타임라인은 바꾸지 않고 프로젝트 `analyses`만 바꾼다(undo 가능). 실패: INVALID_INPUT(clipId/mediaId 둘 다 또는 없음), OUT_OF_RANGE(겹침·원본 길이 초과·개수 한도), NOT_FOUND(클립/미디어/장면 분석), UNSUPPORTED(영상이 아님), STALE_REVISION(장면 분석이 오래됨), CONFLICT(다른 미디어의 분석).
+- `get_visual_descriptions({mediaId?, analysisId?})`: read. 구간마다 현재 타임라인 위치(`onTimeline`)를 함께 반환한다.
+- `insert_description_captions({analysisId, segmentIndexes?, minConfidence=0})`: edit. 새 최상단 텍스트 트랙에 자막을 넣는다(undo 1단계). 보이는 구간이 없으면 OUT_OF_RANGE.
+- `delete_visual_descriptions({analysisId})`: edit. 넣은 자막은 그대로 둔다.
+

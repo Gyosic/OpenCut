@@ -7,6 +7,12 @@ import {
 	splitAtScenesTool,
 } from "./scenes";
 import {
+	deleteVisualDescriptionsTool,
+	getVisualDescriptionsTool,
+	insertDescriptionCaptionsTool,
+	saveVisualDescriptionsTool,
+} from "./descriptions";
+import {
 	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
 	duckMusicTool,
@@ -64,6 +70,10 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	getSceneFramesTool,
 	cancelSceneJobTool,
 	splitAtScenesTool,
+	saveVisualDescriptionsTool,
+	getVisualDescriptionsTool,
+	insertDescriptionCaptionsTool,
+	deleteVisualDescriptionsTool,
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,

@@ -367,3 +367,13 @@
 - MCP는 JSON 텍스트 메타데이터 + 실제 `image` content block으로 반환한다. 내장 API는 Anthropic `tool_result.content`에 text/image 블록, OpenAI 호환 Chat Completions는 모든 tool 응답 뒤에 순서가 지정된 user image_url 입력을 추가한다. 이미지 바이트를 일반 텍스트로 중복 전송하지 않는다. 공식 [Anthropic tool result images](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)와 [OpenAI image inputs](https://developers.openai.com/api/docs/guides/images-vision)를 확인했다. 선택 모델/호환 서버는 이미지 입력을 지원해야 한다.
 - 내장 채팅 이벤트·기록에는 이미지 데이터 대신 작업/인덱스 참조만 남긴다. 매 요청 직전에 현재 동의를 다시 확인해 최대 최신 6장을 붙인다. 서버 스키마도 요청 전체 6장·결과당 3장과 이미지 형식/길이를 제한한다. 철회·만료·stale 후 재전송을 차단한다. 이미 보낸 요청이나 외부 CLI/MCP 클라이언트의 기록은 회수할 수 없으며 UI에 이 점을 표시한다.
 - 새 의존성·프로젝트 저장 스키마 변경은 없다. 검증은 합성 RGB 영상, 모의 API, 실제 로컬 MCP 프로토콜로 진행한다. 실제 사용자 미디어 외부 전송/유료 호출/실제 CLI Vision 품질은 검증하지 않는다. 구조화된 장면 설명·신뢰도·모델 이력 저장/마이그레이션과 검토 후 설명 자막은 T5.3이다.
+
+## D-038. 화면 설명은 연결된 AI가 쓰고 에디터는 구조화해 저장·검토만 한다
+
+- 날짜: 2026-12-02 / 상태: 적용 (T5.3)
+- 설명을 생성하는 모델은 사용자가 이미 연결한 AI 클라이언트(MCP의 Claude Desktop/Code·Codex, 내장 채팅의 구독 CLI/선택형 API)다. AI가 T5.2의 승인된 대표 프레임을 보고 `save_visual_descriptions`로 저장한다. 에디터에는 새 Vision Provider·외부 호출·키·의존성이 없다. 로컬 우선(규칙 3)과 외부 전송 승인 경로(D-037)를 그대로 유지한다. 브라우저 내 캡션 모델(BLIP/Florence 등)은 크기·품질·라이선스 검토가 필요해 이번 범위에서 제외했다.
+- 저장: 프로젝트 스키마 v29 `analyses`. 원본 초 기준이라 클립을 분할·트림·배속해도 다시 매핑된다. `model`은 AI가 스스로 밝힌 이름이고 `confidence`는 모델 자체 추정치다(보정 안 됨). 이 점을 UI·도구 설명에 밝힌다. 레코드에 `schemaVersion` 1을 두어 이후 형식 변경을 구분한다.
+- 모든 변경은 `SetProjectAnalysesCommand` 하나로 undo/redo 된다. 자막 넣기는 기존 자막 삽입 경로(`captionTrackCommands`)를 재사용해 새 텍스트 트랙 + 요소를 한 트랜잭션으로 넣는다. 겹치는 배치(오버레이 복제 등)는 앞 자막을 유지한다.
+- 백업: `.opencut`에 포함. 내보낼 때 없는 미디어의 분석은 제외하고, 가져올 때 미디어 참조를 검사한다. v28 백업은 가져올 때 v28→v29 변환을 적용해 계속 복원된다.
+- 충돌 보호: 원본 길이 초과·겹침·순서 오류는 OUT_OF_RANGE, 근거 장면 분석이 오래되었으면 STALE_REVISION, 다른 미디어면 CONFLICT. 저장은 즉시 끝나는 동작이라 취소 대상이 없다(긴 작업은 T5.1/T5.2의 job이 담당).
+

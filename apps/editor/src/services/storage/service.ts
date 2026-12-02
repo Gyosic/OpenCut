@@ -160,6 +160,7 @@ class StorageService {
 			settings: project.settings,
 			version: project.version,
 			timelineViewState: project.timelineViewState,
+			analyses: project.analyses ?? [],
 		};
 
 		await this.projectsAdapter.set(project.metadata.id, serializedProject);
@@ -217,6 +218,9 @@ class StorageService {
 			settings: serializedProject.settings,
 			version: serializedProject.version,
 			timelineViewState: serializedProject.timelineViewState,
+			analyses: Array.isArray(serializedProject.analyses)
+				? serializedProject.analyses
+				: [],
 		};
 
 		return { project };

@@ -3,6 +3,15 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	descriptions: "화면 설명",
+	descriptionsHint:
+		"AI가 승인된 대표 프레임을 보고 저장한 설명입니다. 모델 출력이므로 확인한 뒤 자막으로 넣으세요.",
+	descriptionsEmpty:
+		"저장된 설명이 없습니다. 장면 분석에서 프레임 공유를 허용한 뒤 AI에게 화면 설명을 요청하세요.",
+	descriptionsInsert: "자막으로 넣기",
+	descriptionsDelete: "삭제",
+	descriptionsConfidence: "신뢰도",
+	descriptionsNotVisible: "타임라인에 보이는 구간이 없습니다.",
 	sceneAnalysis: "장면 분석",
 	sceneShare: "AI에 이 분석의 대표 프레임 공유 허용",
 	sceneShareHint:
@@ -487,6 +496,15 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	descriptions: "Visual descriptions",
+	descriptionsHint:
+		"Descriptions an AI saved after looking at approved scene frames. They are model output: review them before inserting as subtitles.",
+	descriptionsEmpty:
+		"No saved descriptions. Allow frame sharing in Scene analysis, then ask the AI to describe the video.",
+	descriptionsInsert: "Insert as subtitles",
+	descriptionsDelete: "Delete",
+	descriptionsConfidence: "confidence",
+	descriptionsNotVisible: "None of these spans are visible on the timeline.",
 	sceneAnalysis: "Scene analysis",
 	sceneShare: "Allow AI frame sharing for this analysis",
 	sceneShareHint:

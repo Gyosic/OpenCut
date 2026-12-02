@@ -2,7 +2,7 @@
 
 타입 정의는 `apps/editor/src/project/types.ts`, `src/timeline/types.ts`, `src/services/storage/types.ts`에 있다.
 
-## 1. 현재 구조 (classic, 스키마 버전 28)
+## 1. 현재 구조 (classic, 스키마 버전 29)
 
 ```text
 TProject
@@ -46,15 +46,15 @@ TProject
 | UI 설정, 단축키 | localStorage |
 
 - 자동 저장: `SaveManager`가 scenes/timeline 변경을 구독하고 800ms 디바운스로 저장한다.
-- 마이그레이션: `services/storage/migrations/` v0→v28. 변환 함수마다 테스트가 있다. 스키마를 바꿀 때는 **새 버전 번호와 transformer, 테스트를 함께 추가**한다.
+- 마이그레이션: `services/storage/migrations/` v0→v29. 변환 함수마다 테스트가 있다. 스키마를 바꿀 때는 **새 버전 번호와 transformer, 테스트를 함께 추가**한다.
 
 ## 프로젝트 백업 파일 (T1.5, D-014)
 
-- `.opencut` 컨테이너 v1은 프로젝트 스키마 v28의 직렬화 데이터와 가져온 미디어 원본 바이트를 포함한다. 형식·사용 방법은 [PROJECT_BACKUP.md](PROJECT_BACKUP.md).
+- `.opencut` 컨테이너 v1은 프로젝트 스키마 v29(v28 백업은 가져올 때 v29로 변환)의 직렬화 데이터와 가져온 미디어 원본 바이트를 포함한다. 형식·사용 방법은 [PROJECT_BACKUP.md](PROJECT_BACKUP.md).
 - 프로젝트/씬 날짜는 ISO 문자열로 저장하고 가져오기 때 Date로 복원한다. 런타임 AudioBuffer와 blob URL은 저장하지 않는다. 영상/오디오/이미지 메타데이터에 이미 정의된 `fps`, `hasAudio`도 저장/로드한다.
 - 복원은 새 프로젝트 ID를 발급하고 기존 씬·트랙·요소·미디어 ID 참조를 유지한다. 미디어는 새 프로젝트의 IndexedDB/OPFS 공간에 저장하고 프로젝트를 마지막에 등록한다.
 - 프로젝트 전환 시 이전 프로젝트의 undo/redo·선택·재생 위치는 이어받지 않는다. 저장된 편집 데이터는 로드 경로로만 초기화하고 기존 프로젝트의 타임라인을 직접 수정하지 않는다.
-- 프로젝트 저장 스키마에는 새 필드를 추가하지 않았으므로 스키마 버전은 v28을 유지한다. 백업 컨테이너 버전은 이와 별개다.
+- 백업 컨테이너 버전은 프로젝트 스키마 버전과 별개다. v29의 `analyses`도 백업에 포함되며 백업에 없는 미디어의 분석은 내보낼 때 제외한다.
 
 ## T3.1 전사 런타임 데이터
 
@@ -92,3 +92,20 @@ SceneJob은 프로젝트/씬/클립 ID·상태·실제 샘플 간격·후보 장
 
 
 T5.2 런타임 확장: `SceneJob.framesShared`는 기본 false인 UI 전용 동의 상태다. 원본/타이밍/프로젝트/씬 변경 후 false로 철회하고 undo로 복구하지 않는다. 대표 JPEG는 최대 640px(패널 표시 160px)이며 영속 저장하지 않는다. 내장 `AgentToolResultMessage.sceneFrames`는 jobId/sceneIndexes 참조만 기록에 보관한다. `images`는 매 요청 직전에 권한을 확인해 채우는 임시 전송 필드이며 결과 이력/프로젝트/백업에 저장하지 않는다. 기존 프로젝트 버전/마이그레이션은 변경하지 않았다(D-037).
+
+## 저장된 화면 설명 (T5.3, 스키마 v29, D-038)
+
+`TProject.analyses?: MediaAnalysis[]` (v28→v29 마이그레이션은 빈 배열을 추가한다).
+
+| 필드 | 의미 |
+|---|---|
+| `id`, `mediaId` | 분석 ID, 설명한 영상 미디어 |
+| `kind` | `"visual-description"` |
+| `schemaVersion` | 레코드 형식 버전, 현재 1 |
+| `origin`, `model` | `"ai"`/`"user"`, AI가 스스로 밝힌 모델 이름(검증 불가) |
+| `createdAt` | ISO 문자열 |
+| `sceneJobId?`, `language?` | 근거가 된 장면 분석, 언어 |
+| `segments[]` | `{start, end, text, confidence}`. **원본 초**, 순서대로·겹침 없음, 원본 길이 이내, 텍스트 300자, 신뢰도 0–1(모델 자체 추정) |
+
+한도: 프로젝트당 100개, 분석당 200구간. 변경은 `SetProjectAnalysesCommand`(undo 가능)로만 한다. 자막으로 넣을 때 현재 타임라인의 해당 미디어 영상 클립(분할·트림·배속)에 원본 구간을 매핑해 새 텍스트 트랙에 넣는다.
+

@@ -4,6 +4,7 @@ import {
 	type AnimationPath,
 } from "@/animation/types";
 import type { SerializedProject } from "@/services/storage/types";
+import { ANALYSIS_LIMITS } from "@/project/analyses";
 import { CURRENT_PROJECT_VERSION } from "@/services/storage/migrations";
 import type { MediaTime } from "@/wasm";
 
@@ -328,6 +329,35 @@ export const projectSchema = z.object({
 			z.object({ type: z.literal("blur"), blurIntensity: n }),
 		]),
 	}),
+	analyses: z
+		.array(
+			z.object({
+				id,
+				mediaId: id,
+				kind: z.literal("visual-description"),
+				schemaVersion: z.literal(1),
+				origin: z.enum(["ai", "user"]),
+				model: z.string().max(ANALYSIS_LIMITS.model),
+				createdAt: date,
+				sceneJobId: z.string().max(200).optional(),
+				language: z.string().max(35).optional(),
+				segments: z
+					.array(
+						z
+							.object({
+								start: n.nonnegative(),
+								end: n.positive(),
+								text: z.string().min(1).max(ANALYSIS_LIMITS.text),
+								confidence: n.min(0).max(1),
+							})
+							.refine((segment) => segment.end > segment.start),
+					)
+					.min(1)
+					.max(ANALYSIS_LIMITS.segments),
+			}),
+		)
+		.max(ANALYSIS_LIMITS.analyses)
+		.optional(),
 	timelineViewState: z
 		.object({
 			zoomLevel: n.positive(),
