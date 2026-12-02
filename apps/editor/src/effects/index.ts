@@ -19,6 +19,9 @@ export function resolveEffectPasses({
 	width: number;
 	height: number;
 }): EffectPass[] {
+	if (definition.renderer.canvas) {
+		return [];
+	}
 	if (definition.renderer.buildPasses) {
 		return definition.renderer.buildPasses({ effectParams, width, height });
 	}
@@ -26,6 +29,15 @@ export function resolveEffectPasses({
 		shader: pass.shader,
 		uniforms: pass.uniforms({ effectParams, width, height }),
 	}));
+}
+
+/** Canvas effects only work on clips, not as a standalone effect layer. */
+export function isClipOnlyEffect({
+	definition,
+}: {
+	definition: EffectDefinition;
+}): boolean {
+	return definition.renderer.canvas !== undefined;
 }
 
 export const EFFECT_TARGET_ELEMENT_TYPES = VISUAL_ELEMENT_TYPES;

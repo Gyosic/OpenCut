@@ -44,6 +44,8 @@ class WasmCompositor {
 	private initializedSize: { width: number; height: number } | null = null;
 	private cache = new Map<string, RenderedCacheEntry | ExternalCacheEntry>();
 
+	private surfaceGeneration = 0;
+
 	ensureInitialized({ width, height }: { width: number; height: number }) {
 		if (!this.canvas) {
 			initCompositor(width, height);
@@ -60,6 +62,20 @@ class WasmCompositor {
 			resizeCompositor(width, height);
 			this.initializedSize = { width, height };
 		}
+	}
+
+	/**
+	 * Standalone wasm GPU helpers (effect thumbnails, mask feather) render on
+	 * the same surface and resize it. Forget our size so the next frame
+	 * resizes back, and bump the generation so the preview redraws.
+	 */
+	invalidateSurface() {
+		this.initializedSize = null;
+		this.surfaceGeneration++;
+	}
+
+	getSurfaceGeneration(): number {
+		return this.surfaceGeneration;
 	}
 
 	getCanvas(): HTMLCanvasElement {

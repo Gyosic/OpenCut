@@ -3,7 +3,16 @@
 import { useEffect, useRef, useCallback } from "react";
 import { PanelView } from "@/components/editor/panels/assets/views/base-panel";
 import { DraggableItem } from "@/components/editor/panels/assets/draggable-item";
-import { effectsRegistry, EFFECT_TARGET_ELEMENT_TYPES } from "@/effects";
+import { toast } from "sonner";
+import {
+	effectsRegistry,
+	EFFECT_TARGET_ELEMENT_TYPES,
+	isClipOnlyEffect,
+} from "@/effects";
+import { BatchCommand } from "@/commands/batch-command";
+import { AddClipEffectCommand } from "@/commands/timeline/element/effects";
+import { useI18n } from "@/i18n/provider";
+import { isVisualElement } from "@/timeline/element-utils";
 import { effectPreviewService } from "@/services/renderer/effect-preview";
 import { useEditor } from "@/editor/use-editor";
 import { buildEffectElement } from "@/timeline/element-utils";
@@ -56,7 +65,35 @@ function EffectPreviewCanvas({ effectType }: { effectType: string }) {
 function EffectItem({ effect }: { effect: EffectDefinition }) {
 	const editor = useEditor();
 
+	const { t } = useI18n();
+
 	const handleAddToTimeline = useCallback(() => {
+		if (isClipOnlyEffect({ definition: effect })) {
+			// Canvas effects change a clip's own pixels: apply them to the
+			// selected visual clips in one undo step (D-029).
+			const targets = editor.timeline
+				.getElementsWithTracks({
+					elements: editor.selection.getSelectedElements(),
+				})
+				.filter(({ element }) => isVisualElement(element));
+			if (targets.length === 0) {
+				toast.error(t("effectNeedsClip"));
+				return;
+			}
+			editor.command.execute({
+				command: new BatchCommand(
+					targets.map(
+						({ track, element }) =>
+							new AddClipEffectCommand({
+								trackId: track.id,
+								elementId: element.id,
+								effectType: effect.type,
+							}),
+					),
+				),
+			});
+			return;
+		}
 		const currentTime = editor.playback.getCurrentTime();
 		const element = buildEffectElement({
 			effectType: effect.type,
@@ -67,7 +104,7 @@ function EffectItem({ effect }: { effect: EffectDefinition }) {
 			placement: { mode: "auto", trackType: "effect" },
 			element,
 		});
-	}, [editor, effect.type]);
+	}, [editor, effect, t]);
 
 	const preview = <EffectPreviewCanvas effectType={effect.type} />;
 

@@ -26,6 +26,7 @@ import type {
 	TextureUploadDescriptor,
 } from "./types";
 import { DEFAULT_GRAPHIC_SOURCE_SIZE } from "@/graphics";
+import { applyCanvasEffects } from "@/effects/canvas";
 
 export async function buildFrameDescriptor({
 	node,
@@ -240,13 +241,40 @@ async function collectVisualSourceNode({
 			: (node.resolved as ResolvedVisualSourceNodeState).sourceHeight;
 
 	const textureId = `${path}:source`;
-	textures.set(textureId, {
-		kind: "external",
-		id: textureId,
-		source,
-		width: sourceWidth,
-		height: sourceHeight,
-	});
+	const { canvasEffects } = node.resolved;
+	if (canvasEffects.length > 0) {
+		// Canvas effects rewrite the clip's own pixels (D-029). The hash covers
+		// the frame identity, the clip time and the effect/shape params.
+		const contentHash = `fx:${identityKey(source)}:${node.resolved.localTime}:${sourceWidth}x${sourceHeight}:${JSON.stringify(canvasEffects)}:${
+			node instanceof GraphicNode
+				? JSON.stringify(node.resolved.resolvedParams)
+				: ""
+		}`;
+		textures.set(textureId, {
+			kind: "rendered",
+			id: textureId,
+			contentHash,
+			width: sourceWidth,
+			height: sourceHeight,
+			draw: (ctx) => {
+				ctx.drawImage(source, 0, 0, sourceWidth, sourceHeight);
+				applyCanvasEffects({
+					ctx,
+					width: sourceWidth,
+					height: sourceHeight,
+					effects: canvasEffects,
+				});
+			},
+		});
+	} else {
+		textures.set(textureId, {
+			kind: "external",
+			id: textureId,
+			source,
+			width: sourceWidth,
+			height: sourceHeight,
+		});
+	}
 
 	const transform = computeVisualTransform({
 		renderer,
@@ -311,6 +339,14 @@ function collectTextNode({
 		height,
 		draw: (ctx) => {
 			renderTextToContext({ node, ctx });
+			if (node.resolved?.canvasEffects.length) {
+				applyCanvasEffects({
+					ctx,
+					width,
+					height,
+					effects: node.resolved.canvasEffects,
+				});
+			}
 		},
 	});
 	items.push({

@@ -4,6 +4,7 @@ import {
 	initializeGpu,
 } from "opencut-wasm";
 import type { EffectPass, EffectUniformValue } from "@/effects/types";
+import { wasmCompositor } from "./compositor/wasm-compositor";
 
 let gpuAvailable = false;
 let initPromise: Promise<void> | null = null;
@@ -49,12 +50,14 @@ export const gpuRenderer = {
 			height,
 			label: "effect source",
 		});
-		return applyEffectPasses({
+		const result = applyEffectPasses({
 			source: sourceCanvas,
 			width,
 			height,
 			passes: serializeEffectPasses(passes),
 		});
+		wasmCompositor.invalidateSurface();
+		return result;
 	},
 
 	applyMaskFeather({
@@ -78,12 +81,14 @@ export const gpuRenderer = {
 			height,
 			label: "mask source",
 		});
-		return applyMaskFeatherWasm({
+		const result = applyMaskFeatherWasm({
 			mask: sourceCanvas,
 			width,
 			height,
 			feather,
 		});
+		wasmCompositor.invalidateSurface();
+		return result;
 	},
 };
 

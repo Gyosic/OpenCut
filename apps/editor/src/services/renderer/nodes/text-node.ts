@@ -1,3 +1,4 @@
+import type { ResolvedCanvasEffect } from "./visual-node";
 import { BaseNode } from "./base-node";
 import type { TextElement } from "@/timeline";
 import type { EffectPass } from "@/effects/types";
@@ -17,6 +18,7 @@ export interface ResolvedTextNodeState {
 	textColor: string;
 	backgroundColor: string;
 	effectPasses: EffectPass[][];
+	canvasEffects: ResolvedCanvasEffect[];
 	measuredText: MeasuredTextElement;
 }
 

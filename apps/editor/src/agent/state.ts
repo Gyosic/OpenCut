@@ -169,7 +169,11 @@ export function describeElement({
 		};
 	}
 	if ("effects" in element && element.effects && element.effects.length > 0) {
-		base.effects = element.effects.map((effect) => effect.type);
+		base.effects = element.effects.map((effect) => ({
+			type: effect.type,
+			enabled: effect.enabled,
+			params: effect.params,
+		}));
 	}
 	return base;
 }

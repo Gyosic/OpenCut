@@ -14,8 +14,14 @@ if (typeof globalThis.OffscreenCanvas === "undefined") {
 		get width() {
 			return this.canvas.width;
 		}
+		set width(value: number) {
+			this.canvas.width = value;
+		}
 		get height() {
 			return this.canvas.height;
+		}
+		set height(value: number) {
+			this.canvas.height = value;
 		}
 		getContext(type: string) {
 			return type === "2d" ? this.canvas.getContext("2d") : null;

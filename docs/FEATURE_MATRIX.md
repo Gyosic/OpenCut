@@ -40,8 +40,8 @@
 | 영상·오디오 분리 | UNVERIFIED | `ToggleSourceAudioSeparationCommand` |
 | 키프레임 애니메이션 | UNVERIFIED | `animation/` (단위 테스트 있음), 그래프 에디터 |
 | 화면 전환 효과 | MISSING | |
-| 영상 필터 | PARTIAL | 효과 레지스트리에 가우시안 블러 1종만 있음 |
-| 색상·밝기 보정 | MISSING | |
+| 영상 필터 | PARTIAL | 블러(GPU)·모자이크·색 보정(T4.3, Canvas 2D 클립 효과, D-029). 스타일 필터 프리셋(LUT 등)은 없음 |
+| 색상·밝기 보정 | IMPLEMENTED | T4.3: 색 보정 효과(밝기·대비·채도·색조, 키프레임 가능), 패널·AI `apply_effect`. 미리보기 픽셀·출력 프레임 E2E. 조정 레이어 없음(K-039) |
 | 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |
 | 실행 취소·다시 실행 | IMPLEMENTED | `CommandManager`. Ctrl+Z / Ctrl+Shift+Z E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). AI 편집 undo는 `mcp-bridge.e2e.ts` |
 | 키보드 단축키 | PARTIAL | S, Delete, Space, Ctrl+Z, Ctrl+Shift+Z와 언어 선택 중 편집 단축키 제외는 E2E로 확인. 나머지와 재지정은 미검증 |
@@ -112,7 +112,7 @@
 | 대본 표시·대본 기반 삭제·복원 | PARTIAL | T3.3/T3.5: 소스 단어 표시·현재 클립 선택·단어 삭제 미리보기/전 트랙 적용·직후 복원과 한 번 undo. 실제 A/V 싱크 구간·원상 복원 E2E. 임의 과거 단어 재삽입/긴 대본 탐색은 K-035 |
 | 반복·추임새·말실수 탐지 | MISSING | |
 | 무음 감지·VAD·일괄 제거 | PARTIAL | T3.6: 로컬 혼합 음량 RMS 감지·threshold/최소길이/padding·후보 선택·계획 미리보기/전 트랙 제거·복원. VAD는 미구현, 장시간/신호 오탐 한계 K-036 |
-| 수동 모자이크·블러 | PARTIAL | 블러 효과 + 마스크 조합으로 영역 블러 가능. 픽셀화(모자이크) 효과 없음 |
+| 수동 모자이크·블러 | IMPLEMENTED | T4.3: 모자이크 효과(블록 크기, 사각/타원 영역 %, 영역 키프레임), 블러+마스크. AI `apply_effect` mosaic. 미리보기·출력 E2E. 자동 추적은 T4.8 |
 | 얼굴·번호판·객체 감지·추적 | MISSING | |
 | TTS 나레이션 | MISSING | |
 | 장면·내용 분석 | MISSING | |

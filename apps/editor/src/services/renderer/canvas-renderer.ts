@@ -45,6 +45,11 @@ export class CanvasRenderer {
 			| CanvasRenderingContext2D;
 	}
 
+	/** Changes when something else drew on the shared GPU surface. */
+	getSurfaceGeneration(): number {
+		return wasmCompositor.getSurfaceGeneration();
+	}
+
 	getOutputCanvas(): HTMLCanvasElement {
 		wasmCompositor.ensureInitialized({
 			width: this.width,

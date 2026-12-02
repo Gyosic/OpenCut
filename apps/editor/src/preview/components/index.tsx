@@ -135,6 +135,7 @@ function PreviewCanvas({
 	const canvasMountRef = useRef<HTMLDivElement>(null);
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const lastFrameRef = useRef(-1);
+	const lastSurfaceRef = useRef(-1);
 	const lastSceneRef = useRef<RootNode | null>(null);
 	const renderingRef = useRef(false);
 	const { width: nativeWidth, height: nativeHeight } = usePreviewSize();
@@ -190,7 +191,8 @@ function PreviewCanvas({
 
 		if (
 			frame === lastFrameRef.current &&
-			renderTree === lastSceneRef.current
+			renderTree === lastSceneRef.current &&
+			renderer.getSurfaceGeneration() === lastSurfaceRef.current
 		) {
 			return;
 		}
@@ -201,6 +203,9 @@ function PreviewCanvas({
 		renderer
 			.render({ node: renderTree, time: renderTime })
 			.then(() => {
+				// Mask feathering inside this render also touches the surface;
+				// only later outside use (effect thumbnails) should redraw.
+				lastSurfaceRef.current = renderer.getSurfaceGeneration();
 				renderingRef.current = false;
 			});
 	}, [renderer, renderTree, editor.playback, editor.timeline]);
@@ -304,6 +309,7 @@ function PreviewCanvas({
 							>
 							<div
 								ref={canvasMountRef}
+								data-testid="preview-canvas"
 								className="absolute block border"
 								style={{
 									left: viewport.sceneLeft,

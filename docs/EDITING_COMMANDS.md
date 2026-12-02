@@ -86,6 +86,8 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `add_graphic` | edit | `shape`(arrow/speech-bubble/rectangle/ellipse/polygon/star), `start`, `duration`, `params?`, `position?`/`scale?`/`scaleX?`/`scaleY?`/`rotation?`, `opacity?`, `trackId?` | 그래픽 트랙(없으면 생성)에 추가. params는 도형 정의로 검증(D-028) |
 | `update_graphic` | edit | `clipIds[]`, `params?`, 변형 | 여러 그래픽을 Command 1개로 변경. 하나라도 잘못되면 변경 없음, 같으면 no-op |
+| `apply_effect` | edit | `clipIds[]`, `effect`(mosaic/color-correction/blur), `params?` | 시각 클립에 효과 추가, 이미 있으면 파라미터 갱신. Command 1개, 정의 기반 검증(D-029). 오디오 클립은 UNSUPPORTED |
+| `remove_effect` | edit | `clipIds[]`, `effect` | 해당 종류 효과 제거. 없으면 no-op |
 | `remove_track` | edit | `trackId` | overlay/audio 트랙 삭제. main 트랙은 거부 |
 | `undo` / `redo` | history | — | 마지막 편집(수동 포함) 취소·재실행 |
 | `create_edit_plan` | read | `title`, `rationale?`, `steps[]{tool,input,note?}` (1–50) | 편집 단계를 시험 실행해 미리보기(추가/삭제/변경 클립, 길이 전후)를 만든다. 타임라인·revision·이력 불변. 실패 단계는 `details.failedIndex` |

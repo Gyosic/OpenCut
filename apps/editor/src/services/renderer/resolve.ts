@@ -7,6 +7,7 @@ import {
 } from "@/effects/definitions/blur";
 import { effectsRegistry, resolveEffectPasses } from "@/effects";
 import type { Effect, EffectPass } from "@/effects/types";
+import type { ResolvedCanvasEffect } from "./nodes/visual-node";
 import { getSourceTimeAtClipTime } from "@/retime";
 import {
 	DEFAULT_GRAPHIC_SOURCE_SIZE,
@@ -109,7 +110,11 @@ function resolveEffectPassGroups({
 	height: number;
 }): EffectPass[][] {
 	return (effects ?? [])
-		.filter((effect) => effect.enabled)
+		.filter(
+			(effect) =>
+				effect.enabled &&
+				effectsRegistry.get(effect.type).renderer.canvas === undefined,
+		)
 		.map((effect) => {
 			const resolvedParams = resolveEffectParamsAtTime({
 				effectId: effect.id,
@@ -125,6 +130,34 @@ function resolveEffectPassGroups({
 				height,
 			});
 		});
+}
+
+/** Enabled canvas (CPU) effects with their params at `localTime` (D-029). */
+function resolveCanvasEffects({
+	effects,
+	animations,
+	localTime,
+}: {
+	effects: Effect[] | undefined;
+	animations: VisualNodeParams["animations"];
+	localTime: number;
+}): ResolvedCanvasEffect[] {
+	return (effects ?? [])
+		.filter(
+			(effect) =>
+				effect.enabled &&
+				effectsRegistry.has(effect.type) &&
+				effectsRegistry.get(effect.type).renderer.canvas !== undefined,
+		)
+		.map((effect) => ({
+			type: effect.type,
+			params: resolveEffectParamsAtTime({
+				effectId: effect.id,
+				params: effect.params,
+				animations,
+				localTime,
+			}),
+		}));
 }
 
 function resolveVisualState({
@@ -179,6 +212,11 @@ function resolveVisualState({
 			localTime,
 			width: effectWidth,
 			height: effectHeight,
+		}),
+		canvasEffects: resolveCanvasEffects({
+			effects: params.effects,
+			animations: params.animations,
+			localTime,
 		}),
 	};
 }
@@ -360,6 +398,11 @@ function resolveTextNode({
 			localTime,
 			width: context.renderer.width,
 			height: context.renderer.height,
+		}),
+		canvasEffects: resolveCanvasEffects({
+			effects: node.params.effects,
+			animations: node.params.animations,
+			localTime,
 		}),
 		measuredText: measureTextElement({
 			element: node.params,

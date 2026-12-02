@@ -909,6 +909,91 @@
 		}
 	},
 	{
+		"name": "apply_effect",
+		"description": "Apply a visual effect to clips (mosaic/pixelate to hide a face or plate, colour correction, blur). If a clip already has that effect its params are updated, otherwise the effect is added. All clips change in one undoable step; params not given keep their current or default values. To follow a moving subject, split the clip or keyframe the region in the editor.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"effect": {
+					"type": "string",
+					"enum": [
+						"mosaic",
+						"color-correction",
+						"blur"
+					],
+					"description": "mosaic: pixelate the clip or a region (params blockSize 2–200 px at 1920 wide, shape rectangle|ellipse, x, y, width, height in % of the clip; default whole clip). color-correction: brightness, contrast, saturation -100–100 (0 = unchanged, saturation -100 = greyscale), hue -180–180 degrees. blur: intensity."
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					}
+				}
+			},
+			"required": [
+				"clipIds",
+				"effect"
+			]
+		}
+	},
+	{
+		"name": "remove_effect",
+		"description": "Remove an effect type (mosaic, color-correction, blur) from clips in one undoable step.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"effect": {
+					"type": "string",
+					"enum": [
+						"mosaic",
+						"color-correction",
+						"blur"
+					],
+					"description": "mosaic: pixelate the clip or a region (params blockSize 2–200 px at 1920 wide, shape rectangle|ellipse, x, y, width, height in % of the clip; default whole clip). color-correction: brightness, contrast, saturation -100–100 (0 = unchanged, saturation -100 = greyscale), hue -180–180 degrees. blur: intensity."
+				}
+			},
+			"required": [
+				"clipIds",
+				"effect"
+			]
+		}
+	},
+	{
 		"name": "remove_track",
 		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
 		"kind": "edit",

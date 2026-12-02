@@ -3,6 +3,7 @@ import { effectsRegistry, resolveEffectPasses } from "@/effects";
 import { buildDefaultParamValues } from "@/params/registry";
 import type { ParamValues } from "@/params";
 import { gpuRenderer } from "./gpu-renderer";
+import { applyCanvasEffects } from "@/effects/canvas";
 
 const PREVIEW_SIZE = 160;
 const PREVIEW_IMAGE_PATH = "/effects/preview.jpg";
@@ -58,6 +59,17 @@ class EffectPreviewService {
 					? params
 					: buildDefaultParamValues(definition.params);
 
+			if (definition.renderer.canvas) {
+				targetCtx.clearRect(0, 0, size, size);
+				targetCtx.drawImage(source, 0, 0, size, size);
+				applyCanvasEffects({
+					ctx: targetCtx,
+					width: size,
+					height: size,
+					effects: [{ type: effectType, params: resolvedParams }],
+				});
+				return;
+			}
 			const passes = resolveEffectPasses({
 				definition,
 				effectParams: resolvedParams,

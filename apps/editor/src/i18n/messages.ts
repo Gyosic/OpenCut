@@ -48,6 +48,8 @@ const shellKo = {
 	text: "텍스트",
 	stickers: "스티커",
 	effects: "효과",
+	effectNeedsClip:
+		"이 효과는 클립에 적용됩니다. 타임라인에서 영상·이미지·텍스트 클립을 선택한 뒤 누르거나, 효과를 클립 위로 끌어다 놓으세요.",
 	transitions: "전환",
 	captions: "자막",
 	adjustment: "색 보정",
@@ -128,6 +130,8 @@ const shellEn = {
 	text: "Text",
 	stickers: "Stickers",
 	effects: "Effects",
+	effectNeedsClip:
+		"This effect applies to clips. Select a video, image or text clip on the timeline and press again, or drop the effect onto a clip.",
 	transitions: "Transitions",
 	captions: "Captions",
 	adjustment: "Adjustment",

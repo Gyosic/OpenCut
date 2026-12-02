@@ -1,3 +1,4 @@
+import { effectsRegistry, isClipOnlyEffect } from "@/effects";
 import type { DragEvent } from "react";
 import { processMediaAssets } from "@/media/processing";
 import { showMediaUploadToast } from "@/media/upload-toast";
@@ -461,6 +462,16 @@ export class DragDropController {
 				elementId: target.targetElement.elementId,
 				effectType: dragData.effectType,
 			});
+			return;
+		}
+
+		// Canvas effects only work on a clip (D-029); dropped on empty space
+		// they would make an effect layer that renders nothing.
+		if (
+			isClipOnlyEffect({
+				definition: effectsRegistry.get(dragData.effectType),
+			})
+		) {
 			return;
 		}
 

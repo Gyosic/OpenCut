@@ -4,6 +4,7 @@ import {
 	getLoudnessJobTool,
 	normalizeLoudnessTool,
 } from "./audio";
+import { applyEffectTool, removeEffectTool } from "./effects";
 import { addGraphicTool, updateGraphicTool } from "./graphics";
 import {
 	transcribeMediaTool,
@@ -59,6 +60,8 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	updateTextTool,
 	addGraphicTool,
 	updateGraphicTool,
+	applyEffectTool,
+	removeEffectTool,
 	removeTrackTool,
 	undoTool,
 	redoTool,
