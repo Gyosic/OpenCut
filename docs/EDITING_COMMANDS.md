@@ -84,6 +84,8 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `get_loudness_job` / `cancel_loudness_job` | read / job | `jobId` | 상태·진행·클립별 측정 LUFS/피크/볼륨 전후·제한 이유 / 실행 중 취소(타임라인 불변) |
 | `duck_music` | job | `clipIds[]`(1–20), `duckDb=-12`(-40~-1), `attack=0.2`(0–3 s), `release=0.5`(0–5 s), `thresholdDb=-40`(-70~-10), `replaceKeyframes=false` | 음악 클립을 뺀 믹스다운에서 소리 구간을 찾아 각 음악 클립에 볼륨 키프레임을 Command 1개로 작성. 즉시 job id 반환. 기존 볼륨 키프레임은 `CONFLICT`(replaceKeyframes로 덮어씀), 소리 없음 `OUT_OF_RANGE`, 분석 중 편집 `STALE_REVISION` |
 | `get_ducking_job` / `cancel_ducking_job` | read / job | `jobId` | 상태, 찾은 소리 구간(최대 100개), 클립별 키프레임 수·감소 시간(초) |
+| `list_sound_effects` | read | `query?` | 기본 효과음 목록(id, 이름, 한국어 이름, 분류, 길이, 키워드). 한국어 검색 가능 |
+| `add_sound_effect` | edit | `effectId`, `start`, `trackId?`(오디오 트랙), `volumeDb?` | 생성한 WAV를 미디어에 추가(프로젝트에 이미 있으면 재사용)하고 오디오 클립을 Command 1개로 삽입. 모르는 id `INVALID_INPUT`, 오디오 트랙이 아니거나 겹치면 `CONFLICT` |
 | `add_text` | edit | `text`, `start`, `duration`, 스타일, `trackId?` | 텍스트(자막) 클립 추가 |
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `add_graphic` | edit | `shape`(arrow/speech-bubble/rectangle/ellipse/polygon/star), `start`, `duration`, `params?`, `position?`/`scale?`/`scaleX?`/`scaleY?`/`rotation?`, `opacity?`, `trackId?` | 그래픽 트랙(없으면 생성)에 추가. params는 도형 정의로 검증(D-028) |

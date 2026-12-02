@@ -9,6 +9,7 @@ import {
 } from "./audio";
 import { applyEffectTool, removeEffectTool } from "./effects";
 import { addGraphicTool, updateGraphicTool } from "./graphics";
+import { addSoundEffectTool, listSoundEffectsTool } from "./sounds";
 import { setTransitionTool } from "./transitions";
 import {
 	transcribeMediaTool,
@@ -70,6 +71,8 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	applyEffectTool,
 	removeEffectTool,
 	setTransitionTool,
+	listSoundEffectsTool,
+	addSoundEffectTool,
 	removeTrackTool,
 	undoTool,
 	redoTool,

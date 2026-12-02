@@ -1122,6 +1122,56 @@
 		}
 	},
 	{
+		"name": "list_sound_effects",
+		"description": "List the built-in sound effects (generated on this device, free to use, no download): id, name, Korean name, category (transition/ui/impact/foley), duration in seconds and keywords. query filters by id, name or keyword (Korean works too).",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"query": {
+					"type": "string",
+					"maxLength": 100
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "add_sound_effect",
+		"description": "Put a built-in sound effect on the timeline at start (seconds) as an audio clip, e.g. whoosh on a cut, pop when a caption appears, ding on a key point. effectId comes from list_sound_effects. Goes on a free audio track unless trackId (an audio track) is given. volumeDb sets the clip volume (0 = as generated, peaks at -3 dBFS).",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"effectId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "One of: whoosh, rise, pop, click, ding, success, error, notification, impact, beep, shutter, typing"
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"volumeDb": {
+					"type": "number",
+					"minimum": -60,
+					"maximum": 20
+				}
+			},
+			"required": [
+				"effectId",
+				"start"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "remove_track",
 		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
 		"kind": "edit",

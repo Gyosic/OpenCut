@@ -52,7 +52,7 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 배경음악·효과음 삽입 | PARTIAL | 사용자 파일 가져오기 가능. Freesound 검색은 API 키가 필요함(선택) |
+| 배경음악·효과음 삽입 | IMPLEMENTED | 사용자 파일 가져오기, T4.6 기본 효과음 12종(기기에서 합성, 라이선스 문제 없음, 오프라인)을 사운드 패널·AI로 재생 위치에 추가. 출력 오디오에 들어가는 것을 E2E로 확인. Freesound 검색은 API 키가 필요함(선택). 배경음악 라이브러리는 없음(K-043) |
 | 오디오 트랙 관리 | UNVERIFIED | audio 트랙 |
 | 파형 표시 | UNVERIFIED | `services/waveform-cache`, wavesurfer |
 | 음량 조절·음소거 | UNVERIFIED | element volume/muted, 트랙 mute |
@@ -62,7 +62,7 @@
 | 배경 소음 감소 | MISSING | |
 | 음성 강조 | MISSING | |
 | 음성 기반 BGM 자동 볼륨(ducking) | IMPLEMENTED | T4.5: 음악 클립을 뺀 타임라인 믹스다운을 기기에서 분석(20ms RMS, 임계값 -40 dB)해 소리 구간 동안 음악을 낮추는 볼륨 키프레임을 작성. 한 번에 undo, 분석 중 편집 시 적용 안 함. 오디오 탭·AI `duck_music`. 출력 RMS로 -12 dB 감소 E2E 확인. 말소리/효과음 구분 없음(K-042) |
-| 효과음 추천·AI 자동 삽입 | MISSING | |
+| 효과음 추천·AI 자동 삽입 | PARTIAL | T4.6: AI가 `list_sound_effects`로 고르고 `add_sound_effect`로 원하는 시점에 넣는다(사용자 요청 시). 장면을 보고 스스로 추천하는 기능은 영상 이해(Phase 5) 이후 |
 
 ## 4.3 그래픽·CG·자유 그리기
 

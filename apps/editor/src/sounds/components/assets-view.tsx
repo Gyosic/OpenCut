@@ -35,19 +35,35 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useI18n } from "@/i18n/provider";
+import { useEditor } from "@/editor/use-editor";
+import {
+	buildSoundEffectCommand,
+	soundEffectFile,
+} from "@/sounds/local/insert";
+import {
+	type LocalSoundEffect,
+	searchLocalSoundEffects,
+} from "@/sounds/local/synth";
 
 export function SoundsView() {
 	const { t } = useI18n();
 	return (
 		<div className="flex h-full flex-col">
-			<Tabs defaultValue="sound-effects" className="flex h-full flex-col">
+			<Tabs defaultValue="built-in" className="flex h-full flex-col">
 				<div className="px-3 pt-4 pb-0">
 					<TabsList>
+						<TabsTrigger value="built-in">{t("builtInSounds")}</TabsTrigger>
 						<TabsTrigger value="sound-effects">{t("soundEffects")}</TabsTrigger>
 						<TabsTrigger value="saved">{t("saved")}</TabsTrigger>
 					</TabsList>
 				</div>
 				<Separator className="my-4" />
+				<TabsContent
+					value="built-in"
+					className="mt-0 flex min-h-0 flex-1 flex-col p-5 pt-0"
+				>
+					<LocalSoundsView />
+				</TabsContent>
 				<TabsContent
 					value="sound-effects"
 					className="mt-0 flex min-h-0 flex-1 flex-col p-5 pt-0"
@@ -565,6 +581,99 @@ function AudioItem({ sound, isPlaying, onPlay }: AudioItemProps) {
 					/>
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+const previewUrls = new Map<string, string>();
+function previewUrl({ effect }: { effect: LocalSoundEffect }): string {
+	let url = previewUrls.get(effect.id);
+	if (!url) {
+		url = URL.createObjectURL(soundEffectFile({ effect }));
+		previewUrls.set(effect.id, url);
+	}
+	return url;
+}
+
+/** T4.6: effects synthesized on this device; no network, no licence. */
+function LocalSoundsView() {
+	const { t, locale } = useI18n();
+	const editor = useEditor();
+	const [query, setQuery] = useState("");
+	const [playing, setPlaying] = useState<{
+		id: string;
+		audio: HTMLAudioElement;
+	} | null>(null);
+	useEffect(() => () => playing?.audio.pause(), [playing]);
+	const effects = searchLocalSoundEffects({ query });
+	const play = (effect: LocalSoundEffect) => {
+		playing?.audio.pause();
+		if (playing?.id === effect.id) {
+			setPlaying(null);
+			return;
+		}
+		const audio = new Audio(previewUrl({ effect }));
+		audio.onended = () => setPlaying(null);
+		void audio.play().catch(() => setPlaying(null));
+		setPlaying({ id: effect.id, audio });
+	};
+	const add = (effect: LocalSoundEffect) => {
+		const built = buildSoundEffectCommand({
+			editor,
+			effectId: effect.id,
+			start: editor.playback.getCurrentTime(),
+		});
+		if (built) editor.command.execute({ command: built.command });
+	};
+	return (
+		<div className="flex h-full flex-col gap-4">
+			<Input
+				placeholder={t("searchBuiltInSounds")}
+				aria-label={t("searchBuiltInSounds")}
+				value={query}
+				onChange={(event) => setQuery(event.target.value)}
+			/>
+			<p className="text-muted-foreground text-xs">{t("builtInSoundsHint")}</p>
+			<ScrollArea className="h-full flex-1">
+				<div className="flex flex-col gap-3" data-testid="built-in-sounds">
+					{effects.map((effect) => {
+						const name = locale === "ko" ? effect.nameKo : effect.name;
+						return (
+							<div key={effect.id} className="flex items-center gap-3">
+								<button
+									type="button"
+									className="flex min-w-0 flex-1 items-center gap-3 text-left"
+									aria-label={t("playSound", { name })}
+									onClick={() => play(effect)}
+								>
+									<div className="bg-accent flex size-10 shrink-0 items-center justify-center rounded-md">
+										<HugeiconsIcon
+											icon={playing?.id === effect.id ? PauseIcon : PlayIcon}
+											className="size-4"
+										/>
+									</div>
+									<div className="min-w-0 flex-1">
+										<p className="truncate text-sm font-medium">{name}</p>
+										<span className="text-muted-foreground text-xs">
+											{effect.duration.toFixed(1)}s
+										</span>
+									</div>
+								</button>
+								<Button
+									variant="text"
+									size="icon"
+									className="text-muted-foreground hover:text-foreground w-auto pr-2"
+									aria-label={t("addSoundNamed", { name })}
+									title={t("addToTimeline")}
+									onClick={() => add(effect)}
+								>
+									<HugeiconsIcon icon={PlusSignIcon} />
+								</Button>
+							</div>
+						);
+					})}
+				</div>
+			</ScrollArea>
 		</div>
 	);
 }

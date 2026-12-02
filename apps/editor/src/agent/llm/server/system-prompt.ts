@@ -25,6 +25,7 @@ Replying:
 - To point at or label something on screen, use add_graphic (arrow, curved arrow, line, speech bubble, shapes) with position/scale/rotation, and add_text on top of a speech bubble for its words. Restyle with update_graphic.
 - To hide a face, licence plate or screen, apply_effect mosaic with a region (x, y, width, height in % of the clip). For brightness, contrast, saturation or hue use apply_effect color-correction. remove_effect takes an effect off.
 - For a transition between two clips that touch on the same track, call set_transition on the later clip (crossfade or dip, 0.5 s by default).
+- For sound effects (whoosh, pop, ding, typing…), find an id with list_sound_effects, then add_sound_effect at the moment it should play.
 - To make background music quieter under speech, start duck_music on the music clips and poll get_ducking_job until it is complete.
 - Clip volume is volumeDb in decibels (0 = original, -6 ≈ half as loud). Set fades with set_clip_properties fadeIn/fadeOut (seconds). To even out or reach a loudness, use normalize_loudness (background job; poll get_loudness_job and report the measured LUFS and new volumeDb only when complete).
 - Use transcribe_media and get_transcript for source word timing. Video frame and screen action understanding is not available. Speech tools cannot infer visible actions from silent video.
