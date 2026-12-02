@@ -8,7 +8,7 @@
 - **BROKEN**: 구현되었지만 정상 동작하지 않는다
 - **UNVERIFIED**: 코드는 있으나 실제 동작(브라우저 E2E)을 확인하지 못했다
 
-> 2026-12-01 기준이다. 브라우저 E2E(T1.2/T1.7)는 가져오기(WebM·WAV), 타임라인 추가, 양쪽 트림, 재생·정지·재시작, 분할, 삭제, undo/redo, 단축키, 저장 후 재열기, MP4/WebM 출력 파일 검증, MCP와 ko/en 전환을 다룬다. 그 외 UI 기능은 빌드와 단위 테스트만 확인했으므로 UNVERIFIED로 둔다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
+> 2026-12-02 기준이다. 브라우저 E2E(T1.2/T1.7)는 가져오기(WebM·WAV), 타임라인 추가, 양쪽 트림, 재생·정지·재시작, 분할, 삭제, undo/redo, 단축키, 저장 후 재열기, MP4/WebM 출력 파일 검증, MCP와 ko/en 전환을 다룬다. 이후 추가한 기능의 검증 범위는 각 행과 PROGRESS.md에 기록한다. 실행하지 않은 UI 경로는 UNVERIFIED로 둔다. 검증 계획은 [TEST_PLAN.md](TEST_PLAN.md)에 있다.
 > "근거" 열은 `apps/editor/src` 기준 경로다.
 
 ## 4.1 기본 영상 편집
@@ -115,7 +115,7 @@
 | 수동 모자이크·블러 | IMPLEMENTED | T4.3: 모자이크 효과(블록 크기, 사각/타원 영역 %, 영역 키프레임), 블러+마스크. AI `apply_effect` mosaic. 미리보기·출력 E2E. 자동 추적은 T4.8 |
 | 얼굴·번호판·객체 감지·추적 | PARTIAL | T4.8: 얼굴(YuNet)·COCO 객체(YOLOS-tiny) 기기 내 감지·IoU 추적, 따라가는 모자이크(블렌딩 탭, AI `track_objects`). 번호판 전용 모델 없음, 브라우저 실모델 UNVERIFIED(K-045) |
 | TTS 나레이션 | IMPLEMENTED | T4.7: 사운드 패널 "나레이션" 탭과 AI `generate_narration`. 로컬 서버가 설정된 엔진으로 WAV를 만들고 재생 위치(또는 지정 시간)에 오디오 클립으로 넣는다(undo 1단계). 엔진: `TTS_COMMAND`(Piper 등), 시스템(say/espeak-ng/System.Speech), 선택형 OpenAI 호환 API(키는 서버). E2E는 가짜 엔진으로 검증. 실제 espeak-ng/say/Piper/OpenAI 호출은 UNVERIFIED(이 환경에 없음, 유료 호출 금지) (K-044) |
-| 장면·내용 분석 | MISSING | |
+| 장면·내용 분석 | PARTIAL | T5.1: 로컬 장면 후보·대표 이미지·트림/배속 시간 매핑·검토 후 한 번 undo 분할. 의미/Vision 설명은 T5.2/T5.3 미구현, 한계 K-046 |
 | 편집안 생성·미리보기·적용 | MISSING | |
 
 ## 5. AI 에이전트
@@ -124,7 +124,7 @@
 |---|---|---|
 | 대화형 편집, 채팅 UI | PARTIAL | API 키 모드(T2.7/T2.8)와 Claude/Codex CLI 구독 모드(T2.12/D-019). `agent-chat`, `agent-chat-cli`, `agent-selection` E2E로 모의 모델/CLI → 실제 브리지·레지스트리 편집·undo·중지·resume 검증. 실제 Claude CLI의 기존 짧은 확인 1회 외 실제 모델 응답은 미검증(K-013/K-028). 계정 조회는 실제 양쪽 CLI로 확인 |
 | AI 상태·작업 이력 표시 | IMPLEMENTED | 헤더 AI 팝오버(브리지 상태, 최근 MCP 호출 앱, 로컬 CLI 계정, 탭 전환, 최근 작업 30건, provider). E2E `agent-status.e2e.ts`. ko/en 번역(T1.4) |
-| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 코어 도구 22종(zod 검증, JSON Schema), 계획 도구 6종. 모든 편집 변경은 Command 경유. 비동기 음성 작업은 job으로 구분하고 완료 시 revision 검사 후 자막 트랜잭션. 헤드리스 통합 테스트 27개 |
+| 통합 편집 명령 API | IMPLEMENTED | `src/agent/` 코어 도구 46종(zod 검증, JSON Schema), 계획 도구 6종(MCP 정의 52개, 별도 batch 1개). 모든 편집 변경은 Command 경유. 비동기 음성 작업은 job으로 구분하고 완료 시 revision 검사 후 자막 트랜잭션. 헤드리스 통합 테스트 27개 |
 | 트랜잭션·롤백 | IMPLEMENTED | `AgentTransactionCommand`(AI 경로). classic `BatchCommand`는 여전히 롤백 없음(K-010) |
 | 프로젝트 revision·충돌 검증 | IMPLEMENTED | `CommandManager.getRevision()`, `expectedRevision` → STALE_REVISION |
 | LLM Provider (Anthropic, OpenAI 호환) + 서버 프록시 | PARTIAL | `src/agent/llm/`, `/api/agent/{config,turn}`. 로컬 모의 서버 테스트 16개. **실제 API 호출은 UNVERIFIED**(키 없음, K-013). 루프·채팅 UI는 T2.7/T2.8에서 구현 |

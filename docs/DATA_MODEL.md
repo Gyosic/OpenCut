@@ -85,3 +85,7 @@ TProject
 ## T3.5 대본 편집 상태
 
 선택은 `{ elementId, wordIndexes[] }`의 UI 상태이며 원본 전사 단어를 지우거나 저장 스키마를 바꾸지 않는다. 현재 매핑으로 삭제 계획의 타임라인 구간을 만든다. EditPlan의 탭 메모리 메타데이터에 sceneId를 추가해 다른 씬에서의 적용을 막는다. 복원은 Command undo이며 전사 원본과 소스 미디어는 유지된다.
+
+## T5.1 장면 분석 런타임 데이터
+
+SceneJob은 프로젝트/씬/클립 ID·상태·실제 샘플 간격·후보 장면 배열을 탭 메모리에 둔다. 각 장면의 start/end/representative는 클립 로컬 초이고 sourceStart/sourceEnd/sourceRepresentative는 원본 초, timelineStart/timelineEnd는 분석 시 타임라인 초다. 원본 File 참조와 클립 timing fingerprint가 맞지 않으면 stale이다. score는 히스토그램 변화량(0~1)이며 의미 해석의 신뢰도가 아니다. 160px 대표 JPEG는 UI 메모리에만 있고 MCP JSON에는 넣지 않는다. 기존 프로젝트 v28/백업은 변경하지 않으며 저장 분석 구조는 T5.3에서 마이그레이션과 함께 도입한다.

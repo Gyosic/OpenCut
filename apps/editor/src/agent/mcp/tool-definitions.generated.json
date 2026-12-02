@@ -1,5 +1,97 @@
 [
 	{
+		"name": "detect_scenes",
+		"description": "Detect visual scene-cut candidates in a video clip on this device (no model, upload or API key). Returns a job id immediately; poll get_scene_job. Uses sampled spatial colour changes, not semantic understanding: flashes and motion can cause false cuts, subtle screen actions may be missed. Does not edit the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"interval": {
+					"default": 0.5,
+					"description": "Sample interval in clip seconds; widened for clips needing over 1200 samples",
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 5
+				},
+				"threshold": {
+					"default": 0.45,
+					"type": "number",
+					"minimum": 0.01,
+					"maximum": 1
+				},
+				"minScene": {
+					"default": 0.5,
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 60
+				}
+			},
+			"required": [
+				"clipId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_scene_job",
+		"description": "Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; visual content understanding is not available through this tool. A stale result must be reanalysed before editing.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_scene_job",
+		"description": "Cancel scene analysis without changing the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "split_at_scenes",
+		"description": "Split the analysed video clip at its reviewed scene-cut candidates, in ONE undo step. Other tracks, clip positions and total duration are unchanged. Fails STALE_REVISION when the source or clip timing changed. Detection is approximate; review the candidates before requesting this edit.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "transcribe_media",
 		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
 		"kind": "job",

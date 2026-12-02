@@ -79,3 +79,5 @@ Chromium 브라우저 — apps/editor
 - T3.5/D-025: `transcription/editing.ts`는 현재 소스 단어 매핑에서 선택 구간을 만들고 기존 편집 계획/구간 삭제를 재사용한다. 소스 전사는 그대로이며 모든 트랙 시간 구간을 함께 닫는다. 계획은 projectId와 sceneId에 묶고 적용/복원은 기존 트랜잭션 history를 사용한다. `TranscriptEditing`은 클립·단어 선택과 PlanCard 검토를 제공한다.
 
 - T3.6/D-026: `transcription/silence.ts`는 타임라인 믹스 오디오와 기존 RMS 버킷 계산을 재사용해 취소 가능한 창 단위 후보를 만든다. 프로젝트/씬/revision 스냅샷 검사를 거쳐 `SilenceEditing`에서 후보를 선택하고 기존 편집 계획으로 전 트랙 구간 제거/복원을 검토한다.
+
+- T5.1/D-036: `vision/scene-cuts.ts`는 공간 RGB 분포로 컷 후보를 찾고, `scene-jobs.ts`는 기존 로컬 프레임 디코더·클립 시간 매핑·취소·원본/문맥 보호를 관리한다. SceneSection은 대표 이미지·시간을 보여주며 분할은 기존 Command 트랜잭션을 쓴다. MCP 조회는 이미지 바이트를 제외한다. 결과 저장/승인형 이미지 공유/내용 해석은 후속 작업이다.

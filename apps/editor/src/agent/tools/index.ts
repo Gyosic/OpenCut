@@ -1,5 +1,11 @@
 import type { AnyAgentTool } from "../types";
 import {
+	detectScenesTool,
+	getSceneJobTool,
+	cancelSceneJobTool,
+	splitAtScenesTool,
+} from "./scenes";
+import {
 	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
 	duckMusicTool,
@@ -52,6 +58,10 @@ import {
 } from "./read";
 
 export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
+	detectScenesTool,
+	getSceneJobTool,
+	cancelSceneJobTool,
+	splitAtScenesTool,
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,

@@ -60,4 +60,15 @@
 | T4.7 | TTS 나레이션 Provider(선택형) | done | T2.6 | D-034: 로컬 서버 `/api/tts`(TTS_COMMAND → 시스템 엔진 → 선택형 유료 API), 나레이션 job이 WAV를 미디어+클립으로 Command 1개 삽입. 사운드 패널 "나레이션" 탭, AI `generate_narration`. 단위 432·E2E 46(가짜 엔진) |
 | T4.8 | 얼굴·객체 감지·추적 그래픽/모자이크 | done | T4.3 | D-035: YuNet(MIT) 얼굴, YOLOS-tiny(Apache-2.0) 객체, 기기 내 추론, IoU 추적, 키프레임 모자이크. 클립 "블렌딩" 탭·AI `track_objects`/`apply_tracked_mosaic`. 단위 440·E2E 47(+실모델 1 선택). 추적 그래픽은 후속 |
 
-Phase 5 이후는 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 순서대로 진행한다. 영상 프레임/Vision 설명 자막은 Phase 5에 유지한다.
+## Phase 5 — Intelligent Editing
+
+| ID | 작업 | 상태 | 선행 | 비고 |
+|---|---|---|---|---|
+| T5.1 | 로컬 장면 전환 감지·대표 이미지 목록·검토 후 분할 | done | T4.8 | D-036. 기존 프레임 디코더·공간 색 분포 비교, UI/MCP job·변경 보호·한 번 undo 분할. 단위 446·E2E 49(+1 skip) |
+| T5.2 | 승인한 대표 프레임의 AI 이미지 조회 경로 | todo | T5.1 | MCP image 및 내장 Provider 경계, 사용자 이미지 공유 승인·크기/개수 제한 |
+| T5.3 | Vision 내용 분석·설명 자막·분석 결과 저장 | todo | T5.2, T3.4 | 선택형 Provider, 소스 시간/모델/버전/신뢰도·새 저장 마이그레이션, 취소/충돌 보호 |
+| T5.4 | 하이라이트·불필요 구간 탐지·복합 편집 계획 | todo | T5.3, T2.9 | 분석 근거/구간 검토 후 적용·rollback |
+| T5.5 | 편집 스타일 프리셋 저장·적용 | todo | T2.9 | 사용자 프리셋, 선택 범위·타입 검증·undo |
+| T5.6 | 쇼츠 구성(세로 캔버스·하이라이트·자막) | todo | T5.4, T5.5 | 비파괴 복사·미리보기/출력 일치 |
+
+장면 후보는 의미를 해석한 장면 설명이 아니다. 화면 동작 설명 자막은 T5.2/T5.3에서 구현한다. Phase 6은 DEVELOPMENT_PLAN 순서다.

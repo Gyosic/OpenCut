@@ -133,3 +133,7 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 ## 7. 무음 후보 제거 (T3.6)
 
 로컬 RMS 분석은 프로젝트/씬/revision에 묶인 후보를 반환한다. 사용자가 선택한 구간(최대 50개)을 오른쪽부터 remove_time_range 계획으로 미리 보고 적용한다. 분석/설정/후보 선택은 편집 이력을 바꾸지 않으며, 적용만 한 트랜잭션·undo 1단계다. 변경된 타임라인의 오래된 분석은 STALE_REVISION으로 거부한다.
+
+## 장면 감지·분할 (T5.1)
+
+`detect_scenes({clipId, interval:0.5, threshold:0.45, minScene:0.5})`는 로컬 분석 job을 시작한다. `get_scene_job({jobId})`으로 상태·후보/대표 시각을 읽고, jobId를 생략하면 현재 프로젝트/씬 작업을 나열한다. `cancel_scene_job`은 취소한다. `split_at_scenes({jobId})`는 검토한 경계에서 해당 클립만 한 번 undo로 분할한다. 분석 중/후 클립 timing이나 원본이 바뀌면 적용을 거부한다. 단일 장면은 changed:false다. 읽기 결과는 이미지 데이터/내용 설명을 포함하지 않는다.

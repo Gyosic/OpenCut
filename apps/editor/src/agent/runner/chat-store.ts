@@ -5,6 +5,7 @@ import { duckingJobs } from "@/media/ducking-jobs";
 import { loudnessJobs } from "@/media/loudness-jobs";
 import { narrationJobs } from "@/tts/narration-jobs";
 import { trackingJobs } from "@/vision/tracking-jobs";
+import { sceneJobs } from "@/vision/scene-jobs";
 import { createDefaultAgentToolRegistry } from "@/agent";
 import { useAgentBridgeStore } from "@/agent/bridge/bridge-store";
 import type { AgentMessage, LLMProviderId } from "../llm/types";
@@ -212,6 +213,7 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			duckingJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			narrationJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			trackingJobs({ editor: EditorCore.getInstance() }).cancelAll();
+			sceneJobs({ editor: EditorCore.getInstance() }).cancelAll();
 		},
 
 		reset: (projectId) => {
@@ -221,6 +223,7 @@ export const useAgentChatStore = create<AgentChatState>()((set, get) => {
 			duckingJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			narrationJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			trackingJobs({ editor: EditorCore.getInstance() }).cancelAll();
+			sceneJobs({ editor: EditorCore.getInstance() }).cancelAll();
 			set({
 				projectId: projectId === undefined ? get().projectId : projectId,
 				messages: [],

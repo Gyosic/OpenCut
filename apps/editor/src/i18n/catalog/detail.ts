@@ -3,6 +3,26 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	sceneAnalysis: "장면 분석",
+	sceneHint:
+		"원본 프레임을 이 기기에서 비교해 장면 전환 후보를 찾습니다. 의미를 해석하는 기능이 아니며 움직임·섬광에도 반응할 수 있습니다. 분할 전 후보를 확인하세요.",
+	sceneSettings: "장면 감지 설정",
+	sceneInterval: "비교 간격(초)",
+	sceneThreshold: "변화 기준(0~1, 높을수록 적게 감지)",
+	sceneMinimum: "최소 장면 길이(초)",
+	sceneDetect: "장면 감지",
+	sceneCancel: "장면 분석 취소",
+	sceneProgress: "프레임 분석 중 {done}/{total}",
+	sceneFound: "장면 {count}개 · 실제 비교 간격 {interval}초",
+	sceneFailed:
+		"장면을 분석하지 못했습니다. 원본과 설정을 확인하고 다시 시도하세요.",
+	sceneCancelled: "장면 분석을 취소했습니다.",
+	sceneStale: "클립이나 원본이 바뀌었습니다. 장면을 다시 분석하세요.",
+	sceneList: "감지한 장면",
+	sceneFrame: "장면 {number} 대표 프레임",
+	sceneRange: "장면 {number}: {start}–{end}초",
+	sceneSplit: "확인한 장면 경계로 분할",
+
 	silenceStale: "타임라인이 바뀌었습니다. 무음 구간을 다시 분석해 주세요.",
 	silenceEditing: "무음 편집",
 	silenceHint:
@@ -464,6 +484,26 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	sceneAnalysis: "Scene analysis",
+	sceneHint:
+		"Compare original frames on this device to find visual cut candidates. This does not understand content, and motion or flashes can cause false cuts. Review candidates before splitting.",
+	sceneSettings: "Scene detection settings",
+	sceneInterval: "Sample interval (seconds)",
+	sceneThreshold: "Change threshold (0–1, higher finds fewer)",
+	sceneMinimum: "Minimum scene length (seconds)",
+	sceneDetect: "Detect scenes",
+	sceneCancel: "Cancel scene analysis",
+	sceneProgress: "Analyzing frames {done}/{total}",
+	sceneFound: "Found {count} scenes · actual interval {interval}s",
+	sceneFailed:
+		"Could not analyze scenes. Check the source and settings, then try again.",
+	sceneCancelled: "Scene analysis cancelled.",
+	sceneStale: "The clip or source changed. Analyze scenes again.",
+	sceneList: "Detected scenes",
+	sceneFrame: "Scene {number} representative frame",
+	sceneRange: "Scene {number}: {start}–{end}s",
+	sceneSplit: "Split at reviewed scene boundaries",
+
 	silenceStale: "The timeline changed. Analyze silence again.",
 	silenceEditing: "Silence editing",
 	silenceHint:
