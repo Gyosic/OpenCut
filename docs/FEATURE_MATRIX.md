@@ -81,7 +81,7 @@
 | 위치·크기·회전·투명도 | UNVERIFIED | Transform + opacity |
 | 표시 시작·종료 시간 | UNVERIFIED | 타임라인 요소 |
 | 키프레임 이동 | UNVERIFIED | |
-| 객체 추적 그래픽 | MISSING | |
+| 객체 추적 그래픽 | MISSING | T4.8 추적 결과는 모자이크에만 연결됨(K-045) |
 
 ## 4.4 자동 자막
 
@@ -113,7 +113,7 @@
 | 반복·추임새·말실수 탐지 | MISSING | |
 | 무음 감지·VAD·일괄 제거 | PARTIAL | T3.6: 로컬 혼합 음량 RMS 감지·threshold/최소길이/padding·후보 선택·계획 미리보기/전 트랙 제거·복원. VAD는 미구현, 장시간/신호 오탐 한계 K-036 |
 | 수동 모자이크·블러 | IMPLEMENTED | T4.3: 모자이크 효과(블록 크기, 사각/타원 영역 %, 영역 키프레임), 블러+마스크. AI `apply_effect` mosaic. 미리보기·출력 E2E. 자동 추적은 T4.8 |
-| 얼굴·번호판·객체 감지·추적 | MISSING | |
+| 얼굴·번호판·객체 감지·추적 | PARTIAL | T4.8: 얼굴(YuNet)·COCO 객체(YOLOS-tiny) 기기 내 감지·IoU 추적, 따라가는 모자이크(블렌딩 탭, AI `track_objects`). 번호판 전용 모델 없음, 브라우저 실모델 UNVERIFIED(K-045) |
 | TTS 나레이션 | IMPLEMENTED | T4.7: 사운드 패널 "나레이션" 탭과 AI `generate_narration`. 로컬 서버가 설정된 엔진으로 WAV를 만들고 재생 위치(또는 지정 시간)에 오디오 클립으로 넣는다(undo 1단계). 엔진: `TTS_COMMAND`(Piper 등), 시스템(say/espeak-ng/System.Speech), 선택형 OpenAI 호환 API(키는 서버). E2E는 가짜 엔진으로 검증. 실제 espeak-ng/say/Piper/OpenAI 호출은 UNVERIFIED(이 환경에 없음, 유료 호출 금지) (K-044) |
 | 장면·내용 분석 | MISSING | |
 | 편집안 생성·미리보기·적용 | MISSING | |

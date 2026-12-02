@@ -337,3 +337,12 @@
 - 삽입: 브라우저의 나레이션 job이 WAV를 받아 헤더로 길이를 읽고, 효과음과 같은 `buildAudioFileInsertCommand`(미디어 추가 + 클립 삽입 Batch)로 Command 1개를 실행한다. 일반 오디오 클립이므로 덕킹·정규화·출력·백업이 그대로 동작한다. 지정 트랙에서 겹치면 `CONFLICT`로 아무것도 넣지 않는다.
 - 검증: 실제 엔진 대신 `test/fake-tts.ts`(문장 길이에 비례한 톤 WAV)를 `TTS_COMMAND`로 써서 라우트·프로세스 실행·E2E를 검증한다. 실제 say/espeak-ng/Piper/OpenAI는 이 환경에 없거나 유료라 UNVERIFIED.
 
+## D-035. 얼굴·객체 추적은 기기 내 YuNet/YOLOS와 키프레임 모자이크로 한다
+
+- 날짜: 2026-12-02 / 상태: 적용 (T4.8)
+- 모델: 얼굴은 OpenCV YuNet 2023mar(MIT, 232 KB, SHA-256 고정), 객체는 Xenova/yolos-tiny(Apache-2.0, COCO). Ultralytics 계열(AGPL)과 OpenRAIL 계열 DETR 얼굴 모델은 제외(D-007). Whisper처럼 처음 사용할 때 Hugging Face Hub에서 내려받고 Web Worker의 ONNX Runtime Web으로 실행한다. 프레임은 기기를 떠나지 않는다.
+- 의존성: 워커가 `onnxruntime-web`을 직접 쓰므로 Transformers.js가 이미 쓰던 같은 버전(1.22.0-dev.20250409, MIT)을 직접 의존성으로 고정했다. 버전 변화 없음. wasm은 Transformers.js와 같은 경로를 쓴다.
+- YuNet 후처리(OpenCV FaceDetectorYN 방식)는 순수 함수이며, 실제 모델(onnxruntime-node)로 공개 예제 사진에서 얼굴 상자가 OpenCV 결과와 일치함을 눈으로 확인했다.
+- 추적: 클립 시간 기준으로 초당 N프레임(기본 5, 최대 600프레임)을 mediabunny로 디코딩해 감지하고, IoU/중심 거리 탐욕 매칭으로 트랙을 만든다(1초 이내 공백 허용, 1프레임 잡음 제거).
+- 적용: 트랙마다 mosaic 효과 하나를 추가하고 영역(x/y/폭/높이 %)을 샘플마다 키프레임한다. 보이기 전·후에는 step 키로 영역을 화면 밖으로 보내 가리지 않는다. 효과+애니메이션을 UpdateElementsCommand 1개로 적용(undo 1단계). 분석 후 클립 길이·트림·속도·미디어가 바뀌면 `STALE_REVISION`.
+

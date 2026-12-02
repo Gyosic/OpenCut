@@ -58,6 +58,6 @@
 | T4.5 | BGM 덕킹(말소리 구간에서 배경음 자동 감소) | done | T3.6, T3.7 | D-032: 음악을 뺀 믹스다운에서 소리 구간을 찾아 음악 클립에 볼륨 키프레임(감소량·attack·release)을 Command 1개로 작성. 오디오 탭 "덕킹" + `duck_music` job. 단위 418·E2E 44 |
 | T4.6 | 효과음 라이브러리·삽입(로컬, 라이선스 확인된 소스만) | done | — | D-033: 코드로 합성한 효과음 12종(외부 녹음·다운로드 없음). 사운드 패널 "기본 효과음" 탭(검색·미리 듣기·추가), AI `list_sound_effects`/`add_sound_effect`. 단위 423·E2E 45 |
 | T4.7 | TTS 나레이션 Provider(선택형) | done | T2.6 | D-034: 로컬 서버 `/api/tts`(TTS_COMMAND → 시스템 엔진 → 선택형 유료 API), 나레이션 job이 WAV를 미디어+클립으로 Command 1개 삽입. 사운드 패널 "나레이션" 탭, AI `generate_narration`. 단위 432·E2E 46(가짜 엔진) |
-| T4.8 | 얼굴·객체 감지·추적 그래픽/모자이크 | todo | T4.3 | D-007, 로컬 모델. Phase 5 Vision과 경계 정리 |
+| T4.8 | 얼굴·객체 감지·추적 그래픽/모자이크 | done | T4.3 | D-035: YuNet(MIT) 얼굴, YOLOS-tiny(Apache-2.0) 객체, 기기 내 추론, IoU 추적, 키프레임 모자이크. 클립 "블렌딩" 탭·AI `track_objects`/`apply_tracked_mosaic`. 단위 440·E2E 47(+실모델 1 선택). 추적 그래픽은 후속 |
 
 Phase 5 이후는 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) 순서대로 진행한다. 영상 프레임/Vision 설명 자막은 Phase 5에 유지한다.

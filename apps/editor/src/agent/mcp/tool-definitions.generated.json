@@ -1262,6 +1262,166 @@
 		}
 	},
 	{
+		"name": "track_objects",
+		"description": "Start face or object tracking on a video or image clip, on this device (models download once, frames never leave the computer). kind face = faces (OpenCV YuNet); kind object = COCO objects such as person, car, dog, laptop, cell phone (YOLOS-tiny), optionally limited by labels. Samples fps frames per second (default 5). With apply: \"mosaic\" it also blurs every tracked subject with a moving mosaic in one undo step (privacy: hide faces or plates). Returns a job id; poll get_tracking_job for tracks (id, label, time range, first box). Use apply_tracked_mosaic to blur only some tracks.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"face",
+						"object"
+					]
+				},
+				"labels": {
+					"maxItems": 20,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"fps": {
+					"default": 5,
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 15
+				},
+				"minScore": {
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 0.99
+				},
+				"apply": {
+					"type": "string",
+					"enum": [
+						"mosaic"
+					]
+				},
+				"blockSize": {
+					"default": 24,
+					"type": "number",
+					"minimum": 2,
+					"maximum": 200
+				},
+				"shape": {
+					"default": "ellipse",
+					"type": "string",
+					"enum": [
+						"ellipse",
+						"rectangle"
+					]
+				},
+				"padding": {
+					"default": 0.2,
+					"description": "Extra margin around each box, as a fraction of its size",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"clipId",
+				"kind"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_tracking_job",
+		"description": "Read a tracking job: running/complete/cancelled/failed, progress in frames, and the tracks found (id, label, score, start/end in clip seconds, samples, first box as fractions of the frame), plus applied mosaic effect ids.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_tracking_job",
+		"description": "Cancel a running tracking job. Nothing changes on the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_tracked_mosaic",
+		"description": "Blur tracks from a finished tracking job with a moving mosaic that follows each subject (all tracks when trackIds is omitted). One mosaic effect per track with keyframed region; outside the time a subject is seen nothing is blurred. Fails with STALE_REVISION if the clip was trimmed or retimed since tracking.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"trackIds": {
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"blockSize": {
+					"default": 24,
+					"type": "number",
+					"minimum": 2,
+					"maximum": 200
+				},
+				"shape": {
+					"default": "ellipse",
+					"type": "string",
+					"enum": [
+						"ellipse",
+						"rectangle"
+					]
+				},
+				"padding": {
+					"default": 0.2,
+					"description": "Extra margin around each box, as a fraction of its size",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "remove_track",
 		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
 		"kind": "edit",

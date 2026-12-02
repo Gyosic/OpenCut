@@ -15,6 +15,12 @@ import {
 	getNarrationJobTool,
 } from "./narration";
 import { addSoundEffectTool, listSoundEffectsTool } from "./sounds";
+import {
+	applyTrackedMosaicTool,
+	cancelTrackingJobTool,
+	getTrackingJobTool,
+	trackObjectsTool,
+} from "./tracking";
 import { setTransitionTool } from "./transitions";
 import {
 	transcribeMediaTool,
@@ -81,6 +87,10 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	generateNarrationTool,
 	getNarrationJobTool,
 	cancelNarrationJobTool,
+	trackObjectsTool,
+	getTrackingJobTool,
+	cancelTrackingJobTool,
+	applyTrackedMosaicTool,
 	removeTrackTool,
 	undoTool,
 	redoTool,

@@ -1,6 +1,6 @@
+import { withScalarKeys } from "@/animation/scalar-keys";
 import type { ElementAnimations } from "@/animation/types";
 import { VOLUME_DB_MIN } from "@/timeline/audio-constants";
-import { type MediaTime, TICKS_PER_SECOND } from "@/wasm";
 
 /**
  * BGM ducking (T4.5, D-032): lower music clips while someone speaks.
@@ -164,29 +164,7 @@ export function withVolumeKeys({
 	points: Array<{ time: number; value: number }>;
 	makeId: () => string;
 }): ElementAnimations {
-	const bindings = { ...(animations?.bindings ?? {}) };
-	const channels = { ...(animations?.channels ?? {}) };
-	const previous = bindings.volume;
-	if (previous)
-		for (const component of previous.components)
-			delete channels[component.channelId];
-	const channelId = makeId();
-	bindings.volume = {
-		path: "volume",
-		kind: "number",
-		components: [{ key: "value", channelId }],
-	} as (typeof bindings)[string];
-	channels[channelId] = {
-		kind: "scalar",
-		keys: points.map((point) => ({
-			id: makeId(),
-			time: Math.round(point.time * TICKS_PER_SECOND) as MediaTime,
-			value: point.value,
-			segmentToNext: "linear",
-			tangentMode: "auto",
-		})),
-	};
-	return { bindings, channels } as ElementAnimations;
+	return withScalarKeys({ animations, path: "volume", keys: points, makeId });
 }
 
 /**
