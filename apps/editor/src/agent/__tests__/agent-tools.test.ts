@@ -464,17 +464,17 @@ describe("edit tools", () => {
 				editor,
 				call: {
 					name: "set_clip_properties",
-					input: { clipId: "v1", volume: 0.5, opacity: 0.8, scale: 1.5 },
+					input: { clipId: "v1", volumeDb: -6, opacity: 0.8, scale: 1.5 },
 				},
 			}),
 		);
-		expect(output).toMatchObject({ volume: 0.5, opacity: 0.8 });
+		expect(output).toMatchObject({ volumeDb: -6, opacity: 0.8 });
 
 		const unsupported = registry.execute({
 			editor,
 			call: {
 				name: "set_clip_properties",
-				input: { clipId: "c1", volume: 0.2 },
+				input: { clipId: "c1", volumeDb: -3 },
 			},
 		});
 		expect(unsupported.ok).toBe(false);

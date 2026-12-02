@@ -104,7 +104,11 @@ describe("project archives", () => {
 	test("round trip preserves edits, Korean text, dates and every media byte", async () => {
 		const { project, assets } = fixture();
 		project.scenes[0].bookmarks = [{ time: t(1), note: "메모" }];
-		const video = project.scenes[0].tracks.main.elements[0];
+		const video = project.scenes[0].tracks.main.elements[0] as VideoElement;
+		// Audio fades (T3.7) are project data and must survive a backup.
+		video.fadeIn = t(0.5);
+		const [audio] = project.scenes[0].tracks.audio[0].elements;
+		if (audio.type === "audio") audio.fadeOut = t(1);
 		video.animations = {
 			bindings: {
 				opacity: {

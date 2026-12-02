@@ -2,6 +2,7 @@ import { hasKeyframesForPath } from "@/animation/keyframe-query";
 import { resolveNumberAtTime } from "@/animation/values";
 import { VOLUME_DB_MAX, VOLUME_DB_MIN } from "./audio-constants";
 import type { TimelineElement } from "./types";
+import { TICKS_PER_SECOND } from "@/wasm";
 const DEFAULT_STEP_SECONDS = 1 / 60;
 
 export type AudioCapableElement = Extract<
@@ -21,6 +22,57 @@ export function dBToLinear(db: number): number {
 	return 10 ** (clampDb(db) / 20);
 }
 
+/** Fade lengths in seconds, scaled down together if they overlap. */
+export function resolveFadeSeconds({
+	element,
+}: {
+	element: AudioCapableElement;
+}): { fadeIn: number; fadeOut: number } {
+	const duration = Math.max(0, element.duration / TICKS_PER_SECOND);
+	const fadeIn = Math.max(0, (element.fadeIn ?? 0) / TICKS_PER_SECOND) || 0;
+	const fadeOut = Math.max(0, (element.fadeOut ?? 0) / TICKS_PER_SECOND) || 0;
+	const total = fadeIn + fadeOut;
+	if (total <= duration || total === 0) return { fadeIn, fadeOut };
+	const scale = duration / total;
+	return { fadeIn: fadeIn * scale, fadeOut: fadeOut * scale };
+}
+
+/** Linear fade multiplier (0–1) at a clip-local time in seconds. */
+export function resolveFadeGain({
+	element,
+	localTime,
+}: {
+	element: AudioCapableElement;
+	localTime: number;
+}): number {
+	const { fadeIn, fadeOut } = resolveFadeSeconds({ element });
+	const duration = element.duration / TICKS_PER_SECOND;
+	let gain = 1;
+	if (fadeIn > 0) gain = Math.min(gain, localTime / fadeIn);
+	if (fadeOut > 0) gain = Math.min(gain, (duration - localTime) / fadeOut);
+	return Math.min(1, Math.max(0, gain));
+}
+
+export function hasAudioFades({
+	element,
+}: {
+	element: AudioCapableElement;
+}): boolean {
+	return (element.fadeIn ?? 0) > 0 || (element.fadeOut ?? 0) > 0;
+}
+
+/**
+ * Whether the clip's gain changes over time (volume keyframes or fades), so
+ * preview and export must follow `resolveEffectiveAudioGain` per moment.
+ */
+export function hasGainEnvelope({
+	element,
+}: {
+	element: AudioCapableElement;
+}): boolean {
+	return hasAnimatedVolume({ element }) || hasAudioFades({ element });
+}
+
 export function hasAnimatedVolume({
 	element,
 }: {
@@ -31,8 +83,6 @@ export function hasAnimatedVolume({
 		propertyPath: "volume",
 	});
 }
-
-import { TICKS_PER_SECOND } from "@/wasm";
 
 export function resolveEffectiveAudioGain({
 	element,
@@ -54,7 +104,7 @@ export function resolveEffectiveAudioGain({
 		localTime: Math.round(localTime * TICKS_PER_SECOND),
 	});
 
-	return dBToLinear(resolvedDb);
+	return dBToLinear(resolvedDb) * resolveFadeGain({ element, localTime });
 }
 
 export function buildWaveformGainSamples({

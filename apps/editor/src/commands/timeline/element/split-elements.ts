@@ -137,6 +137,8 @@ export class SplitElementsCommand extends Command {
 							name: `${element.name} (left)`,
 							animations: leftAnimations,
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
+							// The fade-out belongs to the original end (T3.7).
+							...("fadeOut" in element ? { fadeOut: undefined } : {}),
 						},
 					];
 				} else if (this.retainSide === "right") {
@@ -155,6 +157,8 @@ export class SplitElementsCommand extends Command {
 							name: `${element.name} (right)`,
 							animations: rightAnimations,
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
+							// The fade-in belongs to the original start (T3.7).
+							...("fadeIn" in element ? { fadeIn: undefined } : {}),
 						},
 					];
 				} else {
@@ -171,6 +175,8 @@ export class SplitElementsCommand extends Command {
 							name: `${element.name} (left)`,
 							animations: leftAnimations,
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
+							// The fade-out belongs to the original end (T3.7).
+							...("fadeOut" in element ? { fadeOut: undefined } : {}),
 						},
 						{
 							...element,
@@ -181,6 +187,8 @@ export class SplitElementsCommand extends Command {
 							name: `${element.name} (right)`,
 							animations: rightAnimations,
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
+							// The fade-in belongs to the original start (T3.7).
+							...("fadeIn" in element ? { fadeIn: undefined } : {}),
 						},
 					];
 				}

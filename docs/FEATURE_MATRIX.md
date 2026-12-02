@@ -56,9 +56,9 @@
 | 오디오 트랙 관리 | UNVERIFIED | audio 트랙 |
 | 파형 표시 | UNVERIFIED | `services/waveform-cache`, wavesurfer |
 | 음량 조절·음소거 | UNVERIFIED | element volume/muted, 트랙 mute |
-| 페이드 인/아웃 | MISSING | 볼륨 키프레임 가능 여부 확인 필요 |
+| 페이드 인/아웃 | IMPLEMENTED | T3.7: 클립 `fadeIn`/`fadeOut`, 속성 패널·AI `set_clip_properties`, 분할·백업 보존, 미리보기/출력 같은 이득 함수, 출력 WebM 디코딩 E2E. 타임라인 페이드 핸들 없음(K-037) |
 | 오디오 믹싱 | PARTIAL | 다중 트랙 합성은 되지만 믹서 UI 없음 |
-| 음량 정규화 | MISSING | |
+| 음량 정규화 | IMPLEMENTED | T3.7: 로컬 BS.1770 integrated loudness(-14/-16/-23 LUFS), -1 dBFS 샘플 피크 상한, Command 1개 undo, stale 보호, AI `normalize_loudness`. true peak/LRA 없음(K-037) |
 | 배경 소음 감소 | MISSING | |
 | 음성 강조 | MISSING | |
 | 음성 기반 BGM 자동 볼륨(ducking) | MISSING | |

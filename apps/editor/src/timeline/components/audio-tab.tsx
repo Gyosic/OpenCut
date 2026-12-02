@@ -27,6 +27,7 @@ import {
 	SectionTitle,
 } from "@/components/section";
 import { useI18n } from "@/i18n/provider";
+import { AudioDynamics } from "./audio-dynamics";
 
 const VOLUME_STEP = 0.1;
 const VOLUME_FRACTION_DIGITS = getFractionDigitsForStep({ step: VOLUME_STEP });
@@ -145,6 +146,7 @@ export function AudioTab({
 								suffix="dB"
 							/>
 						</SectionField>
+						<AudioDynamics element={element} trackId={trackId} />
 					</SectionFields>
 				</SectionContent>
 			</Section>

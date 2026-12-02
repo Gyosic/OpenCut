@@ -45,9 +45,7 @@
 					"type": "boolean"
 				}
 			},
-			"required": [
-				"mediaId"
-			],
+			"required": ["mediaId"],
 			"additionalProperties": false
 		}
 	},
@@ -97,9 +95,7 @@
 					"type": "boolean"
 				}
 			},
-			"required": [
-				"mediaId"
-			],
+			"required": ["mediaId"],
 			"additionalProperties": false
 		}
 	},
@@ -144,9 +140,7 @@
 					"maximum": 500
 				}
 			},
-			"required": [
-				"jobId"
-			],
+			"required": ["jobId"],
 			"additionalProperties": false
 		}
 	},
@@ -163,9 +157,75 @@
 					"minLength": 1
 				}
 			},
-			"required": [
-				"jobId"
-			],
+			"required": ["jobId"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "normalize_loudness",
+		"description": "Start local loudness normalization (EBU R128 / BS.1770 integrated loudness) for audio or video clips. Measures each clip's trimmed source audio on this device, then sets each clip's volumeDb so it reaches targetLufs without its sample peak passing peakCeilingDb. All clips change in ONE undo step, only if the timeline is unchanged when measuring ends. Returns a job id immediately; poll get_loudness_job and never claim the result before it is complete. Typical targets: -14 (online video), -16 (speech/podcast), -23 (broadcast). Clips with volume keyframes or library audio are rejected.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"targetLufs": {
+					"default": -16,
+					"type": "number",
+					"minimum": -40,
+					"maximum": -5
+				},
+				"peakCeilingDb": {
+					"default": -1,
+					"type": "number",
+					"minimum": -12,
+					"maximum": 0
+				}
+			},
+			"required": ["clipIds"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_loudness_job",
+		"description": "Read a loudness normalization job: running/complete/cancelled/failed, progress, and per clip the measured LUFS, sample peak, volumeDb before/after and whether the peak ceiling or volume range limited the gain. A STALE_REVISION failure means the timeline changed while measuring: start again.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": ["jobId"],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_loudness_job",
+		"description": "Cancel a running loudness normalization job. Nothing changes on the timeline when it is cancelled.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": ["jobId"],
 			"additionalProperties": false
 		}
 	},
@@ -243,10 +303,7 @@
 					"description": "Timeline time in seconds"
 				}
 			},
-			"required": [
-				"clipId",
-				"time"
-			]
+			"required": ["clipId", "time"]
 		}
 	},
 	{
@@ -269,9 +326,7 @@
 					}
 				}
 			},
-			"required": [
-				"time"
-			]
+			"required": ["time"]
 		}
 	},
 	{
@@ -296,9 +351,7 @@
 					"type": "boolean"
 				}
 			},
-			"required": [
-				"clipIds"
-			]
+			"required": ["clipIds"]
 		}
 	},
 	{
@@ -328,10 +381,7 @@
 					"type": "boolean"
 				}
 			},
-			"required": [
-				"start",
-				"end"
-			]
+			"required": ["start", "end"]
 		}
 	},
 	{
@@ -356,10 +406,7 @@
 					"type": "string"
 				}
 			},
-			"required": [
-				"clipId",
-				"start"
-			]
+			"required": ["clipId", "start"]
 		}
 	},
 	{
@@ -389,15 +436,12 @@
 					"type": "boolean"
 				}
 			},
-			"required": [
-				"clipId",
-				"rate"
-			]
+			"required": ["clipId", "rate"]
 		}
 	},
 	{
 		"name": "set_clip_properties",
-		"description": "Set visual/audio properties of a clip. volume (0–2, 1 = original) and muted apply to video/audio clips; opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees) apply to visual clips. Only the given fields change.",
+		"description": "Set visual/audio properties of a clip. Audio (video/audio clips): volumeDb is gain in decibels (0 = original, -6 ≈ half as loud, -60 = silent, max +20; use muted to silence), muted, fadeIn/fadeOut in seconds from the clip's start/end (0 removes the fade). Visual clips: opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees). Only the given fields change. For loudness matching use normalize_loudness.",
 		"kind": "edit",
 		"inputSchema": {
 			"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -408,13 +452,23 @@
 					"minLength": 1,
 					"description": "Clip id from get_timeline"
 				},
-				"volume": {
+				"volumeDb": {
 					"type": "number",
-					"minimum": 0,
-					"maximum": 2
+					"minimum": -60,
+					"maximum": 20
 				},
 				"muted": {
 					"type": "boolean"
+				},
+				"fadeIn": {
+					"description": "Fade-in length in seconds",
+					"type": "number",
+					"minimum": 0
+				},
+				"fadeOut": {
+					"description": "Fade-out length in seconds",
+					"type": "number",
+					"minimum": 0
 				},
 				"opacity": {
 					"type": "number",
@@ -434,10 +488,7 @@
 							"type": "number"
 						}
 					},
-					"required": [
-						"x",
-						"y"
-					]
+					"required": ["x", "y"]
 				},
 				"scale": {
 					"type": "number",
@@ -450,9 +501,7 @@
 					"maximum": 3600
 				}
 			},
-			"required": [
-				"clipId"
-			]
+			"required": ["clipId"]
 		}
 	},
 	{
@@ -494,25 +543,15 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": [
-						"normal",
-						"bold"
-					]
+					"enum": ["normal", "bold"]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": [
-						"normal",
-						"italic"
-					]
+					"enum": ["normal", "italic"]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": [
-						"left",
-						"center",
-						"right"
-					]
+					"enum": ["left", "center", "right"]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -537,17 +576,10 @@
 							"type": "number"
 						}
 					},
-					"required": [
-						"x",
-						"y"
-					]
+					"required": ["x", "y"]
 				}
 			},
-			"required": [
-				"text",
-				"start",
-				"duration"
-			]
+			"required": ["text", "start", "duration"]
 		}
 	},
 	{
@@ -586,25 +618,15 @@
 				},
 				"fontWeight": {
 					"type": "string",
-					"enum": [
-						"normal",
-						"bold"
-					]
+					"enum": ["normal", "bold"]
 				},
 				"fontStyle": {
 					"type": "string",
-					"enum": [
-						"normal",
-						"italic"
-					]
+					"enum": ["normal", "italic"]
 				},
 				"textAlign": {
 					"type": "string",
-					"enum": [
-						"left",
-						"center",
-						"right"
-					]
+					"enum": ["left", "center", "right"]
 				},
 				"backgroundColor": {
 					"description": "Box behind the text; null removes it",
@@ -629,15 +651,10 @@
 							"type": "number"
 						}
 					},
-					"required": [
-						"x",
-						"y"
-					]
+					"required": ["x", "y"]
 				}
 			},
-			"required": [
-				"clipIds"
-			]
+			"required": ["clipIds"]
 		}
 	},
 	{
@@ -653,9 +670,7 @@
 					"minLength": 1
 				}
 			},
-			"required": [
-				"trackId"
-			]
+			"required": ["trackId"]
 		}
 	},
 	{
@@ -723,18 +738,12 @@
 								"maxLength": 300
 							}
 						},
-						"required": [
-							"tool",
-							"input"
-						],
+						"required": ["tool", "input"],
 						"additionalProperties": false
 					}
 				}
 			},
-			"required": [
-				"title",
-				"steps"
-			],
+			"required": ["title", "steps"],
 			"additionalProperties": false
 		}
 	},
@@ -752,9 +761,7 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": [
-				"planId"
-			],
+			"required": ["planId"],
 			"additionalProperties": false
 		}
 	},
@@ -783,9 +790,7 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": [
-				"planId"
-			],
+			"required": ["planId"],
 			"additionalProperties": false
 		}
 	},
@@ -803,9 +808,7 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": [
-				"planId"
-			],
+			"required": ["planId"],
 			"additionalProperties": false
 		}
 	},
@@ -823,9 +826,7 @@
 					"description": "Id from create_edit_plan"
 				}
 			},
-			"required": [
-				"planId"
-			],
+			"required": ["planId"],
 			"additionalProperties": false
 		}
 	}

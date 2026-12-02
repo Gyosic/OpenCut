@@ -392,6 +392,30 @@ export const detailKo = {
 	chatModeCli: "Claude CLI (구독)",
 	chatCliHint:
 		"Claude Code CLI를 설치하고 로그인하면(터미널에서 claude 실행) API 키 없이 구독으로 이 채팅을 쓸 수 있습니다. 설치 후 서버를 다시 시작하세요.",
+	fadeIn: "페이드 인",
+	fadeOut: "페이드 아웃",
+	normalizeLoudness: "음량 정규화",
+	loudnessTarget: "목표 음량",
+	loudnessTargetOnline: "-14 LUFS (온라인 영상)",
+	loudnessTargetSpeech: "-16 LUFS (말·팟캐스트)",
+	loudnessTargetBroadcast: "-23 LUFS (방송)",
+	loudnessApply: "정규화",
+	loudnessCancel: "취소",
+	loudnessHint:
+		"이 클립 소리를 기기에서 측정해 볼륨을 맞춥니다. 원본 파일은 바뀌지 않으며 Ctrl+Z로 되돌릴 수 있습니다.",
+	loudnessMeasuring: "측정 중…",
+	loudnessResult:
+		"측정 {lufs} LUFS → 볼륨 {before} dB에서 {after} dB로 바꿨습니다.",
+	loudnessPeakLimited: "(피크가 -1 dBFS를 넘지 않게 덜 올렸습니다)",
+	loudnessRangeLimited: "(볼륨 범위 -60~+20 dB에 맞췄습니다)",
+	loudnessNoSound: "측정할 소리가 없습니다(무음이거나 0.4초보다 짧음).",
+	loudnessStale:
+		"측정하는 동안 타임라인이 바뀌어 적용하지 않았습니다. 다시 실행하세요.",
+	loudnessUnsupported:
+		"볼륨 키프레임이 있거나 소리가 없는 클립은 정규화할 수 없습니다.",
+	loudnessBusy: "다른 음량 정규화가 진행 중입니다.",
+	loudnessCancelled: "취소했습니다. 바뀐 것은 없습니다.",
+	loudnessFailed: "음량을 측정하지 못했습니다.",
 } as const;
 
 export const detailEn = {
@@ -787,4 +811,28 @@ export const detailEn = {
 	chatModeCli: "Claude CLI (subscription)",
 	chatCliHint:
 		"Install the Claude Code CLI and log in (run claude in a terminal) to use this chat with your subscription, no API key needed. Restart the server afterwards.",
+	fadeIn: "Fade in",
+	fadeOut: "Fade out",
+	normalizeLoudness: "Normalize loudness",
+	loudnessTarget: "Target loudness",
+	loudnessTargetOnline: "-14 LUFS (online video)",
+	loudnessTargetSpeech: "-16 LUFS (speech/podcast)",
+	loudnessTargetBroadcast: "-23 LUFS (broadcast)",
+	loudnessApply: "Normalize",
+	loudnessCancel: "Cancel",
+	loudnessHint:
+		"Measures this clip's sound on this device and sets its volume. The source file is not changed; undo with Ctrl+Z.",
+	loudnessMeasuring: "Measuring…",
+	loudnessResult:
+		"Measured {lufs} LUFS → volume changed from {before} dB to {after} dB.",
+	loudnessPeakLimited: "(raised less to keep peaks under -1 dBFS)",
+	loudnessRangeLimited: "(kept within the -60 to +20 dB volume range)",
+	loudnessNoSound: "No sound to measure (silent or shorter than 0.4 s).",
+	loudnessStale:
+		"The timeline changed while measuring, so nothing was applied. Run it again.",
+	loudnessUnsupported:
+		"Clips with volume keyframes or without sound cannot be normalized.",
+	loudnessBusy: "Another loudness normalization is running.",
+	loudnessCancelled: "Cancelled. Nothing changed.",
+	loudnessFailed: "Could not measure the loudness.",
 } satisfies Record<keyof typeof detailKo, string>;

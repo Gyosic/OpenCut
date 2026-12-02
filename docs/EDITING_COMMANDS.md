@@ -79,7 +79,9 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `remove_time_range` | edit | `start`, `end`, `trackIds?`, `closeGap=true` | 경계 분할 → 내부 삭제 → 이후 클립 당김(모든 대상 트랙 동시, 싱크 유지) |
 | `move_clip` | edit | `clipId`, `start`, `trackId?` | 겹침이나 타입 불일치면 `CONFLICT` |
 | `set_clip_speed` | edit | `clipId`, `rate`(0.01–5), `maintainPitch=true`, `ripple=true` | 길이 변경. ripple이면 뒤 클립을 따라 이동 |
-| `set_clip_properties` | edit | `clipId`, `volume`/`muted`/`opacity`/`hidden`/`position`/`scale`/`rotation` | 타입별 적용 가능 여부 검증 |
+| `set_clip_properties` | edit | `clipId`, `volumeDb`(-60~+20 dB, 0 = 원래)/`muted`/`fadeIn`/`fadeOut`(초)/`opacity`/`hidden`/`position`/`scale`/`rotation` | 타입별 적용 가능 여부 검증. 페이드 합이 클립보다 길면 `OUT_OF_RANGE`, 0은 페이드 제거(D-027) |
+| `normalize_loudness` | job | `clipIds[]`(1–50), `targetLufs=-16`(-40~-5), `peakCeilingDb=-1` | 로컬 BS.1770 측정 후 모든 클립 볼륨을 Command 1개로 적용. 즉시 job id 반환. 측정 중 타임라인이 바뀌면 적용하지 않음(`STALE_REVISION`). 키프레임/라이브러리 오디오는 `UNSUPPORTED` |
+| `get_loudness_job` / `cancel_loudness_job` | read / job | `jobId` | 상태·진행·클립별 측정 LUFS/피크/볼륨 전후·제한 이유 / 실행 중 취소(타임라인 불변) |
 | `add_text` | edit | `text`, `start`, `duration`, 스타일, `trackId?` | 텍스트(자막) 클립 추가 |
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `remove_track` | edit | `trackId` | overlay/audio 트랙 삭제. main 트랙은 거부 |

@@ -10,7 +10,7 @@ import type { MediaAsset } from "@/media/types";
 import { applyAudioMasteringToBuffer } from "@/media/audio-mastering";
 import type { AudioCapableElement } from "@/timeline/audio-state";
 import {
-	hasAnimatedVolume,
+	hasGainEnvelope,
 	resolveEffectiveAudioGain,
 } from "@/timeline/audio-state";
 import { doesElementHaveEnabledAudio } from "@/timeline/audio-separation";
@@ -81,6 +81,40 @@ export async function decodeSourceAudio({
 		source.start();
 		const mono = await offline.startRendering();
 		return { samples: mono.getChannelData(0), sampleRate: mono.sampleRate };
+	} finally {
+		await context.close();
+	}
+}
+
+export interface DecodedChannels {
+	channels: Float32Array[];
+	sampleRate: number;
+}
+
+/**
+ * Decode the original asset keeping its channels (up to the mix limit), for
+ * loudness measurement (T3.7). Never touches the source file.
+ */
+export async function decodeSourceChannels({
+	asset,
+	sampleRate = 48000,
+}: {
+	asset: MediaAsset;
+	sampleRate?: number;
+}): Promise<DecodedChannels> {
+	const context = createAudioContext({ sampleRate });
+	try {
+		const buffer = await resolveAudioBufferForAsset({
+			asset,
+			audioContext: context,
+		});
+		if (!buffer) throw new Error("No decodable source audio");
+		return {
+			channels: Array.from({ length: buffer.numberOfChannels }, (_, index) =>
+				buffer.getChannelData(index),
+			),
+			sampleRate: buffer.sampleRate,
+		};
 	} finally {
 		await context.close();
 	}
@@ -885,7 +919,7 @@ function mixAudioChannels({
 			const lowerIndex = Math.floor(sourceIndex);
 			const upperIndex = Math.min(sourceData.length - 1, lowerIndex + 1);
 			const fraction = sourceIndex - lowerIndex;
-			const gain = hasAnimatedVolume({ element: element.timelineElement })
+			const gain = hasGainEnvelope({ element: element.timelineElement })
 				? resolveEffectiveAudioGain({
 						element: element.timelineElement,
 						localTime: clipTime,

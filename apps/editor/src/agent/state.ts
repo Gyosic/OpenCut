@@ -134,8 +134,12 @@ export function describeElement({
 		base.speed = element.retime.rate;
 	}
 	if ("volume" in element && element.volume !== undefined) {
-		base.volume = element.volume;
+		base.volumeDb = element.volume;
 	}
+	if ("fadeIn" in element && element.fadeIn)
+		base.fadeIn = frameTimeToSeconds({ time: element.fadeIn });
+	if ("fadeOut" in element && element.fadeOut)
+		base.fadeOut = frameTimeToSeconds({ time: element.fadeOut });
 	if ("muted" in element && element.muted) base.muted = true;
 	if ("hidden" in element && element.hidden) base.hidden = true;
 	if ("opacity" in element && element.opacity !== 1)

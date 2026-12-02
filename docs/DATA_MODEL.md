@@ -27,6 +27,7 @@ TProject
 | `trimStart` / `trimEnd` | 소스 앞뒤에서 잘라낸 양 | **소스 시간** |
 | `sourceDuration?` | 소스 전체 길이 | 소스 시간 |
 | `retime?` | `{ rate, maintainPitch }` (video/audio) | — |
+| `fadeIn?` / `fadeOut?` | `MediaTime` (video/audio), 클립 타임라인 시작/끝 기준 선형 페이드 길이. 없으면 페이드 없음. 합이 클립보다 길면 재생 때 비율 축소. 분할 시 왼쪽 fadeIn·오른쪽 fadeOut만 유지(T3.7, D-027). 스키마 v28에 추가된 선택 필드 | — |
 | `animations?` | 키프레임 (요소 시작 기준 상대 시간) | 요소 로컬 시간 |
 
 - 모든 시간은 `MediaTime`(정수 tick)이다. `TICKS_PER_SECOND`는 `opencut-wasm`에 정의되어 있다. 타임라인 시간과 소스 시간은 같은 tick 단위지만 **의미가 다른 좌표계**다. 소스 위치는 `trimStart + clipTime × rate`이고 `retime/`가 계산한다.

@@ -11,6 +11,7 @@ import { TracksSnapshotCommand } from "@/commands/timeline/tracks-snapshot";
 import type { EditorCore } from "@/core";
 import { applyRippleAdjustments, computeRippleAdjustments } from "@/ripple";
 import { MAX_RETIME_RATE, MIN_RETIME_RATE } from "@/retime/rate";
+import { VOLUME_DB_MAX, VOLUME_DB_MIN } from "@/timeline/audio-constants";
 import {
 	buildTextElement,
 	calculateTotalDuration,
@@ -509,12 +510,14 @@ export const setClipSpeedTool = defineEditTool({
 export const setClipPropertiesTool = defineEditTool({
 	name: "set_clip_properties",
 	description:
-		"Set visual/audio properties of a clip. volume (0–2, 1 = original) and muted apply to video/audio clips; opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees) apply to visual clips. Only the given fields change.",
+		"Set visual/audio properties of a clip. Audio (video/audio clips): volumeDb is gain in decibels (0 = original, -6 ≈ half as loud, -60 = silent, max +20; use muted to silence), muted, fadeIn/fadeOut in seconds from the clip's start/end (0 removes the fade). Visual clips: opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees). Only the given fields change. For loudness matching use normalize_loudness.",
 	input: z
 		.object({
 			clipId,
-			volume: z.number().min(0).max(2).optional(),
+			volumeDb: z.number().min(VOLUME_DB_MIN).max(VOLUME_DB_MAX).optional(),
 			muted: z.boolean().optional(),
+			fadeIn: seconds.optional().describe("Fade-in length in seconds"),
+			fadeOut: seconds.optional().describe("Fade-out length in seconds"),
 			opacity: z.number().min(0).max(1).optional(),
 			hidden: z.boolean().optional(),
 			position: z.object({ x: z.number(), y: z.number() }).optional(),
@@ -552,9 +555,37 @@ export const setClipPropertiesTool = defineEditTool({
 		};
 		setIfSupported({
 			field: "volume",
-			value: input.volume,
+			value: input.volumeDb,
 			supported: audioCapable,
 		});
+		if (input.fadeIn !== undefined || input.fadeOut !== undefined) {
+			if (!audioCapable) {
+				unsupported.push("fadeIn/fadeOut");
+			} else {
+				const fps = getProjectFps({ editor });
+				const fade = (value: number | undefined, field: string) => {
+					if (value === undefined) return undefined;
+					const time = secondsToFrameTime({ seconds: value, fps, field });
+					return time > 0 ? time : undefined;
+				};
+				const fadeIn =
+					input.fadeIn === undefined
+						? element.fadeIn
+						: fade(input.fadeIn, "fadeIn");
+				const fadeOut =
+					input.fadeOut === undefined
+						? element.fadeOut
+						: fade(input.fadeOut, "fadeOut");
+				if ((fadeIn ?? 0) + (fadeOut ?? 0) > element.duration) {
+					throw new AgentToolError({
+						code: "OUT_OF_RANGE",
+						message: `fadeIn + fadeOut must fit in the clip (${frameTimeToSeconds({ time: element.duration })}s)`,
+					});
+				}
+				if (input.fadeIn !== undefined) patch.fadeIn = fadeIn;
+				if (input.fadeOut !== undefined) patch.fadeOut = fadeOut;
+			}
+		}
 		setIfSupported({
 			field: "muted",
 			value: input.muted,

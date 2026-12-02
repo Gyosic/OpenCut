@@ -1,5 +1,10 @@
 import type { AnyAgentTool } from "../types";
 import {
+	cancelLoudnessJobTool,
+	getLoudnessJobTool,
+	normalizeLoudnessTool,
+} from "./audio";
+import {
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,
@@ -34,6 +39,9 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	getTranscriptionJobTool,
 	getTranscriptTool,
 	cancelTranscriptionJobTool,
+	normalizeLoudnessTool,
+	getLoudnessJobTool,
+	cancelLoudnessJobTool,
 	getProjectStateTool,
 	getTimelineTool,
 	getMediaAssetsTool,

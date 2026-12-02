@@ -85,7 +85,17 @@ export interface RetimeConfig {
 	maintainPitch?: boolean;
 }
 
-interface BaseAudioElement extends BaseTimelineElement {
+/**
+ * Fade lengths in media ticks, measured from the clip's timeline edges (T3.7,
+ * D-027). Absent means no fade. They scale down together when longer than the
+ * clip, so trims never produce an invalid envelope.
+ */
+export interface AudioFades {
+	fadeIn?: MediaTime;
+	fadeOut?: MediaTime;
+}
+
+interface BaseAudioElement extends BaseTimelineElement, AudioFades {
 	type: "audio";
 	volume: number;
 	muted?: boolean;
@@ -116,7 +126,7 @@ interface BaseTimelineElement {
 	animations?: ElementAnimations;
 }
 
-export interface VideoElement extends BaseTimelineElement {
+export interface VideoElement extends BaseTimelineElement, AudioFades {
 	type: "video";
 	mediaId: string;
 	volume?: number;

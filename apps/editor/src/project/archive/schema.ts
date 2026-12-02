@@ -219,6 +219,8 @@ const video = z.object({
 	masks: masks.optional(),
 	volume: n.optional(),
 	muted: z.boolean().optional(),
+	fadeIn: tick.optional(),
+	fadeOut: tick.optional(),
 	isSourceAudioEnabled: z.boolean().optional(),
 	retime,
 });
@@ -235,6 +237,8 @@ const audio = z.object({
 	mediaId: id,
 	volume: n,
 	muted: z.boolean().optional(),
+	fadeIn: tick.optional(),
+	fadeOut: tick.optional(),
 	retime,
 });
 const text = z.object({
