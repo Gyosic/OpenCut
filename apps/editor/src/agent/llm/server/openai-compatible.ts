@@ -17,6 +17,13 @@ interface ChatToolCall {
 type ChatMessage =
 	| { role: "system" | "user"; content: string }
 	| {
+			role: "user";
+			content: Array<
+				| { type: "text"; text: string }
+				| { type: "image_url"; image_url: { url: string } }
+			>;
+	  }
+	| {
 			role: "assistant";
 			content: string | null;
 			tool_calls?: ChatToolCall[];
@@ -74,6 +81,25 @@ export function toChatMessages({
 						tool_call_id: result.toolCallId,
 						content: result.content,
 					});
+				}
+				// All tool results precede the user image message, preserving tool-call pairing.
+				for (const result of message.results) {
+					if (result.images?.length)
+						out.push({
+							role: "user",
+							content: [
+								{
+									type: "text",
+									text: `Representative images for tool call ${result.toolCallId}; ordered as the frames in its metadata.`,
+								},
+								...result.images.map((image) => ({
+									type: "image_url" as const,
+									image_url: {
+										url: `data:${image.mimeType};base64,${image.data}`,
+									},
+								})),
+							],
+						});
 				}
 				break;
 		}

@@ -1,3 +1,4 @@
+import { MAX_REQUEST_IMAGES, toolImageSchema } from "../../frame-content";
 import { modelIdSchema } from "../../cli/models";
 import { z } from "zod";
 import type { ModelTurn, ModelTurnRequest } from "../types";
@@ -37,26 +38,47 @@ const messageSchema = z.discriminatedUnion("role", [
 					toolCallId: z.string().min(1).max(256),
 					content: z.string(),
 					isError: z.boolean(),
+					images: z.array(toolImageSchema).max(3).optional(),
 				}),
 			)
 			.min(1),
 	}),
 ]);
 
-export const modelTurnRequestSchema = z.object({
-	messages: z.array(messageSchema).min(1).max(MAX_MESSAGES),
-	tools: z
-		.array(
-			z.object({
-				name: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/, "invalid tool name"),
-				description: z.string().max(4_000),
-				inputSchema: z.record(z.string(), z.unknown()),
-			}),
-		)
-		.max(MAX_TOOLS),
-	provider: z.enum(["anthropic", "openai-compatible"]).optional(),
-	model: modelIdSchema.optional(),
-}) satisfies z.ZodType<ModelTurnRequest>;
+export const modelTurnRequestSchema = z
+	.object({
+		messages: z.array(messageSchema).min(1).max(MAX_MESSAGES),
+		tools: z
+			.array(
+				z.object({
+					name: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/, "invalid tool name"),
+					description: z.string().max(4_000),
+					inputSchema: z.record(z.string(), z.unknown()),
+				}),
+			)
+			.max(MAX_TOOLS),
+		provider: z.enum(["anthropic", "openai-compatible"]).optional(),
+		model: modelIdSchema.optional(),
+	})
+	.superRefine((request, ctx) => {
+		const count = request.messages.reduce(
+			(total, message) =>
+				total +
+				(message.role === "tool_results"
+					? message.results.reduce(
+							(n, result) => n + (result.images?.length ?? 0),
+							0,
+						)
+					: 0),
+			0,
+		);
+		if (count > MAX_REQUEST_IMAGES)
+			ctx.addIssue({
+				code: "custom",
+				path: ["messages"],
+				message: "Too many representative images in one request",
+			});
+	}) satisfies z.ZodType<ModelTurnRequest>;
 
 export async function runModelTurn({
 	request,

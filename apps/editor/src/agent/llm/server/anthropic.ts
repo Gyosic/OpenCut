@@ -57,7 +57,19 @@ export function toAnthropicMessages({
 					content: message.results.map((result) => ({
 						type: "tool_result" as const,
 						tool_use_id: result.toolCallId,
-						content: result.content,
+						content: result.images?.length
+							? [
+									{ type: "text" as const, text: result.content },
+									...result.images.map((image) => ({
+										type: "image" as const,
+										source: {
+											type: "base64" as const,
+											media_type: image.mimeType,
+											data: image.data,
+										},
+									})),
+								]
+							: result.content,
 						is_error: result.isError,
 					})),
 				};

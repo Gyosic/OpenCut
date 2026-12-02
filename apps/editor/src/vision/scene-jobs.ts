@@ -1,3 +1,4 @@
+import { sceneFrameOutputSchema } from "@/agent/frame-content";
 import { AgentNoChange, AgentToolError } from "@/agent/errors";
 import { requireElement, requireTracks, listTracks } from "@/agent/state";
 import type { AgentTransactionScope } from "@/agent/transaction";
@@ -33,6 +34,7 @@ export interface SceneJob {
 	sampleInterval: number;
 	scenes: DetectedScene[];
 	stale?: boolean;
+	framesShared?: boolean;
 	error?: { code: string; message: string };
 }
 type Thumbnail = (frame: FramePixels) => Promise<string>;
@@ -44,7 +46,7 @@ async function thumbnail(frame: FramePixels): Promise<string> {
 	const pixels = ctx.createImageData(frame.width, frame.height);
 	pixels.data.set(frame.rgba);
 	ctx.putImageData(pixels, 0, 0);
-	const scale = Math.min(1, 160 / Math.max(frame.width, frame.height));
+	const scale = Math.min(1, 640 / Math.max(frame.width, frame.height));
 	const canvas = new OffscreenCanvas(
 		Math.max(1, Math.round(frame.width * scale)),
 		Math.max(1, Math.round(frame.height * scale)),
@@ -52,10 +54,12 @@ async function thumbnail(frame: FramePixels): Promise<string> {
 	canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
 	const blob = await canvas.convertToBlob({
 		type: "image/jpeg",
-		quality: 0.65,
+		quality: 0.75,
 	});
 	const bytes = new Uint8Array(await blob.arrayBuffer());
-	return `data:image/jpeg;base64,${btoa(String.fromCharCode(...bytes))}`;
+	let binary = "";
+	for (const byte of bytes) binary += String.fromCharCode(byte);
+	return `data:image/jpeg;base64,${btoa(binary)}`;
 }
 
 const fingerprint = (element: VideoElement) =>
@@ -89,12 +93,12 @@ export class SceneJobs {
 		},
 	) {
 		const changed = () => {
-			for (const entry of this.entries.values())
-				if (
-					entry.job.status === "running" &&
-					(!this.inScope(entry.job) || !this.current(entry.job.id))
-				)
-					entry.controller.abort();
+			for (const entry of this.entries.values()) {
+				if (!this.current(entry.job.id)) {
+					entry.job.framesShared = false;
+					if (entry.job.status === "running") entry.controller.abort();
+				}
+			}
 			this.notify();
 		};
 		this.unsubscribers = [
@@ -229,6 +233,7 @@ export class SceneJobs {
 			sceneId: editor.scenes.getActiveScene().id,
 			clipId,
 			status: "running",
+			framesShared: false,
 			progress: { done: 0, total: times.length },
 			sampleInterval,
 			scenes: [],
@@ -349,6 +354,73 @@ export class SceneJobs {
 			),
 		};
 	}
+	/** UI-only consent: deliberately not exposed as an agent tool. */
+	setFrameSharing({ jobId, allowed }: { jobId: string; allowed: boolean }) {
+		const job = this.get({ jobId });
+		if (allowed && (job.stale || job.status !== "complete"))
+			throw new AgentToolError({
+				code: "CONFLICT",
+				message: "Only completed, current analysis can be shared",
+			});
+		const entry = this.entries.get(jobId);
+		if (entry) entry.job.framesShared = allowed;
+		this.notify();
+	}
+	getFrames({
+		jobId,
+		sceneIndexes,
+	}: {
+		jobId: string;
+		sceneIndexes: number[];
+	}) {
+		const job = this.get({ jobId });
+		if (job.stale)
+			throw new AgentToolError({
+				code: "STALE_REVISION",
+				message: "The clip changed. Analyze and allow sharing again.",
+			});
+		if (job.status !== "complete" || !job.framesShared)
+			throw new AgentToolError({
+				code: "PERMISSION_DENIED",
+				message:
+					"Enable AI frame sharing for this analysis in the Scene analysis panel first.",
+			});
+		if (
+			sceneIndexes.length < 1 ||
+			sceneIndexes.length > 3 ||
+			new Set(sceneIndexes).size !== sceneIndexes.length
+		)
+			throw new AgentToolError({
+				code: "INVALID_INPUT",
+				message: "Request 1–3 distinct scene indexes (zero-based)",
+			});
+		const entry = this.entries.get(jobId);
+		const frames = sceneIndexes.map((sceneIndex) => {
+			const scene = entry?.job.scenes[sceneIndex];
+			if (!Number.isInteger(sceneIndex) || sceneIndex < 0 || !scene?.thumbnail)
+				throw new AgentToolError({
+					code: "OUT_OF_RANGE",
+					message: "Scene representative frame not found",
+				});
+			return {
+				sceneIndex,
+				start: scene.timelineStart,
+				end: scene.timelineEnd,
+				sourceTime: scene.sourceRepresentative,
+				timelineTime: scene.timelineStart + scene.representative - scene.start,
+				mimeType: "image/jpeg" as const,
+				data: scene.thumbnail.replace(/^data:image\/jpeg;base64,/, ""),
+			};
+		});
+		const output = sceneFrameOutputSchema.safeParse({ jobId, frames });
+		if (!output.success)
+			throw new AgentToolError({
+				code: "INTERNAL",
+				message: "Invalid or oversized representative frame",
+			});
+		return output.data;
+	}
+
 	async wait({ jobId }: { jobId: string }) {
 		this.get({ jobId });
 		await this.entries.get(jobId)?.promise;

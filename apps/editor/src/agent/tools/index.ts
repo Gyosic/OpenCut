@@ -2,6 +2,7 @@ import type { AnyAgentTool } from "../types";
 import {
 	detectScenesTool,
 	getSceneJobTool,
+	getSceneFramesTool,
 	cancelSceneJobTool,
 	splitAtScenesTool,
 } from "./scenes";
@@ -60,6 +61,7 @@ import {
 export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	detectScenesTool,
 	getSceneJobTool,
+	getSceneFramesTool,
 	cancelSceneJobTool,
 	splitAtScenesTool,
 	transcribeMediaTool,

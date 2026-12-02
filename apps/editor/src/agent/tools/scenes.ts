@@ -27,7 +27,7 @@ export const detectScenesTool = defineJobTool({
 export const getSceneJobTool = defineReadTool({
 	name: "get_scene_job",
 	description:
-		"Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; visual content understanding is not available through this tool. A stale result must be reanalysed before editing.",
+		"Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; Use get_scene_frames only after the user explicitly enables frame sharing to inspect representative images. A stale result must be reanalysed before editing.",
 	input: z.object({ jobId: z.string().min(1).optional() }).strict(),
 	run: ({ editor, input }) => {
 		const jobs = sceneJobs({ editor });
@@ -56,4 +56,17 @@ export const splitAtScenesTool = defineEditTool({
 			...input,
 			execute: (command) => tx.run(command),
 		}),
+});
+
+export const getSceneFramesTool = defineReadTool({
+	name: "get_scene_frames",
+	description:
+		"Get 1–3 representative JPEG images of detected scenes (zero-based indexes) plus source and timeline timestamps. Requires the user to enable AI frame sharing for this specific completed analysis in the Scene analysis panel; an agent cannot grant permission. PERMISSION_DENIED means ask the user to enable it. A still image does not prove the actions between frames. No timeline changes.",
+	input: z
+		.object({
+			jobId: z.string().min(1),
+			sceneIndexes: z.array(z.number().int().min(0).max(99)).min(1).max(3),
+		})
+		.strict(),
+	run: ({ editor, input }) => sceneJobs({ editor }).getFrames(input),
 });

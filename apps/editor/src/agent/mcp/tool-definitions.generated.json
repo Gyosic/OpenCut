@@ -39,7 +39,7 @@
 	},
 	{
 		"name": "get_scene_job",
-		"description": "Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; visual content understanding is not available through this tool. A stale result must be reanalysed before editing.",
+		"description": "Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; Use get_scene_frames only after the user explicitly enables frame sharing to inspect representative images. A stale result must be reanalysed before editing.",
 		"kind": "read",
 		"inputSchema": {
 			"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -50,6 +50,36 @@
 					"minLength": 1
 				}
 			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_scene_frames",
+		"description": "Get 1–3 representative JPEG images of detected scenes (zero-based indexes) plus source and timeline timestamps. Requires the user to enable AI frame sharing for this specific completed analysis in the Scene analysis panel; an agent cannot grant permission. PERMISSION_DENIED means ask the user to enable it. A still image does not prove the actions between frames. No timeline changes.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"sceneIndexes": {
+					"minItems": 1,
+					"maxItems": 3,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 99
+					}
+				}
+			},
+			"required": [
+				"jobId",
+				"sceneIndexes"
+			],
 			"additionalProperties": false
 		}
 	},

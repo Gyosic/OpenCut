@@ -16,6 +16,10 @@ export interface AgentToolResultMessage {
 	/** JSON-serialized tool result. */
 	content: string;
 	isError: boolean;
+	/** Ephemeral transport data, rebuilt from current UI consent before each request. */
+	images?: import("../frame-content").ToolImage[];
+	/** Local history references only; never sent to providers. */
+	sceneFrames?: { jobId: string; sceneIndexes: number[] };
 }
 
 export type AgentMessage =

@@ -1,3 +1,5 @@
+import { sceneJobs } from "@/vision/scene-jobs";
+import { MAX_REQUEST_IMAGES, splitFrameResult } from "../frame-content";
 import type { EditorCore } from "@/core";
 import type { AgentToolRegistry } from "../registry";
 import type { AgentToolResult } from "../types";
@@ -186,7 +188,11 @@ export async function runAgent({
 
 		let turn: ModelTurn;
 		try {
-			turn = await callModel({ messages, tools, signal });
+			turn = await callModel({
+				messages: hydrateFrameHistory({ editor, messages }),
+				tools,
+				signal,
+			});
 		} catch (error) {
 			if (signal?.aborted || isAbortError(error)) return finish("cancelled");
 			if (error instanceof AgentRunError) {
@@ -256,12 +262,19 @@ export async function runAgent({
 			// it. Reads do not: calls in the same turn were planned before the
 			// model saw what they returned.
 			if (result.ok && result.changed) seenRevision = result.revision;
+			const content = splitFrameResult({ result });
 			results.push({
 				toolCallId: call.id,
-				content: serializeResult({ result }),
+				content: serializeResult({ result: content.result }),
 				isError: !result.ok,
+				...(content.sceneFrames ? { sceneFrames: content.sceneFrames } : {}),
 			});
-			onEvent?.({ type: "tool_result", iteration: iterations, call, result });
+			onEvent?.({
+				type: "tool_result",
+				iteration: iterations,
+				call,
+				result: content.result,
+			});
 		}
 		messages.push({ role: "tool_results", results });
 		if (cancelled) return finish("cancelled");
@@ -290,4 +303,43 @@ export function trimHistory({
 		if (messages[start].role === "user") return messages.slice(start);
 	}
 	return [];
+}
+
+/** Resolve only the newest bounded image references with consent checked on EVERY request. */
+export function hydrateFrameHistory({
+	editor,
+	messages,
+}: {
+	editor: EditorCore;
+	messages: AgentMessage[];
+}): AgentMessage[] {
+	let remaining = MAX_REQUEST_IMAGES;
+	return [...messages]
+		.reverse()
+		.map((message): AgentMessage => {
+			if (message.role !== "tool_results") return message;
+			const results = [...message.results]
+				.reverse()
+				.map((result) => {
+					const { images: _images, sceneFrames, ...textOnly } = result;
+					if (!sceneFrames || sceneFrames.sceneIndexes.length > remaining)
+						return textOnly;
+					try {
+						const output = sceneJobs({ editor }).getFrames(sceneFrames);
+						remaining -= output.frames.length;
+						return {
+							...textOnly,
+							images: output.frames.map(({ mimeType, data }) => ({
+								mimeType,
+								data,
+							})),
+						};
+					} catch {
+						return textOnly;
+					}
+				})
+				.reverse();
+			return { ...message, results };
+		})
+		.reverse();
 }

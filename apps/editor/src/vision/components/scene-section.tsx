@@ -150,6 +150,36 @@ export function SceneSection({ element }: { element: VideoElement }) {
 					)}
 					{job?.status === "complete" && (
 						<>
+							<label
+								htmlFor={`${id}-sharing`}
+								className="flex items-start gap-2 text-xs"
+							>
+								<input
+									id={`${id}-sharing`}
+									type="checkbox"
+									checked={!!job.framesShared}
+									disabled={job.stale}
+									aria-describedby={`${id}-sharing-hint`}
+									onChange={(event) => {
+										try {
+											jobs.setFrameSharing({
+												jobId: job.id,
+												allowed: event.target.checked,
+											});
+											setError(null);
+										} catch {
+											setError(t("sceneStale"));
+										}
+									}}
+								/>
+								{t("sceneShare")}
+							</label>
+							<p
+								id={`${id}-sharing-hint`}
+								className="text-muted-foreground text-xs"
+							>
+								{t("sceneShareHint")}
+							</p>
 							<ol
 								className="max-h-80 space-y-2 overflow-y-auto"
 								aria-label={t("sceneList")}

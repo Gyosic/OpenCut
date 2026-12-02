@@ -4,6 +4,9 @@
  */
 export const detailKo = {
 	sceneAnalysis: "장면 분석",
+	sceneShare: "AI에 이 분석의 대표 프레임 공유 허용",
+	sceneShareHint:
+		"허용하면 연결된 AI가 대표 이미지를 요청할 수 있습니다. 이미지가 외부 AI 서비스로 전송될 수 있습니다. 해제하면 이후 접근과 앱 채팅의 재전송을 차단하지만 이미 전달된 이미지는 회수할 수 없습니다.",
 	sceneHint:
 		"원본 프레임을 이 기기에서 비교해 장면 전환 후보를 찾습니다. 의미를 해석하는 기능이 아니며 움직임·섬광에도 반응할 수 있습니다. 분할 전 후보를 확인하세요.",
 	sceneSettings: "장면 감지 설정",
@@ -485,6 +488,9 @@ export const detailKo = {
 
 export const detailEn = {
 	sceneAnalysis: "Scene analysis",
+	sceneShare: "Allow AI frame sharing for this analysis",
+	sceneShareHint:
+		"The connected AI can request these representative images when allowed. Images may be sent to an external AI service. Turning this off blocks future access and app chat replays; images already sent cannot be recalled.",
 	sceneHint:
 		"Compare original frames on this device to find visual cut candidates. This does not understand content, and motion or flashes can cause false cuts. Review candidates before splitting.",
 	sceneSettings: "Scene detection settings",

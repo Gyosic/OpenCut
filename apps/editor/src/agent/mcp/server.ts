@@ -1,3 +1,4 @@
+import { splitFrameResult } from "../frame-content";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
 	CallToolRequestSchema,
@@ -147,9 +148,13 @@ function toCallToolResult({
 			],
 		};
 	}
+	const { result, images } = splitFrameResult({ result: response.result });
 	return {
-		isError: !response.result.ok,
-		content: [{ type: "text", text: JSON.stringify(response.result) }],
+		isError: !result.ok,
+		content: [
+			{ type: "text", text: JSON.stringify(result) },
+			...images.map((image) => ({ type: "image" as const, ...image })),
+		],
 	};
 }
 

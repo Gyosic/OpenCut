@@ -1,6 +1,8 @@
 export type AgentErrorCode =
 	/** Input failed schema validation. */
 	| "INVALID_INPUT"
+	/** The user has not granted access to media images. */
+	| "PERMISSION_DENIED"
 	/** A referenced clip, track or media asset does not exist. */
 	| "NOT_FOUND"
 	/** A time or value lies outside the allowed range. */

@@ -137,3 +137,8 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 ## 장면 감지·분할 (T5.1)
 
 `detect_scenes({clipId, interval:0.5, threshold:0.45, minScene:0.5})`는 로컬 분석 job을 시작한다. `get_scene_job({jobId})`으로 상태·후보/대표 시각을 읽고, jobId를 생략하면 현재 프로젝트/씬 작업을 나열한다. `cancel_scene_job`은 취소한다. `split_at_scenes({jobId})`는 검토한 경계에서 해당 클립만 한 번 undo로 분할한다. 분석 중/후 클립 timing이나 원본이 바뀌면 적용을 거부한다. 단일 장면은 changed:false다. 읽기 결과는 이미지 데이터/내용 설명을 포함하지 않는다.
+
+
+### T5.2 승인형 이미지 조회
+
+`get_scene_frames({jobId, sceneIndexes:[0,2]})`는 read 도구다. 사용자가 해당 완료 분석의 AI 프레임 공유를 허용해야 하며 1~3개의 중복 없는 0-based 인덱스를 받는다. 이미지당 JPEG base64 400,000자, 긴 변 최대 640px. 출력 구간 start/end와 timelineTime은 타임라인 초, sourceTime은 원본 초이며 MCP는 텍스트 메타데이터와 image 블록을 반환한다. 실패: PERMISSION_DENIED(동의 없음), STALE_REVISION(클립 변경), NOT_FOUND(다른 프로젝트/씬/만료), INVALID_INPUT(형식/개수/중복), OUT_OF_RANGE(장면 인덱스). 동의 자체를 부여하는 AI 도구는 없다. 조회/동의/철회는 Command/undo를 만들지 않는다. 단위 테스트와 실제 로컬 MCP E2E로 차단/허용/철회 및 undo 후 재허용 필요를 확인한다.

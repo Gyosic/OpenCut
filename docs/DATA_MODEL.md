@@ -88,4 +88,7 @@ TProject
 
 ## T5.1 장면 분석 런타임 데이터
 
-SceneJob은 프로젝트/씬/클립 ID·상태·실제 샘플 간격·후보 장면 배열을 탭 메모리에 둔다. 각 장면의 start/end/representative는 클립 로컬 초이고 sourceStart/sourceEnd/sourceRepresentative는 원본 초, timelineStart/timelineEnd는 분석 시 타임라인 초다. 원본 File 참조와 클립 timing fingerprint가 맞지 않으면 stale이다. score는 히스토그램 변화량(0~1)이며 의미 해석의 신뢰도가 아니다. 160px 대표 JPEG는 UI 메모리에만 있고 MCP JSON에는 넣지 않는다. 기존 프로젝트 v28/백업은 변경하지 않으며 저장 분석 구조는 T5.3에서 마이그레이션과 함께 도입한다.
+SceneJob은 프로젝트/씬/클립 ID·상태·실제 샘플 간격·후보 장면 배열을 탭 메모리에 둔다. 각 장면의 start/end/representative는 클립 로컬 초이고 sourceStart/sourceEnd/sourceRepresentative는 원본 초, timelineStart/timelineEnd는 분석 시 타임라인 초다. 원본 File 참조와 클립 timing fingerprint가 맞지 않으면 stale이다. score는 히스토그램 변화량(0~1)이며 의미 해석의 신뢰도가 아니다. 대표 JPEG는 탭 메모리에만 있고 get_scene_job JSON에는 넣지 않는다(T5.2는 최대 640px, 승인 후 get_scene_frames로 별도 전달). 기존 프로젝트 v28/백업은 변경하지 않으며 저장 분석 구조는 T5.3에서 마이그레이션과 함께 도입한다.
+
+
+T5.2 런타임 확장: `SceneJob.framesShared`는 기본 false인 UI 전용 동의 상태다. 원본/타이밍/프로젝트/씬 변경 후 false로 철회하고 undo로 복구하지 않는다. 대표 JPEG는 최대 640px(패널 표시 160px)이며 영속 저장하지 않는다. 내장 `AgentToolResultMessage.sceneFrames`는 jobId/sceneIndexes 참조만 기록에 보관한다. `images`는 매 요청 직전에 권한을 확인해 채우는 임시 전송 필드이며 결과 이력/프로젝트/백업에 저장하지 않는다. 기존 프로젝트 버전/마이그레이션은 변경하지 않았다(D-037).
