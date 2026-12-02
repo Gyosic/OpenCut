@@ -107,6 +107,8 @@ describe("project archives", () => {
 		const video = project.scenes[0].tracks.main.elements[0] as VideoElement;
 		// Audio fades (T3.7) are project data and must survive a backup.
 		video.fadeIn = t(0.5);
+		// Transitions (T4.4) too.
+		video.transitionIn = { type: "crossfade", duration: t(0.5) };
 		const [audio] = project.scenes[0].tracks.audio[0].elements;
 		if (audio.type === "audio") audio.fadeOut = t(1);
 		video.animations = {

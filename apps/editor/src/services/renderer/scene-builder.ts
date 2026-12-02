@@ -1,5 +1,9 @@
 import type { SceneTracks, TimelineTrack } from "@/timeline";
 import type { MediaAsset } from "@/media/types";
+import {
+	planTrackTransitions,
+	type TransitionRenderAdjustment,
+} from "@/timeline/transitions";
 import { RootNode } from "./nodes/root-node";
 import { VideoNode } from "./nodes/video-node";
 import { ImageNode } from "./nodes/image-node";
@@ -25,6 +29,23 @@ function getVisibleSortedElements({ track }: { track: TimelineTrack }) {
 		});
 }
 
+function transitionNodeParams({
+	duration,
+	adjustment,
+}: {
+	duration: number;
+	adjustment: TransitionRenderAdjustment | undefined;
+}) {
+	if (!adjustment) return { duration };
+	return {
+		duration: duration + adjustment.extend,
+		opacityRamps: adjustment.ramps,
+		...(adjustment.holdFrom !== undefined
+			? { holdFrom: adjustment.holdFrom }
+			: {}),
+	};
+}
+
 function buildTrackNodes({
 	tracks,
 	mediaMap,
@@ -40,6 +61,7 @@ function buildTrackNodes({
 
 	for (const track of tracks) {
 		const elements = getVisibleSortedElements({ track });
+		const transitions = planTrackTransitions({ elements });
 
 		for (const element of elements) {
 			if (element.type === "effect") {
@@ -66,7 +88,10 @@ function buildTrackNodes({
 							mediaId: mediaAsset.id,
 							url: mediaAsset.url,
 							file: mediaAsset.file,
-							duration: element.duration,
+							...transitionNodeParams({
+								duration: element.duration,
+								adjustment: transitions.get(element.id),
+							}),
 							timeOffset: element.startTime,
 							trimStart: element.trimStart,
 							trimEnd: element.trimEnd,
@@ -84,7 +109,10 @@ function buildTrackNodes({
 					nodes.push(
 						new ImageNode({
 							url: mediaAsset.url,
-							duration: element.duration,
+							...transitionNodeParams({
+								duration: element.duration,
+								adjustment: transitions.get(element.id),
+							}),
 							timeOffset: element.startTime,
 							trimStart: element.trimStart,
 							trimEnd: element.trimEnd,

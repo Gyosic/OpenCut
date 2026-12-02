@@ -159,6 +159,8 @@ export class SplitElementsCommand extends Command {
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
 							// The fade-in belongs to the original start (T3.7).
 							...("fadeIn" in element ? { fadeIn: undefined } : {}),
+							// So does the transition in (T4.4).
+							...("transitionIn" in element ? { transitionIn: undefined } : {}),
 						},
 					];
 				} else {
@@ -189,6 +191,8 @@ export class SplitElementsCommand extends Command {
 							...(retimeRef !== undefined ? { retime: retimeRef } : {}),
 							// The fade-in belongs to the original start (T3.7).
 							...("fadeIn" in element ? { fadeIn: undefined } : {}),
+							// So does the transition in (T4.4).
+							...("transitionIn" in element ? { transitionIn: undefined } : {}),
 						},
 					];
 				}

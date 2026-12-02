@@ -88,6 +88,7 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `update_graphic` | edit | `clipIds[]`, `params?`, 변형 | 여러 그래픽을 Command 1개로 변경. 하나라도 잘못되면 변경 없음, 같으면 no-op |
 | `apply_effect` | edit | `clipIds[]`, `effect`(mosaic/color-correction/blur), `params?` | 시각 클립에 효과 추가, 이미 있으면 파라미터 갱신. Command 1개, 정의 기반 검증(D-029). 오디오 클립은 UNSUPPORTED |
 | `remove_effect` | edit | `clipIds[]`, `effect` | 해당 종류 효과 제거. 없으면 no-op |
+| `set_transition` | edit | `clipIds[]`, `type`(crossfade/dip/none), `duration?`(초, 기본 0.5, 최대 5) | 같은 트랙에서 바로 앞에 붙은 클립에서 들어오는 전환. 클립 시간 불변. 이웃 없는 crossfade는 CONFLICT, 영상/이미지 외 UNSUPPORTED(D-030) |
 | `remove_track` | edit | `trackId` | overlay/audio 트랙 삭제. main 트랙은 거부 |
 | `undo` / `redo` | history | — | 마지막 편집(수동 포함) 취소·재실행 |
 | `create_edit_plan` | read | `title`, `rationale?`, `steps[]{tool,input,note?}` (1–50) | 편집 단계를 시험 실행해 미리보기(추가/삭제/변경 클립, 길이 전후)를 만든다. 타임라인·revision·이력 불변. 실패 단계는 `details.failedIndex` |

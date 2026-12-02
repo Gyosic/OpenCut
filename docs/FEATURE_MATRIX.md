@@ -39,7 +39,7 @@
 | PIP | PARTIAL | overlay 비디오 트랙과 변형으로 구성 가능. 전용 기능 없음 |
 | 영상·오디오 분리 | UNVERIFIED | `ToggleSourceAudioSeparationCommand` |
 | 키프레임 애니메이션 | UNVERIFIED | `animation/` (단위 테스트 있음), 그래프 에디터 |
-| 화면 전환 효과 | MISSING | |
+| 화면 전환 효과 | PARTIAL | T4.4: 크로스페이드·검은 화면 전환(딥), 전환 패널·블렌딩 탭·타임라인 표시·AI `set_transition`, 클립 시간 불변(D-030). 미리보기 혼합 비율·출력 프레임 E2E. 와이프 등 추가 종류·오디오 크로스페이드 없음(K-040) |
 | 영상 필터 | PARTIAL | 블러(GPU)·모자이크·색 보정(T4.3, Canvas 2D 클립 효과, D-029). 스타일 필터 프리셋(LUT 등)은 없음 |
 | 색상·밝기 보정 | IMPLEMENTED | T4.3: 색 보정 효과(밝기·대비·채도·색조, 키프레임 가능), 패널·AI `apply_effect`. 미리보기 픽셀·출력 프레임 E2E. 조정 레이어 없음(K-039) |
 | 투명도 | UNVERIFIED | `opacity` 속성과 키프레임 |

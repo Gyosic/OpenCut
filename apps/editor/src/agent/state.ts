@@ -168,6 +168,12 @@ export function describeElement({
 			background: element.background.enabled ? element.background.color : null,
 		};
 	}
+	if ("transitionIn" in element && element.transitionIn) {
+		base.transitionIn = {
+			type: element.transitionIn.type,
+			duration: frameTimeToSeconds({ time: element.transitionIn.duration }),
+		};
+	}
 	if ("effects" in element && element.effects && element.effects.length > 0) {
 		base.effects = element.effects.map((effect) => ({
 			type: effect.type,

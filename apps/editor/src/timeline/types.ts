@@ -90,6 +90,18 @@ export interface RetimeConfig {
  * D-027). Absent means no fade. They scale down together when longer than the
  * clip, so trims never produce an invalid envelope.
  */
+export type TransitionType = "crossfade" | "dip";
+
+/**
+ * Transition into this clip from the clip that ends where it starts on the
+ * same track (T4.4, D-030). Stored on the incoming clip; ignored by the
+ * renderer when no clip ends there (dip then fades in from the background).
+ */
+export interface TransitionIn {
+	type: TransitionType;
+	duration: MediaTime;
+}
+
 export interface AudioFades {
 	fadeIn?: MediaTime;
 	fadeOut?: MediaTime;
@@ -129,6 +141,7 @@ interface BaseTimelineElement {
 export interface VideoElement extends BaseTimelineElement, AudioFades {
 	type: "video";
 	mediaId: string;
+	transitionIn?: TransitionIn;
 	volume?: number;
 	muted?: boolean;
 	isSourceAudioEnabled?: boolean;
@@ -144,6 +157,7 @@ export interface VideoElement extends BaseTimelineElement, AudioFades {
 export interface ImageElement extends BaseTimelineElement {
 	type: "image";
 	mediaId: string;
+	transitionIn?: TransitionIn;
 	hidden?: boolean;
 	transform: Transform;
 	opacity: number;

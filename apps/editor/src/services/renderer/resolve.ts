@@ -8,6 +8,7 @@ import {
 import { effectsRegistry, resolveEffectPasses } from "@/effects";
 import type { Effect, EffectPass } from "@/effects/types";
 import type { ResolvedCanvasEffect } from "./nodes/visual-node";
+import { opacityRampFactor } from "@/timeline/transitions";
 import { getSourceTimeAtClipTime } from "@/retime";
 import {
 	DEFAULT_GRAPHIC_SOURCE_SIZE,
@@ -186,11 +187,12 @@ function resolveVisualState({
 		animations: params.animations,
 		localTime,
 	});
-	const opacity = resolveOpacityAtTime({
-		baseOpacity: params.opacity,
-		animations: params.animations,
-		localTime,
-	});
+	const opacity =
+		resolveOpacityAtTime({
+			baseOpacity: params.opacity,
+			animations: params.animations,
+			localTime,
+		}) * opacityRampFactor({ ramps: params.opacityRamps, time: context.time });
 	const containScale = Math.min(
 		context.renderer.width / sourceWidth,
 		context.renderer.height / sourceHeight,
@@ -236,7 +238,11 @@ async function resolveVideoNode({
 	const sourceTimeTicks =
 		node.params.trimStart +
 		getSourceTimeAtClipTime({
-			clipTime,
+			// A crossfade tail past the trimmed source holds the last frame.
+			clipTime:
+				node.params.holdFrom !== undefined
+					? Math.min(clipTime, Math.max(0, node.params.holdFrom - 1))
+					: clipTime,
 			retime: node.params.retime,
 		});
 	const frame = await videoCache.getFrameAt({

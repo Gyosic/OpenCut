@@ -994,6 +994,44 @@
 		}
 	},
 	{
+		"name": "set_transition",
+		"description": "Set the transition INTO each clip from the clip that ends where it starts on the same track: crossfade (the previous clip dissolves into this one) or dip (fade out to the background and back in), or none to remove it. Clip timing does not change. Works on video and image clips. All clips change in one undoable step.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"type": {
+					"type": "string",
+					"enum": [
+						"crossfade",
+						"dip",
+						"none"
+					]
+				},
+				"duration": {
+					"description": "Seconds, default 0.5. Must fit inside the clip",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 5
+				}
+			},
+			"required": [
+				"clipIds",
+				"type"
+			]
+		}
+	},
+	{
 		"name": "remove_track",
 		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
 		"kind": "edit",

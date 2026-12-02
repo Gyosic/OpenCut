@@ -212,6 +212,10 @@ const visual = {
 const retime = z
 	.object({ rate: n.positive(), maintainPitch: z.boolean().optional() })
 	.optional();
+const transitionIn = z.object({
+	type: z.enum(["crossfade", "dip"]),
+	duration: tick,
+});
 const video = z.object({
 	...visual,
 	type: z.literal("video"),
@@ -221,6 +225,7 @@ const video = z.object({
 	muted: z.boolean().optional(),
 	fadeIn: tick.optional(),
 	fadeOut: tick.optional(),
+	transitionIn: transitionIn.optional(),
 	isSourceAudioEnabled: z.boolean().optional(),
 	retime,
 });
@@ -228,6 +233,7 @@ const image = z.object({
 	...visual,
 	type: z.literal("image"),
 	mediaId: id,
+	transitionIn: transitionIn.optional(),
 	masks: masks.optional(),
 });
 const audio = z.object({

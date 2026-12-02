@@ -48,6 +48,15 @@ const shellKo = {
 	text: "텍스트",
 	stickers: "스티커",
 	effects: "효과",
+	transitionIn: "들어오는 전환",
+	transitionType: "종류",
+	transitionDuration: "길이",
+	transitionNone: "없음",
+	transitionCrossfade: "크로스페이드",
+	transitionDip: "검은 화면 전환",
+	transitionsHint:
+		"타임라인에서 영상·이미지 클립을 선택한 뒤 전환을 누르세요. 바로 앞에 붙어 있는 클립에서 선택한 클립으로 넘어가는 전환이 적용됩니다. 길이는 속성의 블렌딩 탭에서 바꿀 수 있습니다.",
+	transitionNeedsClip: "전환을 넣을 영상·이미지 클립을 먼저 선택하세요.",
 	effectNeedsClip:
 		"이 효과는 클립에 적용됩니다. 타임라인에서 영상·이미지·텍스트 클립을 선택한 뒤 누르거나, 효과를 클립 위로 끌어다 놓으세요.",
 	transitions: "전환",
@@ -130,6 +139,15 @@ const shellEn = {
 	text: "Text",
 	stickers: "Stickers",
 	effects: "Effects",
+	transitionIn: "Transition in",
+	transitionType: "Type",
+	transitionDuration: "Duration",
+	transitionNone: "None",
+	transitionCrossfade: "Crossfade",
+	transitionDip: "Dip to black",
+	transitionsHint:
+		"Select video or image clips on the timeline, then pick a transition. It plays from the clip right before each selected clip. Change the length in the Blending tab of the properties.",
+	transitionNeedsClip: "Select a video or image clip to add a transition to.",
 	effectNeedsClip:
 		"This effect applies to clips. Select a video, image or text clip on the timeline and press again, or drop the effect onto a clip.",
 	transitions: "Transitions",

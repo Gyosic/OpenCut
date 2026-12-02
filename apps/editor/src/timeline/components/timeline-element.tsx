@@ -602,6 +602,20 @@ function ElementInner({
 							</div>
 						</div>
 						{expandedContent}
+						{"transitionIn" in element && element.transitionIn && (
+							<span
+								aria-hidden
+								data-transition={element.transitionIn.type}
+								className="pointer-events-none absolute inset-y-0 left-0 border-l-2 border-white/80"
+								style={{
+									width: `${Math.min(100, (element.transitionIn.duration / Math.max(1, element.duration)) * 100)}%`,
+									background:
+										element.transitionIn.type === "dip"
+											? "linear-gradient(90deg, rgba(0,0,0,0.65), transparent)"
+											: "linear-gradient(90deg, rgba(255,255,255,0.55), transparent)",
+								}}
+							/>
+						)}
 					</button>
 				</div>
 			</div>
