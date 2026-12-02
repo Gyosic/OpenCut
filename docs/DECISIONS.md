@@ -326,3 +326,14 @@
 - 삽입: 생성한 WAV를 일반 "가져온 오디오" 미디어(`SFX <이름>.wav`)로 추가하고 클립을 넣는다. `AddMediaAssetCommand` + `InsertElementCommand`를 Batch 하나로 실행해 undo 한 번에 둘 다 사라진다. 프로젝트에 같은 이름의 미디어가 있으면 재사용한다. 일반 오디오 클립이므로 파형·볼륨·페이드·정규화·덕킹·출력·백업이 추가 작업 없이 동작한다.
 - UI: 사운드 패널 첫 탭 "기본 효과음"(검색, 미리 듣기, 재생 위치에 추가). AI: `list_sound_effects`, `add_sound_effect`.
 
+## D-034. TTS 나레이션은 로컬 서버의 엔진 체인(명령 → 시스템 → 선택형 API)으로 만든다
+
+- 날짜: 2026-12-02 / 상태: 적용 (T4.7)
+- 검토한 로컬 대안: 브라우저 Web Speech API는 소리를 파일로 받을 수 없다. 브라우저용 Piper/Kokoro 패키지는 GPL인 espeak-ng를 같이 링크(wasm)해 규칙에 어긋난다. MMS-TTS(한국어)는 모델이 비상업 라이선스다. 그래서 모델을 번들하지 않는다.
+- 결정: 로컬 Next 서버 `/api/tts`(루프백·같은 출처 JSON만)가 엔진을 고른다.
+  1. `TTS_COMMAND`: 사용자가 설치한 아무 엔진(예: Piper CLI). 셸 없이 실행하고 문장은 stdin으로 넘겨 명령 주입이 없다. `{out}`(WAV 경로), `{voice}`/`{voice:-플래그}` 자리표시자.
+  2. 시스템 엔진 자동 감지: macOS `say`, `espeak-ng`/`espeak`, Windows System.Speech. 별도 프로세스로 실행하므로 GPL 엔진도 링크하지 않는다.
+  3. OpenAI 호환 `/audio/speech`: 유료라서 `TTS_OPENAI_MODEL`을 따로 설정해야만 켜진다(채팅용 OPENAI_API_KEY만으로는 켜지지 않음). 키는 서버에만 있고, 오류 메시지는 상태 코드만 전해 키가 응답·로그에 섞이지 않는다.
+- 삽입: 브라우저의 나레이션 job이 WAV를 받아 헤더로 길이를 읽고, 효과음과 같은 `buildAudioFileInsertCommand`(미디어 추가 + 클립 삽입 Batch)로 Command 1개를 실행한다. 일반 오디오 클립이므로 덕킹·정규화·출력·백업이 그대로 동작한다. 지정 트랙에서 겹치면 `CONFLICT`로 아무것도 넣지 않는다.
+- 검증: 실제 엔진 대신 `test/fake-tts.ts`(문장 길이에 비례한 톤 WAV)를 `TTS_COMMAND`로 써서 라우트·프로세스 실행·E2E를 검증한다. 실제 say/espeak-ng/Piper/OpenAI는 이 환경에 없거나 유료라 UNVERIFIED.
+

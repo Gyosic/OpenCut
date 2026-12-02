@@ -39,6 +39,8 @@ export default defineConfig({
 			FAKE_CLAUDE_MODE: "edit",
 			FAKE_AUTH_HANG: "true",
 			CODEX_CLI_PATH: join(__dirname, "test/fake-codex.ts"),
+			// Stand-in speech engine for narration (T4.7): writes a tone WAV.
+			TTS_COMMAND: `bun ${join(__dirname, "test/fake-tts.ts")} {out}`,
 		},
 	},
 });

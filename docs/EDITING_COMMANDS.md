@@ -86,6 +86,8 @@ AI 도구 호출 ─► AgentToolRegistry ─► 도구.run ─────┘  
 | `get_ducking_job` / `cancel_ducking_job` | read / job | `jobId` | 상태, 찾은 소리 구간(최대 100개), 클립별 키프레임 수·감소 시간(초) |
 | `list_sound_effects` | read | `query?` | 기본 효과음 목록(id, 이름, 한국어 이름, 분류, 길이, 키워드). 한국어 검색 가능 |
 | `add_sound_effect` | edit | `effectId`, `start`, `trackId?`(오디오 트랙), `volumeDb?` | 생성한 WAV를 미디어에 추가(프로젝트에 이미 있으면 재사용)하고 오디오 클립을 Command 1개로 삽입. 모르는 id `INVALID_INPUT`, 오디오 트랙이 아니거나 겹치면 `CONFLICT` |
+| `generate_narration` | job | `text`(1–4000자), `start`, `provider?`(command/system/openai), `voice?`, `speed?`(0.5–2), `trackId?`, `volumeDb?` | 로컬 서버 음성 엔진으로 WAV를 만들어 미디어+오디오 클립을 Command 1개로 삽입. 즉시 job id 반환. 엔진 없음 `NO_PROVIDER`, 엔진 실패 `PROVIDER_FAILED`, 지정 트랙 겹침 `CONFLICT` |
+| `get_narration_job` / `cancel_narration_job` | read / job | `jobId` | 상태, 사용한 엔진, 완료 시 클립 id·트랙·시작/끝(초) |
 | `add_text` | edit | `text`, `start`, `duration`, 스타일, `trackId?` | 텍스트(자막) 클립 추가 |
 | `update_text` | edit | `clipIds[]`, `text?`, 스타일 | 텍스트·스타일만 변경. 영상 구간은 바꾸지 않음 |
 | `add_graphic` | edit | `shape`(arrow/speech-bubble/rectangle/ellipse/polygon/star), `start`, `duration`, `params?`, `position?`/`scale?`/`scaleX?`/`scaleY?`/`rotation?`, `opacity?`, `trackId?` | 그래픽 트랙(없으면 생성)에 추가. params는 도형 정의로 검증(D-028) |

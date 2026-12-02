@@ -36,6 +36,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useI18n } from "@/i18n/provider";
 import { useEditor } from "@/editor/use-editor";
+import { NarrationView } from "@/tts/components/narration-view";
 import {
 	buildSoundEffectCommand,
 	soundEffectFile,
@@ -51,8 +52,9 @@ export function SoundsView() {
 		<div className="flex h-full flex-col">
 			<Tabs defaultValue="built-in" className="flex h-full flex-col">
 				<div className="px-3 pt-4 pb-0">
-					<TabsList>
+					<TabsList className="h-auto flex-wrap">
 						<TabsTrigger value="built-in">{t("builtInSounds")}</TabsTrigger>
+						<TabsTrigger value="narration">{t("narration")}</TabsTrigger>
 						<TabsTrigger value="sound-effects">{t("soundEffects")}</TabsTrigger>
 						<TabsTrigger value="saved">{t("saved")}</TabsTrigger>
 					</TabsList>
@@ -63,6 +65,12 @@ export function SoundsView() {
 					className="mt-0 flex min-h-0 flex-1 flex-col p-5 pt-0"
 				>
 					<LocalSoundsView />
+				</TabsContent>
+				<TabsContent
+					value="narration"
+					className="mt-0 flex min-h-0 flex-1 flex-col p-5 pt-0"
+				>
+					<NarrationView />
 				</TabsContent>
 				<TabsContent
 					value="sound-effects"

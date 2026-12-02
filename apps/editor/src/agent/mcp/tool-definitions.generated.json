@@ -1172,6 +1172,96 @@
 		}
 	},
 	{
+		"name": "generate_narration",
+		"description": "Start text-to-speech narration: the editor's local server speaks text with the configured engine (a local engine first; a paid API only if the user configured one) and puts the audio on the timeline at start (seconds) as an audio clip, one undo step. Returns a job id immediately; poll get_narration_job for the clip id and its end time. NO_PROVIDER means no speech engine is set up: tell the user (install espeak-ng, set TTS_COMMAND such as Piper, or TTS_OPENAI_MODEL). provider: command|system|openai to force one; voice is engine-specific; speed 0.5–2.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 4000
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"provider": {
+					"type": "string",
+					"enum": [
+						"command",
+						"system",
+						"openai"
+					]
+				},
+				"voice": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"speed": {
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 2
+				},
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"volumeDb": {
+					"type": "number",
+					"minimum": -60,
+					"maximum": 20
+				}
+			},
+			"required": [
+				"text",
+				"start"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_narration_job",
+		"description": "Read a narration job: running/complete/cancelled/failed, which provider spoke, and when complete the new audio clip (id, trackId, start, end in seconds).",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_narration_job",
+		"description": "Cancel a running narration job. Nothing is added to the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
 		"name": "remove_track",
 		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
 		"kind": "edit",

@@ -114,7 +114,7 @@
 | 무음 감지·VAD·일괄 제거 | PARTIAL | T3.6: 로컬 혼합 음량 RMS 감지·threshold/최소길이/padding·후보 선택·계획 미리보기/전 트랙 제거·복원. VAD는 미구현, 장시간/신호 오탐 한계 K-036 |
 | 수동 모자이크·블러 | IMPLEMENTED | T4.3: 모자이크 효과(블록 크기, 사각/타원 영역 %, 영역 키프레임), 블러+마스크. AI `apply_effect` mosaic. 미리보기·출력 E2E. 자동 추적은 T4.8 |
 | 얼굴·번호판·객체 감지·추적 | MISSING | |
-| TTS 나레이션 | MISSING | |
+| TTS 나레이션 | IMPLEMENTED | T4.7: 사운드 패널 "나레이션" 탭과 AI `generate_narration`. 로컬 서버가 설정된 엔진으로 WAV를 만들고 재생 위치(또는 지정 시간)에 오디오 클립으로 넣는다(undo 1단계). 엔진: `TTS_COMMAND`(Piper 등), 시스템(say/espeak-ng/System.Speech), 선택형 OpenAI 호환 API(키는 서버). E2E는 가짜 엔진으로 검증. 실제 espeak-ng/say/Piper/OpenAI 호출은 UNVERIFIED(이 환경에 없음, 유료 호출 금지) (K-044) |
 | 장면·내용 분석 | MISSING | |
 | 편집안 생성·미리보기·적용 | MISSING | |
 
