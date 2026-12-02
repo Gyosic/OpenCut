@@ -3,6 +3,25 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	suggestions: "편집 제안",
+	suggestionsHint:
+		"무음, 머뭇거림(음/어/um), 바로 반복한 말, 화면 설명 속 하이라이트를 이 기기에서 찾습니다. 머뭇거림·반복은 음성 자막(대본)을 먼저 만든 경우에만 찾습니다. 제안은 근거일 뿐이니 계획 미리보기를 확인한 뒤 적용하세요.",
+	suggestionsSilence: "무음 찾기",
+	suggestionsSpeech: "대본에서 머뭇거림·반복 찾기",
+	suggestionsQuery: "남길 장면(화면 설명 검색어)",
+	suggestionsFind: "제안 찾기",
+	suggestionsCancel: "취소",
+	suggestionsRunning: "찾는 중…",
+	suggestionsFound: "제안 {count}개",
+	suggestionsNone: "찾은 제안이 없습니다.",
+	suggestionsStale: "타임라인이 바뀌었습니다. 다시 찾아 주세요.",
+	suggestionsFailed: "제안을 찾지 못했습니다.",
+	suggestionsRemove: "선택 구간 제거 계획",
+	suggestionsKeep: "선택 하이라이트만 남기는 계획",
+	suggestionKind_silence: "무음",
+	suggestionKind_filler: "머뭇거림",
+	suggestionKind_repeat: "반복",
+	suggestionKind_highlight: "하이라이트",
 	descriptions: "화면 설명",
 	descriptionsHint:
 		"AI가 승인된 대표 프레임을 보고 저장한 설명입니다. 모델 출력이므로 확인한 뒤 자막으로 넣으세요.",
@@ -496,6 +515,25 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	suggestions: "Edit suggestions",
+	suggestionsHint:
+		"Finds silences, hesitations (um/uh), immediately repeated words and highlights in saved visual descriptions on this device. Hesitations and repeats need a speech transcript first. Suggestions are evidence only: check the plan preview before applying.",
+	suggestionsSilence: "Find silences",
+	suggestionsSpeech: "Find hesitations and repeats in transcripts",
+	suggestionsQuery: "Keep scenes about (searches visual descriptions)",
+	suggestionsFind: "Find suggestions",
+	suggestionsCancel: "Cancel",
+	suggestionsRunning: "Looking…",
+	suggestionsFound: "{count} suggestions",
+	suggestionsNone: "No suggestions found.",
+	suggestionsStale: "The timeline changed. Find suggestions again.",
+	suggestionsFailed: "Could not collect suggestions.",
+	suggestionsRemove: "Plan removing selected",
+	suggestionsKeep: "Plan keeping only selected highlights",
+	suggestionKind_silence: "Silence",
+	suggestionKind_filler: "Hesitation",
+	suggestionKind_repeat: "Repeat",
+	suggestionKind_highlight: "Highlight",
 	descriptions: "Visual descriptions",
 	descriptionsHint:
 		"Descriptions an AI saved after looking at approved scene frames. They are model output: review them before inserting as subtitles.",

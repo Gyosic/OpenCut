@@ -13,6 +13,11 @@ import {
 	saveVisualDescriptionsTool,
 } from "./descriptions";
 import {
+	cancelEditSuggestionsTool,
+	findEditSuggestionsTool,
+	getEditSuggestionsTool,
+} from "./suggestions";
+import {
 	cancelDuckingJobTool,
 	cancelLoudnessJobTool,
 	duckMusicTool,
@@ -74,6 +79,9 @@ export const DEFAULT_AGENT_TOOLS: AnyAgentTool[] = [
 	getVisualDescriptionsTool,
 	insertDescriptionCaptionsTool,
 	deleteVisualDescriptionsTool,
+	findEditSuggestionsTool,
+	getEditSuggestionsTool,
+	cancelEditSuggestionsTool,
 	transcribeMediaTool,
 	generateSubtitlesTool,
 	getTranscriptionJobTool,

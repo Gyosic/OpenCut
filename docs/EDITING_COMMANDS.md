@@ -150,3 +150,10 @@ UI가 선택 클립의 소스 단어를 현재 시간 구간에 사상하고 오
 - `insert_description_captions({analysisId, segmentIndexes?, minConfidence=0})`: edit. 새 최상단 텍스트 트랙에 자막을 넣는다(undo 1단계). 보이는 구간이 없으면 OUT_OF_RANGE.
 - `delete_visual_descriptions({analysisId})`: edit. 넣은 자막은 그대로 둔다.
 
+### 편집 제안 (T5.4)
+
+- `find_edit_suggestions({silence=true, thresholdDb=-40, minSilence=0.5, padding=0.15, speech=true, highlightQuery?})`: job. 무음(혼합 음량), 완료된 대본의 머뭇거림·반복, 화면 설명 하이라이트를 모은다. 편집하지 않는다. 실패: INVALID_INPUT(근거 없음), CONFLICT(이미 실행 중), NO_PROJECT. 완료 전 타임라인이 바뀌면 job이 STALE_REVISION으로 실패한다.
+- `get_edit_suggestions({jobId?})`: read. 제안 `{id, kind: silence|filler|repeat|highlight, action: remove|keep, start, end, reason, score}`와 stale.
+- `cancel_edit_suggestions({jobId})`.
+- `plan_edit_suggestions({jobId, mode=remove|keep, suggestionIds?, title?})`: read(계획 생성). remove는 고른 제거 제안을 합쳐 자르고, keep은 고른 하이라이트 밖을 자른다. 결과는 `create_edit_plan`과 같은 계획/미리보기이며 `apply_edit_plan`/`rollback_edit_plan`으로 적용·되돌린다. 실패: STALE_REVISION(분석 후 편집), CONFLICT(미완료), NOT_FOUND(제안 id), INVALID_INPUT(모드와 다른 종류), OUT_OF_RANGE(대상 없음·50개 초과·전체가 하이라이트).
+

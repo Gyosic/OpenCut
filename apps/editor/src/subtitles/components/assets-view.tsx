@@ -50,6 +50,7 @@ import { SubtitleTrackEditor } from "./track-editor";
 import { SourceTranscriptPanel } from "./source-transcript";
 import { TranscriptionJobsStatus } from "./transcription-jobs";
 import { SilenceEditing } from "./silence-editing";
+import { EditSuggestions } from "@/editing/components/edit-suggestions";
 
 const DIAGNOSTIC_BUTTON_VARIANT: Record<
 	DiagnosticSeverity,
@@ -409,6 +410,7 @@ export function Captions() {
 			</Section>
 			<TranscriptionJobsStatus key={`jobs:${scope}`} onBusy={setJobsBusy} />
 			<SilenceEditing key={`silence:${scope}`} />
+			<EditSuggestions />
 			<SourceTranscriptPanel
 				key={scope}
 				language={selectedLanguage}
