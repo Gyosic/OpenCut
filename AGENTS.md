@@ -17,6 +17,7 @@ then the docs below, before changing anything.
 | Doc | Read it for |
 |---|---|
 | `docs/PROGRESS.md` | what was done last and what is next (**start here**) |
+| `docs/USER_GUIDE.md` | end-user guide (Korean): local install/run, features, backup, AI, troubleshooting |
 | `docs/TASKS.md` | task ids, status, dependencies |
 | `docs/FEATURE_MATRIX.md` | per-requirement status (IMPLEMENTED/PARTIAL/MISSING/BROKEN/UNVERIFIED) |
 | `docs/ARCHITECTURE.md`, `docs/AI_AGENT_DESIGN.md`, `docs/EDITING_COMMANDS.md`, `docs/DATA_MODEL.md` | design |

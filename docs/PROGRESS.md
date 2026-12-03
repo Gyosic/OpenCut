@@ -2,6 +2,14 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-03 — T6.7 사용자 문서 (Phase 6 완료)
+
+- `docs/USER_GUIDE.md`(한국어): 준비물, 설치·실행(`bun run dev` / `build`+`start`, 환경 변수 없이 동작), 화면 구성, 기본 편집과 기본 단축키 표(`src/actions/definitions.ts` 기준), 기능별 사용 위치, 저장·실패·비정상 종료·여러 탭·백업, AI 연결 3가지(구독 CLI, API 키, MCP), 나레이션 엔진, 프록시·GPU/소프트웨어 렌더링, 내보내기, 개인정보, 문제 해결.
+- 메뉴·탭 이름은 i18n 카탈로그와 패널 레지스트리에서 확인해 맞췄다(스티커 탭의 도형, 속성 → 블렌딩의 장면 분석·추적, 자막 패널의 편집 제안·쇼츠, "프로젝트 백업 저장/가져오기"). 성능·검증 수치는 PERFORMANCE·E2E 결과에서 가져왔다. 문서를 처음 보는 사람이 따라 해 보는 검증은 하지 않았다(UNVERIFIED).
+- AGENTS.md 문서 표에 USER_GUIDE를 추가했다.
+- 코드 변경 없음. 직전 T6.6 커밋에서 타입 검사·단위 506·전체 E2E 61·lint·빌드 통과.
+- **Phase 6(T6.1~T6.7) 완료.** 남은 열린 항목은 KNOWN_ISSUES와 FEATURE_MATRIX의 PARTIAL/UNVERIFIED 행(예: 하드웨어 WebGPU K-057, 실제 API 호출 K-013, 한국어 전사 실측).
+
 ## 2026-12-03 — T6.6 GPU 경로 검증·폴백
 
 - 조사: 렌더러는 WASM(wgpu) 컴포지터로 그린다. wgpu에는 WebGPU와 WebGL2(GLES) 백엔드가 모두 들어 있다. headless E2E Chrome은 WebGPU 어댑터가 없어, 지금까지 모든 E2E는 **WebGL2(SwiftShader, 소프트웨어)** 경로로 돌았다. WebGPU 하드웨어 경로는 이 환경에서 실행할 수 없다.
