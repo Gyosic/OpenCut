@@ -32,6 +32,7 @@ import {
 import type { MediaTime } from "@/wasm";
 import type { ElementDragView, DropTarget } from "@/timeline";
 import { TimelineTrackContent } from "./timeline-track";
+import { type VisibleRangePx, visibleRangeForScroll } from "./visible-elements";
 import { TimelinePlayhead } from "./timeline-playhead";
 import { SelectionBox } from "@/selection/selection-box";
 import { useBoxSelect } from "@/selection/hooks/use-box-select";
@@ -147,6 +148,29 @@ export function Timeline() {
 	const playheadRef = useRef<HTMLDivElement>(null);
 	const trackLabelsScrollRef = useRef<HTMLDivElement>(null);
 
+	// Clips outside this range are not mounted (T6.2, D-043).
+	const [visibleRange, setVisibleRange] = useState<VisibleRangePx | null>(null);
+	const updateVisibleRange = useCallback(() => {
+		const tracks = tracksScrollRef.current;
+		if (!tracks) return;
+		const next = visibleRangeForScroll({
+			scrollLeft: tracks.scrollLeft,
+			viewportWidth: tracks.clientWidth,
+		});
+		setVisibleRange((previous) =>
+			previous?.start === next?.start && previous?.end === next?.end
+				? previous
+				: next,
+		);
+	}, []);
+	useEffect(() => {
+		const tracks = tracksScrollRef.current;
+		if (!tracks) return;
+		updateVisibleRange();
+		const observer = new ResizeObserver(updateVisibleRange);
+		observer.observe(tracks);
+		return () => observer.disconnect();
+	}, [updateVisibleRange]);
 	const [currentSnapPoint, setCurrentSnapPoint] = useState<SnapPoint | null>(
 		null,
 	);
@@ -505,6 +529,7 @@ export function Timeline() {
 						onScroll={() => {
 							syncFollowers();
 							saveScrollPosition();
+							updateVisibleRange();
 						}}
 					>
 						<div
@@ -547,6 +572,7 @@ export function Timeline() {
 									<TimelineTrackRows
 										mainTrackId={mainTrackId}
 										zoomLevel={zoomLevel}
+										visibleRange={visibleRange}
 										dragView={dragView}
 										onResizeStart={handleResizeStart}
 										onElementMouseDown={handleElementMouseDown}
@@ -723,6 +749,7 @@ function TrackLabelsPanel({
 function TimelineTrackRows({
 	mainTrackId,
 	zoomLevel,
+	visibleRange,
 	dragView,
 	onResizeStart,
 	onElementMouseDown,
@@ -735,6 +762,7 @@ function TimelineTrackRows({
 }: {
 	mainTrackId: string | null;
 	zoomLevel: number;
+	visibleRange: VisibleRangePx | null;
 	dragView: ElementDragView;
 	onResizeStart: React.ComponentProps<
 		typeof TimelineTrackContent
@@ -821,6 +849,7 @@ function TimelineTrackRows({
 							<TimelineTrackContent
 								track={track}
 								zoomLevel={zoomLevel}
+								visibleRange={visibleRange}
 								dragView={dragView}
 								onResizeStart={onResizeStart}
 								onElementMouseDown={onElementMouseDown}

@@ -6,10 +6,14 @@ import type { TimelineTrack } from "@/timeline";
 import type { TimelineElement as TimelineElementType } from "@/timeline";
 import { TIMELINE_LAYERS } from "./layers";
 import type { ElementDragView } from "@/timeline";
+import { useMemo } from "react";
+import { type VisibleRangePx, visibleElements } from "./visible-elements";
 
 interface TimelineTrackContentProps {
 	track: TimelineTrack;
 	zoomLevel: number;
+	/** Only clips in this range are mounted; null mounts all (T6.2). */
+	visibleRange?: VisibleRangePx | null;
 	dragView: ElementDragView;
 	onResizeStart: (params: {
 		event: React.MouseEvent;
@@ -36,6 +40,7 @@ interface TimelineTrackContentProps {
 export function TimelineTrackContent({
 	track,
 	zoomLevel,
+	visibleRange = null,
 	dragView,
 	onResizeStart,
 	onElementMouseDown,
@@ -45,7 +50,31 @@ export function TimelineTrackContent({
 	shouldIgnoreClick,
 	targetElementId = null,
 }: TimelineTrackContentProps) {
-	const { isElementSelected } = useElementSelection();
+	const { isElementSelected, selectedElements } = useElementSelection();
+	const elements = useMemo(() => {
+		const keepIds = new Set<string>(
+			selectedElements
+				.filter((selected) => selected.trackId === track.id)
+				.map((selected) => selected.elementId),
+		);
+		if (dragView.kind === "dragging")
+			for (const id of dragView.memberTimeOffsets.keys()) keepIds.add(id);
+		if (targetElementId) keepIds.add(targetElementId);
+		return visibleElements<TimelineElementType>({
+			elements: track.elements as readonly TimelineElementType[],
+			zoomLevel,
+			range: visibleRange,
+			keepIds,
+		});
+	}, [
+		track.elements,
+		track.id,
+		zoomLevel,
+		visibleRange,
+		selectedElements,
+		dragView,
+		targetElementId,
+	]);
 
 	return (
 		<div className="relative size-full">
@@ -80,7 +109,7 @@ export function TimelineTrackContent({
 				{track.elements.length === 0 ? (
 					<div className="text-muted-foreground border-muted/30 pointer-events-none flex size-full items-center justify-center rounded-sm border-2 border-dashed text-xs" />
 				) : (
-					track.elements.map((element) => {
+					elements.map((element) => {
 						const isSelected = isElementSelected({
 							trackId: track.id,
 							elementId: element.id,

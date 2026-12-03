@@ -13,14 +13,8 @@ import { isAnimationPropertyPath } from "@/animation/path";
 import { MIN_TRANSFORM_SCALE } from "@/animation/transform";
 import { snapToStep } from "@/utils/math";
 import type { TimelineElement } from "@/timeline";
-import {
-	CORNER_RADIUS_MAX,
-	CORNER_RADIUS_MIN,
-} from "@/text/background";
-import {
-	canElementHaveAudio,
-	isVisualElement,
-} from "@/timeline/element-utils";
+import { CORNER_RADIUS_MAX, CORNER_RADIUS_MIN } from "@/text/background";
+import { canElementHaveAudio, isVisualElement } from "@/timeline/element-utils";
 import { VOLUME_DB_MAX, VOLUME_DB_MIN } from "@/timeline/audio-constants";
 import { DEFAULTS } from "@/timeline/defaults";
 
@@ -29,7 +23,11 @@ export interface AnimationPropertyDefinition {
 	defaultInterpolation: AnimationInterpolation;
 	numericRanges?: Partial<Record<string, NumericSpec>>;
 	supportsElement: ({ element }: { element: TimelineElement }) => boolean;
-	getValue: ({ element }: { element: TimelineElement }) => AnimationValue | null;
+	getValue: ({
+		element,
+	}: {
+		element: TimelineElement;
+	}) => AnimationValue | null;
 	coerceValue: ({ value }: { value: AnimationValue }) => AnimationValue | null;
 	setValue: ({
 		element,
@@ -74,11 +72,7 @@ function coerceNumberValue({
 	return applyNumericSpec({ value, numericRange });
 }
 
-function coerceColorValue({
-	value,
-}: {
-	value: AnimationValue;
-}): string | null {
+function coerceColorValue({ value }: { value: AnimationValue }): string | null {
 	return typeof value === "string" && parseColorToLinearRgba({ color: value })
 		? value
 		: null;
@@ -199,7 +193,7 @@ const ANIMATION_PROPERTY_REGISTRY: Record<
 		numericRange: { min: VOLUME_DB_MIN, max: VOLUME_DB_MAX, step: 0.01 },
 		supportsElement: ({ element }) => canElementHaveAudio(element),
 		getValue: ({ element }) =>
-			canElementHaveAudio(element) ? element.volume ?? 0 : null,
+			canElementHaveAudio(element) ? (element.volume ?? 0) : null,
 		setValue: ({ element, value }) =>
 			canElementHaveAudio(element)
 				? { ...element, volume: value as number }
@@ -306,7 +300,10 @@ const ANIMATION_PROPERTY_REGISTRY: Record<
 			element.type === "text"
 				? {
 						...element,
-						background: { ...element.background, cornerRadius: value as number },
+						background: {
+							...element.background,
+							cornerRadius: value as number,
+						},
 					}
 				: element,
 	}),

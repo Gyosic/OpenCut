@@ -161,3 +161,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `src/services/video-cache/__tests__/service.test.ts`: 1ms 반올림 15/30fps 타임스탬프에서 모든 프레임(허용 오차 0이면 실패), 첫 프레임 전 동시 요청, 밀린 요청.
 - `src/services/renderer/compositor/__tests__/wasm-compositor.test.ts`: 같은 풀 캔버스에 다른 프레임 버전이면 다시 업로드(버전 비교를 지우면 실패), 버전 없는 원본은 동일성 캐시.
 - `src/services/renderer/__tests__/scene-exporter.test.ts`: 출력 프레임 수 올림.
+
+## 타임라인 클립 창 (T6.2)
+
+- `src/timeline/__tests__/visible-elements.test.ts`: 범위(화면 ± 한 화면, 1/4 화면 스냅, 크기 0이면 null), 600 클립 중 겹치는 것만·유지 id 포함·순서 유지, 범위 전체를 덮는 긴 클립.
+- `e2e/timeline-windowing.e2e.ts`: 60개 1초 텍스트 클립 → 먼 클립 미마운트 → 끝으로 스크롤하면 마운트/처음 클립 해제 → 처음 클립 선택 후 스크롤해도 유지 → Delete로 59개. 선택 유지를 제거하면 실패함을 확인했다.
+- 성능 수치는 `bun run test:perf`(docs/PERFORMANCE.md).
