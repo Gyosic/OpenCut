@@ -3,6 +3,17 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	proxyCreate: "프록시 만들기",
+	proxyDelete: "프록시 삭제",
+	proxyCancel: "프록시 만들기 취소",
+	proxyReady: "프록시",
+	proxyQueued: "프록시 대기",
+	proxyGenerating: "프록시 {percent}%",
+	proxyFailed: "프록시 실패",
+	previewSourceProxy: "프록시",
+	previewSourceOriginal: "원본",
+	previewSourceHint:
+		"미리보기에 가벼운 프록시를 쓸지 원본을 쓸지 고릅니다. 출력은 항상 원본을 씁니다.",
 	shorts: "쇼츠 만들기",
 	shortsHint:
 		"이 프로젝트를 복사해 세로 1080×1920 쇼츠로 바꿉니다. 원본 프로젝트는 바뀌지 않고, 복사본이 열립니다(복사본에서 실행 취소 1단계).",
@@ -540,6 +551,17 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	proxyCreate: "Create proxy",
+	proxyDelete: "Delete proxy",
+	proxyCancel: "Cancel proxy",
+	proxyReady: "Proxy",
+	proxyQueued: "Proxy queued",
+	proxyGenerating: "Proxy {percent}%",
+	proxyFailed: "Proxy failed",
+	previewSourceProxy: "Proxy",
+	previewSourceOriginal: "Original",
+	previewSourceHint:
+		"Choose whether the preview uses light proxies or the original files. Export always uses the originals.",
 	shorts: "Make a short",
 	shortsHint:
 		"Copies this project and turns the copy into a vertical 1080×1920 short. The original project is not changed; the copy opens (one undo step there).",

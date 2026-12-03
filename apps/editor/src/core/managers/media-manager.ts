@@ -7,6 +7,7 @@ import { videoCache } from "@/services/video-cache/service";
 import { waveformCache } from "@/services/waveform-cache/service";
 import { BatchCommand, RemoveMediaAssetCommand } from "@/commands";
 import { translateActive as tr } from "@/i18n/messages";
+import { proxies } from "@/media/proxy/proxy-manager";
 
 export class MediaManager {
 	private assets: MediaAsset[] = [];
@@ -35,6 +36,11 @@ export class MediaManager {
 			this.editor.project.ratchetFpsForImportedMedia({
 				importedAssets: [newAsset],
 			});
+			try {
+				proxies({ editor: this.editor }).autoRequest({ asset: newAsset });
+			} catch (error) {
+				console.warn("Could not start a proxy:", error);
+			}
 			return newAsset;
 		} catch (error) {
 			console.error("Failed to save media asset:", error);
@@ -87,6 +93,7 @@ export class MediaManager {
 			});
 			this.assets = mediaAssets;
 			this.notify();
+			void proxies({ editor: this.editor }).load({ projectId });
 		} catch (error) {
 			console.error("Failed to load media assets:", error);
 		} finally {
@@ -123,6 +130,7 @@ export class MediaManager {
 	}
 
 	clearAllAssets(): void {
+		proxies({ editor: this.editor }).reset();
 		videoCache.clearAll();
 		waveformCache.clearAll();
 

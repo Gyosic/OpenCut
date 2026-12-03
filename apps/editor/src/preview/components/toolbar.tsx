@@ -26,6 +26,7 @@ import { usePreviewViewport } from "./preview-viewport";
 import { GridPopover } from "./guide-popover";
 import { usePreviewStore } from "@/preview/preview-store";
 import { useDrawingStore } from "@/preview/drawing-store";
+import { useProxies } from "@/media/proxy/use-proxies";
 import type { MediaTime } from "@/wasm";
 
 function DrawToggle() {
@@ -44,6 +45,28 @@ function DrawToggle() {
 	);
 }
 
+/** Proxy/Original switch, shown once any proxy exists (T6.3). */
+function PreviewSourceToggle() {
+	const { t } = useI18n();
+	const { manager, snapshot } = useProxies();
+	if (snapshot.states.size === 0) return null;
+	const useProxy = snapshot.previewSource === "proxy";
+	return (
+		<Button
+			variant={useProxy ? "secondary" : "text"}
+			size="sm"
+			aria-pressed={useProxy}
+			title={t("previewSourceHint")}
+			data-testid="preview-source"
+			onClick={() =>
+				manager.setPreviewSource({ source: useProxy ? "original" : "proxy" })
+			}
+		>
+			{useProxy ? t("previewSourceProxy") : t("previewSourceOriginal")}
+		</Button>
+	);
+}
+
 export function PreviewToolbar({
 	onToggleFullscreen,
 }: {
@@ -54,6 +77,7 @@ export function PreviewToolbar({
 			<TimecodeDisplay />
 			<PlayPauseButton />
 			<div className="justify-self-end flex items-center gap-2.5">
+				<PreviewSourceToggle />
 				<DrawToggle />
 				<ZoomSelect />
 				<Separator orientation="vertical" className="h-4" />

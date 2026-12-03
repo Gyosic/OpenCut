@@ -1,4 +1,5 @@
 import type { SceneTracks, TimelineTrack } from "@/timeline";
+import { proxyMediaKey } from "@/media/proxy/proxy-size";
 import type { MediaAsset } from "@/media/types";
 import {
 	planTrackTransitions,
@@ -241,7 +242,31 @@ export type BuildSceneParams = {
 	duration: number;
 	background: TBackground;
 	isPreview?: boolean;
+	/** Preview-only replacement files for videos (proxies, T6.3). */
+	previewFiles?: ReadonlyMap<string, File>;
 };
+
+export { proxyMediaKey } from "@/media/proxy/proxy-size";
+
+function previewMediaMap({
+	mediaAssets,
+	previewFiles,
+}: {
+	mediaAssets: MediaAsset[];
+	previewFiles?: ReadonlyMap<string, File>;
+}): Map<string, MediaAsset> {
+	return new Map(
+		mediaAssets.map((asset) => {
+			const proxy = previewFiles?.get(asset.id);
+			return [
+				asset.id,
+				proxy && asset.type === "video"
+					? { ...asset, id: proxyMediaKey(asset.id), file: proxy }
+					: asset,
+			];
+		}),
+	);
+}
 
 export function buildScene({
 	canvasSize,
@@ -250,9 +275,14 @@ export function buildScene({
 	duration,
 	background,
 	isPreview,
+	previewFiles,
 }: BuildSceneParams) {
 	const rootNode = new RootNode({ duration });
-	const mediaMap = new Map(mediaAssets.map((m) => [m.id, m]));
+	// Export (isPreview false) always decodes the original files.
+	const mediaMap = previewMediaMap({
+		mediaAssets,
+		previewFiles: isPreview ? previewFiles : undefined,
+	});
 
 	const visibleTracks = [
 		...tracks.overlay.filter((track) => !("hidden" in track && track.hidden)),

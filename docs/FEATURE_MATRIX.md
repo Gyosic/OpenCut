@@ -150,5 +150,6 @@
 | 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증. 프로젝트 파일 백업/복원은 T1.5에서 제공 |
 | 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
 | 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
-| 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음. 프록시는 T6.3, GPU 검증은 T6.6 |
+| 프록시 미디어 | PARTIAL | `src/media/proxy/`. 1080p 초과 자동·수동 생성, 720p VP8, OPFS 저장·백업 제외, 미리보기 프록시/원본 토글, 출력은 원본(단위 12개, `proxy.e2e.ts` 1440p 실제 브라우저 인코딩). 실제 4K/H.264 생성 시간·용량은 UNVERIFIED(K-054) |
+| GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음. GPU 검증은 T6.6 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

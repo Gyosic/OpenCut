@@ -167,3 +167,8 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `src/timeline/__tests__/visible-elements.test.ts`: 범위(화면 ± 한 화면, 1/4 화면 스냅, 크기 0이면 null), 600 클립 중 겹치는 것만·유지 id 포함·순서 유지, 범위 전체를 덮는 긴 클립.
 - `e2e/timeline-windowing.e2e.ts`: 60개 1초 텍스트 클립 → 먼 클립 미마운트 → 끝으로 스크롤하면 마운트/처음 클립 해제 → 처음 클립 선택 후 스크롤해도 유지 → Delete로 59개. 선택 유지를 제거하면 실패함을 확인했다.
 - 성능 수치는 `bun run test:perf`(docs/PERFORMANCE.md).
+
+## 프록시 미디어 (T6.3)
+
+- `src/media/proxy/__tests__/proxy.test.ts`: 크기 규칙(짧은 변 720, 짝수, 세로 영상, 720p 이하는 없음), 자동 조건(1080p 초과 영상만), 관리자(생성→저장→미리보기 파일, 원본 모드·기억, 실패 후 재시도, 작은 영상·이미지 거부, 취소 시 abort·저장 파일 삭제, 저장된 프록시 복원·없는 미디어 무시), `buildScene`(미리보기는 프록시 파일·`~proxy` 키, 출력은 원본).
+- `e2e/proxy.e2e.ts`: `fixtures/large-1440p-1s.webm`(2560×1440, `bun e2e/fixtures/make-large.ts`)을 가져와 실제 브라우저 인코딩으로 프록시 준비 → 미리보기 색 확인 + 렌더 진단 카운터로 프록시만 디코딩 → 원본 토글 시 원본만 디코딩 → 새로고침 후 OPFS에서 유지 → 메뉴로 삭제 시 배지·토글 사라짐. 미리보기가 프록시를 무시하면 실패함을 확인했다.

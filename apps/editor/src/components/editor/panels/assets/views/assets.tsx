@@ -59,6 +59,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useI18n } from "@/i18n/provider";
+import { ProxyBadge } from "@/media/proxy/proxy-badge";
+import { useProxies } from "@/media/proxy/use-proxies";
+import { proxySize } from "@/media/proxy/proxy-size";
 
 export function MediaView() {
 	const { t } = useI18n();
@@ -319,12 +322,39 @@ function MediaItemWithContextMenu({
 	const idsToDelete = isSelected(item.id) ? selectedIds : [item.id];
 	const deleteLabel =
 		idsToDelete.length > 1 ? `Delete ${idsToDelete.length} items` : "Delete";
+	const { manager, snapshot } = useProxies();
+	const proxyStatus = snapshot.states.get(item.id)?.status;
+	const canProxy =
+		item.type === "video" &&
+		proxySize({ width: item.width ?? 0, height: item.height ?? 0 }) !== null;
 
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 			<ContextMenuContent>
 				<ContextMenuItem>{t("exportClips")}</ContextMenuItem>
+				{canProxy &&
+					(proxyStatus === undefined || proxyStatus === "failed" ? (
+						<ContextMenuItem
+							onClick={() => {
+								try {
+									manager.request({ mediaId: item.id });
+								} catch (error) {
+									toast.error(
+										error instanceof Error ? error.message : String(error),
+									);
+								}
+							}}
+						>
+							{t("proxyCreate")}
+						</ContextMenuItem>
+					) : (
+						<ContextMenuItem
+							onClick={() => void manager.remove({ mediaId: item.id })}
+						>
+							{proxyStatus === "ready" ? t("proxyDelete") : t("proxyCancel")}
+						</ContextMenuItem>
+					))}
 				<ContextMenuItem
 					variant="destructive"
 					onClick={(event: React.MouseEvent<HTMLDivElement>) =>
@@ -476,17 +506,21 @@ function MediaPreview({
 					{shouldShowDurationBadge ? (
 						<MediaDurationBadge duration={item.duration} />
 					) : null}
+					<ProxyBadge mediaId={item.id} />
 				</div>
 			);
 		}
 
 		return (
-			<MediaTypePlaceholder
-				icon={Video01Icon}
-				label={t("video")}
-				duration={item.duration}
-				variant="muted"
-			/>
+			<div className="relative size-full">
+				<MediaTypePlaceholder
+					icon={Video01Icon}
+					label={t("video")}
+					duration={item.duration}
+					variant="muted"
+				/>
+				<ProxyBadge mediaId={item.id} />
+			</div>
 		);
 	}
 

@@ -52,6 +52,10 @@ function normalizeBookmarks({ raw }: { raw: unknown }): Bookmark[] {
 		.filter((b): b is Bookmark => b !== null);
 }
 
+/** OPFS folder of a project's preview proxies (T6.3, D-044). */
+export const proxyDirectory = ({ projectId }: { projectId: string }) =>
+	`media-proxies-${projectId}`;
+
 class StorageService {
 	private projectsAdapter: IndexedDBAdapter<SerializedProject>;
 	private savedSoundsAdapter: IndexedDBAdapter<SavedSoundsData>;
@@ -89,6 +93,11 @@ class StorageService {
 			() => undefined,
 		);
 		await this.migrationsPromise;
+	}
+
+	/** Proxy copies (T6.3): same lifecycle as the media, never backed up. */
+	private getProjectProxyAdapter({ projectId }: { projectId: string }) {
+		return new OPFSAdapter(proxyDirectory({ projectId }));
 	}
 
 	private getProjectMediaAdapters({ projectId }: { projectId: string }) {
@@ -423,6 +432,7 @@ class StorageService {
 		await Promise.all([
 			mediaAssetsAdapter.remove(id),
 			mediaMetadataAdapter.remove(id),
+			this.getProjectProxyAdapter({ projectId }).remove(id),
 		]);
 	}
 
@@ -437,6 +447,7 @@ class StorageService {
 		await Promise.all([
 			mediaMetadataAdapter.clear(),
 			mediaAssetsAdapter.clear(),
+			this.getProjectProxyAdapter({ projectId }).clear(),
 		]);
 	}
 

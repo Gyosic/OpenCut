@@ -21,6 +21,8 @@ import {
 import { resolveColorAtTime, resolveOpacityAtTime } from "@/animation/values";
 import { resolveTransformAtTime } from "@/rendering/animation-values";
 import { videoCache } from "@/services/video-cache/service";
+import { incrementCounter } from "@/diagnostics/render-perf";
+import { isProxyMediaKey } from "@/media/proxy/proxy-size";
 import type { CanvasRenderer } from "./canvas-renderer";
 import type { AnyBaseNode } from "./nodes/base-node";
 import {
@@ -255,6 +257,12 @@ async function resolveVideoNode({
 	if (!frame) {
 		return null;
 	}
+	// T6.3: diagnostics show whether the preview decoded proxies or originals.
+	incrementCounter({
+		name: isProxyMediaKey(node.params.mediaId)
+			? "videoFrame.proxy"
+			: "videoFrame.original",
+	});
 
 	const visualState = resolveVisualState({
 		params: node.params,
