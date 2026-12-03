@@ -147,8 +147,8 @@
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증. 프로젝트 파일 백업/복원은 T1.5에서 제공 |
-| 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
+| 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). T6.4: 헤더 저장 상태, 실패 시 재시도·수동 재시도, 탭 숨김/닫힘·프로젝트 전환 시 즉시 저장(`save-recovery.e2e.ts`). 프로젝트 파일 백업/복원은 T1.5에서 제공 |
+| 비정상 종료 복구 | PARTIAL | T6.4: 미저장 상태로 끝난 세션을 다시 열 때 알림(마지막 자동 저장 상태로 열림), 같은 프로젝트 다중 탭 경고(`save-recovery.e2e.ts`). 저장 안 된 변경 내용 자체와 undo 기록은 복구하지 않음(K-055) |
 | 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
 | 프록시 미디어 | PARTIAL | `src/media/proxy/`. 1080p 초과 자동·수동 생성, 720p VP8, OPFS 저장·백업 제외, 미리보기 프록시/원본 토글, 출력은 원본(단위 12개, `proxy.e2e.ts` 1440p 실제 브라우저 인코딩). 실제 4K/H.264 생성 시간·용량은 UNVERIFIED(K-054) |
 | GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음. GPU 검증은 T6.6 |

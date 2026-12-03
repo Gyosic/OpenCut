@@ -3,6 +3,16 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	saveSaved: "저장됨",
+	saveSavedAt: "{time} 저장됨",
+	savePending: "저장 대기",
+	saveSaving: "저장 중…",
+	saveFailed: "저장 실패",
+	saveRetry: "다시 시도",
+	unsavedNotice:
+		"지난 세션이 {time}부터의 변경을 저장하지 못하고 끝났습니다. 마지막으로 자동 저장된 상태로 열었습니다.",
+	multiTabWarning:
+		"이 프로젝트가 다른 탭에서도 열려 있습니다. 두 탭에서 편집하면 나중에 저장한 쪽이 덮어씁니다. 한 탭만 사용하세요.",
 	proxyCreate: "프록시 만들기",
 	proxyDelete: "프록시 삭제",
 	proxyCancel: "프록시 만들기 취소",
@@ -551,6 +561,16 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	saveSaved: "Saved",
+	saveSavedAt: "Saved {time}",
+	savePending: "Unsaved changes",
+	saveSaving: "Saving…",
+	saveFailed: "Save failed",
+	saveRetry: "Retry",
+	unsavedNotice:
+		"The last session ended before saving changes made since {time}. The project opened at its last autosave.",
+	multiTabWarning:
+		"This project is also open in another tab. Editing in both overwrites whichever saved first. Use one tab.",
 	proxyCreate: "Create proxy",
 	proxyDelete: "Delete proxy",
 	proxyCancel: "Cancel proxy",

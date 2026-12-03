@@ -88,6 +88,8 @@ export class ProjectManager {
 	}
 
 	async createNewProject({ name }: { name: string }): Promise<string> {
+		// T6.4: write the open project's pending changes before replacing it.
+		if (this.active) await this.editor.save.flushPending().catch(() => {});
 		const mainScene = buildDefaultScene({ name: "Main scene", isMain: true });
 		const newProject: TProject = {
 			metadata: {
@@ -138,6 +140,10 @@ export class ProjectManager {
 	}
 
 	async loadProject({ id }: { id: string }): Promise<void> {
+		// T6.4: write the previous project's pending changes before leaving it.
+		if (this.active && this.active.metadata.id !== id) {
+			await this.editor.save.flushPending().catch(() => {});
+		}
 		if (!this.isInitialized) {
 			this.isLoading = true;
 			this.notify();
@@ -204,7 +210,15 @@ export class ProjectManager {
 		}
 	}
 
-	async saveCurrentProject(): Promise<void> {
+	/**
+	 * Writes the active project. Errors are logged and swallowed unless
+	 * throwOnError (autosave needs them to retry, T6.4).
+	 */
+	async saveCurrentProject({
+		throwOnError = false,
+	}: {
+		throwOnError?: boolean;
+	} = {}): Promise<void> {
 		if (!this.active) return;
 
 		try {
@@ -224,6 +238,7 @@ export class ProjectManager {
 			this.updateMetadata(updatedProject);
 		} catch (error) {
 			console.error("Failed to save project:", error);
+			if (throwOnError) throw error;
 		}
 	}
 

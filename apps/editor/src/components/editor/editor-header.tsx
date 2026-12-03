@@ -1,6 +1,10 @@
 "use client";
 
 import { ProjectArchiveControls } from "@/project/components/project-archive-controls";
+import {
+	SaveStatusIndicator,
+	SessionNotices,
+} from "@/project/components/save-status";
 import { LanguageSelect, useI18n } from "@/i18n/provider";
 import { Button } from "../ui/button";
 import { useRef, useState } from "react";
@@ -33,10 +37,20 @@ import { cn } from "@/utils/ui";
 
 export function EditorHeader() {
 	return (
+		<>
+			<EditorHeaderBar />
+			<SessionNotices />
+		</>
+	);
+}
+
+function EditorHeaderBar() {
+	return (
 		<header className="bg-background flex h-[3.4rem] items-center justify-between px-3 pt-0.5">
 			<div className="flex items-center gap-1">
 				<ProjectDropdown />
 				<EditableProjectName />
+				<SaveStatusIndicator />
 			</div>
 			<nav className="flex items-center gap-2">
 				<ProjectArchiveControls canExport />

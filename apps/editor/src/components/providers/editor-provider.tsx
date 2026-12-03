@@ -150,8 +150,21 @@ function EditorRuntimeBindings() {
 			(event as unknown as { returnValue: string }).returnValue = "";
 		};
 
+		// T6.4: save pending changes as soon as the tab is hidden or closing,
+		// instead of waiting for the debounce (a killed tab gets no events).
+		const flushPending = () => void editor.save.flushPending();
+		const handleVisibility = () => {
+			if (document.visibilityState === "hidden") flushPending();
+		};
+
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		window.addEventListener("pagehide", flushPending);
+		document.addEventListener("visibilitychange", handleVisibility);
+		return () => {
+			window.removeEventListener("beforeunload", handleBeforeUnload);
+			window.removeEventListener("pagehide", flushPending);
+			document.removeEventListener("visibilitychange", handleVisibility);
+		};
 	}, [editor]);
 
 	useEditorActions();
