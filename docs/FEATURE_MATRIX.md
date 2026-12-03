@@ -151,5 +151,6 @@
 | 비정상 종료 복구 | PARTIAL | T6.4: 미저장 상태로 끝난 세션을 다시 열 때 알림(마지막 자동 저장 상태로 열림), 같은 프로젝트 다중 탭 경고(`save-recovery.e2e.ts`). 저장 안 된 변경 내용 자체와 undo 기록은 복구하지 않음(K-055) |
 | 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
 | 프록시 미디어 | PARTIAL | `src/media/proxy/`. 1080p 초과 자동·수동 생성, 720p VP8, OPFS 저장·백업 제외, 미리보기 프록시/원본 토글, 출력은 원본(단위 12개, `proxy.e2e.ts` 1440p 실제 브라우저 인코딩). 실제 4K/H.264 생성 시간·용량은 UNVERIFIED(K-054) |
-| GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음. GPU 검증은 T6.6 |
+| GPU 렌더링·폴백 | PARTIAL | wgpu(WebGPU 또는 WebGL2) 컴포지터, GPU를 못 쓰면 Canvas 2D 대체 컴포지터(D-046). WebGL2(소프트웨어) 경로와 GPU 없음 경로를 E2E로 비교(`gpu-fallback.e2e.ts`, 블러 출력 3/255 이내). 경로·소프트웨어 표시. 하드웨어 WebGPU 경로는 UNVERIFIED(K-057) |
+| 백그라운드 작업 큐 | PARTIAL | 기능별 작업 관리자(전사·더빙·장면·추적·프록시 등)가 각자 순서대로 처리. 공용 큐는 없음 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

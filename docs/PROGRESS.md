@@ -2,6 +2,17 @@
 
 최신 항목을 위에 추가한다.
 
+## 2026-12-03 — T6.6 GPU 경로 검증·폴백
+
+- 조사: 렌더러는 WASM(wgpu) 컴포지터로 그린다. wgpu에는 WebGPU와 WebGL2(GLES) 백엔드가 모두 들어 있다. headless E2E Chrome은 WebGPU 어댑터가 없어, 지금까지 모든 E2E는 **WebGL2(SwiftShader, 소프트웨어)** 경로로 돌았다. WebGPU 하드웨어 경로는 이 환경에서 실행할 수 없다.
+- **버그 발견·수정**: WebGPU와 WebGL2가 모두 없으면 GPU 초기화 실패는 잡히지만 렌더러가 계속 WASM 컴포지터를 불러 편집기 전체가 "Application error"로 멈췄다("Chrome에서 여세요" 배너도 보이지 않음).
+- Canvas 2D 대체 컴포지터(`compositor/canvas2d-compositor.ts`, D-046): 같은 프레임 설명(레이어 위치·회전·뒤집기, 불투명도, 블렌드 모드, 마스크·반전·페더)을 Canvas 2D로 그린다. GPU 블러 패스는 같은 총 시그마의 `blur()` 필터로 그린다(현재 GPU 셰이더 효과는 블러뿐). 다른 셰이더가 생기면 건너뛰고 수를 센다. `activeCompositor()`가 GPU가 시작됐으면 WASM, 아니면 Canvas 2D를 고른다.
+- 렌더러 정보(`renderer-info.ts`): 실제 경로(webgpu/webgl2/canvas2d)를 컴포지터 캔버스의 기존 컨텍스트로 판별하고, SwiftShader·llvmpipe·WARP 등 소프트웨어 렌더러를 알아본다. `window.__opencutRenderer`로 확인할 수 있다.
+- 안내: GPU가 없을 때 배너 문구를 실제 상황으로 바꿨다("기본 모드로 그림, 느릴 수 있고 블러는 근사, 하드웨어 가속을 켜세요"). 하드웨어 가속 없이 GPU 경로가 돌면 미리보기 툴바에 "소프트웨어 렌더링" 표시(설명 툴팁 포함).
+- 검증: 단위 **506/506**, 전체 E2E **61/61 + 선택형 2 skip**(8.7분), 타입 검사·환경 변수 없는 빌드 통과, lint 오류 0(경고 16/info 4). 단위 중 대체 컴포지터 6: 배치·불투명도, 회전·뒤집기, 마스크·반전, 텍스처 캐시, 블러 패스→시그마, 렌더러 판별 2), 새 E2E `gpu-fallback.e2e.ts`: 같은 시나리오를 GPU 경로(WebGL2, 소프트웨어 표시 확인)와 GPU 차단 상태(배너, canvas2d)로 돌려 미리보기·블러·MP4 출력이 모두 되고 블러된 출력 픽셀이 GPU 경로와 3/255 이내로 같음. 대체 컴포지터를 끄면 편집기가 다시 멈춰 이 E2E가 실패함을 확인했다. 단위 테스트에서는 @napi-rs/canvas가 `bun test` 아래에서 `ctx.filter`를 무시해 블러는 브라우저 E2E로만 검증한다.
+- 남은 것(K-057): 실제 하드웨어 WebGPU 경로(사용자 GPU 브라우저)는 이 환경에서 실행하지 못했다(UNVERIFIED). 대체 컴포지터의 마스크 페더는 근사치다.
+- 다음: T6.7 사용자 문서.
+
 ## 2026-12-03 — T6.5 MP4/H.264·고해상도·A/V 싱크 검증
 
 - 로컬 ffmpeg(Playwright)는 VP8/WebM만 만들 수 있어, H.264/AAC 원본은 앱 자체의 MP4 출력으로 만들고 다시 가져와 검증했다(외부 도구·서비스 없음).

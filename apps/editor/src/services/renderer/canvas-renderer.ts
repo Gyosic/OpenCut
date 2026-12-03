@@ -1,7 +1,7 @@
 import type { FrameRate } from "opencut-wasm";
 import type { AnyBaseNode } from "./nodes/base-node";
 import { buildFrameDescriptor } from "./compositor/frame-descriptor";
-import { wasmCompositor } from "./compositor/wasm-compositor";
+import { activeCompositor } from "./compositor/active-compositor";
 import { resolveRenderTree } from "./resolve";
 import {
 	measureSpanAsync,
@@ -47,15 +47,15 @@ export class CanvasRenderer {
 
 	/** Changes when something else drew on the shared GPU surface. */
 	getSurfaceGeneration(): number {
-		return wasmCompositor.getSurfaceGeneration();
+		return activeCompositor().getSurfaceGeneration();
 	}
 
 	getOutputCanvas(): HTMLCanvasElement {
-		wasmCompositor.ensureInitialized({
+		activeCompositor().ensureInitialized({
 			width: this.width,
 			height: this.height,
 		});
-		return wasmCompositor.getCanvas();
+		return activeCompositor().getCanvas();
 	}
 
 	setSize({ width, height }: { width: number; height: number }) {
@@ -87,17 +87,17 @@ export class CanvasRenderer {
 			name: "buildFrame",
 			fn: () => buildFrameDescriptor({ node, renderer: this }),
 		});
-		wasmCompositor.ensureInitialized({
+		activeCompositor().ensureInitialized({
 			width: this.width,
 			height: this.height,
 		});
 		measureSpanSync({
 			name: "syncTextures",
-			fn: () => wasmCompositor.syncTextures(textures),
+			fn: () => activeCompositor().syncTextures(textures),
 		});
 		measureSpanSync({
 			name: "renderFrame",
-			fn: () => wasmCompositor.render(frame),
+			fn: () => activeCompositor().render(frame),
 		});
 		// Counted here so preview frames (render only) are included too.
 		onRenderPerfFrameComplete();
@@ -123,7 +123,7 @@ export class CanvasRenderer {
 			name: "drawImage",
 			fn: () =>
 				ctx.drawImage(
-					wasmCompositor.getCanvas(),
+					activeCompositor().getCanvas(),
 					0,
 					0,
 					targetCanvas.width,

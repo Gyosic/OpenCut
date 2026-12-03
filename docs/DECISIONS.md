@@ -441,3 +441,11 @@
   - `visibilitychange`(hidden)·`pagehide`, 다른 프로젝트 열기·새 프로젝트 만들기 전에 대기 중인 변경을 바로 저장한다.
   - 저장 전 변경이 생기면 localStorage에 `opencut-unsaved:<projectId>` = `{since}`를 남기고 성공하면 지운다. 다음 세션이 이 표시를 발견하면 한 번 알리고 지운다. 내용(장면 JSON)은 저장하지 않는다: 매 변경마다 큰 프로젝트를 직렬화하는 비용과 localStorage 용량 한계 때문에, 손실 구간(디바운스 0.8초+저장 시간)을 줄이는 쪽을 택했다.
   - BroadcastChannel `opencut-project-presence`로 같은 브라우저의 다른 탭이 같은 프로젝트를 열었는지 알고 경고한다. 닫히는 탭은 `pagehide`에서 알린다. 다른 탭이 열려 있으면 그 탭의 표시는 진행 중인 것이므로 미저장 알림을 띄우지 않는다. 잠금(한 탭만 편집 허용)은 하지 않았다: 강제 종료된 탭이 잠금을 남기는 문제가 더 크다.
+
+## D-046. GPU를 못 쓰면 Canvas 2D 대체 컴포지터로 그린다
+
+- 날짜: 2026-12-03 / 상태: 적용 (T6.6)
+- 문제: WASM(wgpu) 컴포지터는 WebGPU, 없으면 WebGL2로 동작한다. 둘 다 없으면 초기화 실패를 잡아 `isDegraded`만 켰고, 렌더러는 계속 WASM 컴포지터를 불러 편집기가 통째로 멈췄다.
+- 결정: 같은 `FrameDescriptor`를 Canvas 2D로 그리는 `Canvas2DCompositor`를 두고 `activeCompositor()`로 고른다. 프레임 설명이 단순해(텍스처 사각형 + 변환·불투명도·블렌드·마스크) 별도 렌더 경로를 만들지 않고 같은 장면 빌드·리졸브를 그대로 쓴다. 블렌드 모드는 `globalCompositeOperation`(plus-lighter→lighter), 마스크는 캔버스 크기 마스크로 destination-in/out, 페더는 `blur(feather/2)`로 근사한다. GPU 블러 패스는 분리 가우시안이므로 방향별 √Σσ²를 `blur()` 시그마로 쓴다(이펙트 시그마는 이미 그려지는 크기 기준). 그 밖의 셰이더는 그릴 수 없으므로 건너뛰고 수를 센다.
+- 판별: 경로는 추측하지 않고 WASM 컴포지터 캔버스가 이미 가진 컨텍스트 종류로 정한다(`getContext`는 다른 종류를 요청하면 null을 돌려주므로 새 컨텍스트를 만들지 않음). 소프트웨어 여부는 WebGPU 어댑터 정보/`isFallbackAdapter` 또는 WebGL 렌더러 문자열(SwiftShader, llvmpipe, WARP 등)로 본다.
+- 안내: GPU 없음은 배너(느릴 수 있음, 블러 근사, 하드웨어 가속 켜기), 소프트웨어 GPU는 미리보기 툴바의 작은 표시로 알린다(배너는 레이아웃을 밀어 늘 보이면 방해가 된다).

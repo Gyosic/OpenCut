@@ -45,6 +45,25 @@ function DrawToggle() {
 	);
 }
 
+/** Shown when frames are drawn without hardware acceleration (T6.6). */
+function SoftwareRenderingBadge() {
+	const { t } = useI18n();
+	const info = useEditor((editor) => editor.renderer.info);
+	if (!info?.software || info.backend === "canvas2d") return null;
+	return (
+		<span
+			className="text-muted-foreground rounded border px-1.5 py-0.5 text-[10px]"
+			data-testid="software-rendering"
+			data-backend={info.backend}
+			title={t("softwareRenderingHint", {
+				renderer: info.description ?? info.backend,
+			})}
+		>
+			{t("softwareRendering")}
+		</span>
+	);
+}
+
 /** Proxy/Original switch, shown once any proxy exists (T6.3). */
 function PreviewSourceToggle() {
 	const { t } = useI18n();
@@ -77,6 +96,7 @@ export function PreviewToolbar({
 			<TimecodeDisplay />
 			<PlayPauseButton />
 			<div className="justify-self-end flex items-center gap-2.5">
+				<SoftwareRenderingBadge />
 				<PreviewSourceToggle />
 				<DrawToggle />
 				<ZoomSelect />

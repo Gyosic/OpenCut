@@ -70,7 +70,7 @@ function DegradedRendererBanner() {
 
 	return (
 		<div className="bg-accent border-b h-9 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-			<span>{t("chromeHint")}</span>
+			<span data-testid="gpu-fallback-banner">{t("gpuFallbackBanner")}</span>
 			<Button
 				variant="text"
 				size="icon"

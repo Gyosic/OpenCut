@@ -8,6 +8,7 @@ import { createTimelineAudioBuffer } from "@/media/audio";
 import { formatTimecode } from "opencut-wasm";
 import { frameRateToFloat } from "@/fps/utils";
 import { downloadBlob } from "@/utils/browser";
+import type { RendererInfo } from "@/services/renderer/renderer-info";
 
 type SnapshotResult =
 	| { success: true; blob: Blob; filename: string }
@@ -22,6 +23,18 @@ export class RendererManager {
 
 	get isDegraded(): boolean {
 		return this._isDegraded;
+	}
+
+	private _info: RendererInfo | null = null;
+
+	/** Rendering path in use (T6.6), null until detected. */
+	get info(): RendererInfo | null {
+		return this._info;
+	}
+
+	setInfo({ info }: { info: RendererInfo }): void {
+		this._info = info;
+		this.notify();
 	}
 
 	setDegraded(degraded: boolean): void {
@@ -122,7 +135,10 @@ export class RendererManager {
 				return { success: false, error: "Failed to create image" };
 			}
 
-			const timecode = formatTimecode({ time: renderTime, rate: fps })!.replace(/:/g, "-");
+			const timecode = formatTimecode({ time: renderTime, rate: fps })!.replace(
+				/:/g,
+				"-",
+			);
 			const safeName =
 				activeProject.metadata.name.replace(/[<>:"/\\|?*]/g, "-").trim() ||
 				"snapshot";

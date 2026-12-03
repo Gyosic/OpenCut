@@ -3,6 +3,11 @@
  * dialogs, pickers and the projects list. English is the source text.
  */
 export const detailKo = {
+	gpuFallbackBanner:
+		"GPU 렌더링(WebGPU/WebGL2)을 시작하지 못해 기본 모드(Canvas 2D)로 그립니다. 느릴 수 있고 블러는 근사치로 그립니다. Chrome/Edge 최신 버전에서 하드웨어 가속을 켜세요.",
+	softwareRendering: "소프트웨어 렌더링",
+	softwareRenderingHint:
+		"하드웨어 가속 없이 그리고 있어 느릴 수 있습니다({renderer}). 브라우저 설정에서 하드웨어 가속을 켜세요.",
 	saveSaved: "저장됨",
 	saveSavedAt: "{time} 저장됨",
 	savePending: "저장 대기",
@@ -398,7 +403,6 @@ export const detailKo = {
 	feedbackPlaceholder: "의견, 버그, 아이디어…",
 	dismiss: "닫기",
 	fullChangelog: "전체 변경 사항 보기",
-	chromeHint: "최적의 사용을 위해 Chrome에서 OpenCut을 여세요.",
 	snapshotCopyFailed: "스냅샷을 복사하지 못했습니다",
 	snapshotSaveFailed: "스냅샷을 저장하지 못했습니다",
 	fitToScreen: "화면에 맞추기",
@@ -561,6 +565,11 @@ export const detailKo = {
 } as const;
 
 export const detailEn = {
+	gpuFallbackBanner:
+		"GPU rendering (WebGPU/WebGL2) could not start, so a basic mode (Canvas 2D) draws frames. It may be slow and blur is approximated. Turn on hardware acceleration in an up-to-date Chrome or Edge.",
+	softwareRendering: "Software rendering",
+	softwareRenderingHint:
+		"Frames are drawn without hardware acceleration and may be slow ({renderer}). Turn on hardware acceleration in your browser settings.",
 	saveSaved: "Saved",
 	saveSavedAt: "Saved {time}",
 	savePending: "Unsaved changes",
@@ -959,7 +968,6 @@ export const detailEn = {
 	feedbackPlaceholder: "Thoughts, bugs, ideas...",
 	dismiss: "Dismiss",
 	fullChangelog: "See full changelog",
-	chromeHint: "For the best experience, open OpenCut in Chrome.",
 	snapshotCopyFailed: "Failed to copy snapshot",
 	snapshotSaveFailed: "Failed to save snapshot",
 	fitToScreen: "Fit to screen",

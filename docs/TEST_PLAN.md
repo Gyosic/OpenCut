@@ -183,3 +183,8 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 - `e2e/av-sync.e2e.ts`(약 2분): `fixtures/av-sync-1080p60.webm` + `av-sync-beeps.wav`(`bun e2e/fixtures/make-av-sync.ts`)를 0초에 놓고 MP4·WebM으로 출력, 출력 파일을 브라우저에서 프레임 단위로 이동해 흰 프레임 시각을, `decodeAudioData`로 삐 소리 시작을 찾아 1프레임(1/60초) 이내인지 확인. 출력 MP4를 새 프로젝트로 다시 가져와(H.264/AAC 가져오기) 한 번 더 출력·확인. 출력 오디오를 50ms 밀면 실패함을 확인했다.
 - `e2e/high-res.e2e.ts`: 테스트 중 만든 3840×2160 PNG 가져오기, 설정의 사용자 지정 캔버스 3840×2160, 1초 MP4 출력이 4K로 디코딩되고 좌우 색 유지. 출력 시간은 로그(`EXPORT4K_MS`).
+
+## GPU 경로·폴백 (T6.6)
+
+- `src/services/renderer/compositor/__tests__/canvas2d-compositor.test.ts`: 대체 컴포지터의 배치·불투명도, 회전·뒤집기, 마스크·반전, 렌더 텍스처 캐시, GPU 블러 패스→시그마 변환, 경로 판별·소프트웨어 렌더러 인식. `ctx.filter`는 `bun test`의 @napi-rs/canvas에서 무시되므로 블러 픽셀은 E2E로 본다.
+- `e2e/gpu-fallback.e2e.ts`: 같은 시나리오(1440p 빨강/파랑 영상 → 미리보기 → 블러 적용 → MP4 출력)를 GPU 경로(webgl2, 소프트웨어 표시)와 WebGPU·WebGL을 막은 페이지(canvas2d, 배너)에서 실행하고 페이지 오류 없음, 블러된 출력 픽셀이 두 경로에서 3/255 이내로 같은지 확인. 대체 컴포지터를 끄면 실패함을 확인했다.

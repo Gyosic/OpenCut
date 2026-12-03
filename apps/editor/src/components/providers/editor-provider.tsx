@@ -1,5 +1,6 @@
 "use client";
 
+import { describeRenderer } from "@/services/renderer/compositor/active-compositor";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -46,6 +47,9 @@ export function EditorProvider({ projectId, children }: EditorProviderProps) {
 				setIsLoading(true);
 				await initializeGpuRenderer();
 				editor.renderer.setDegraded(!isGpuAvailable());
+				void describeRenderer()
+					.then((info) => editor.renderer.setInfo({ info }))
+					.catch(() => {});
 				await editor.project.loadProject({ id: projectId });
 
 				if (cancelled) return;
