@@ -178,3 +178,8 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `src/core/managers/__tests__/save-manager.test.ts`: 대기→저장 중→저장됨과 표시 기록·삭제, 실패 시 오류 상태·재시도 간격·표시 유지 후 성공, 즉시 재시도, 대기 중일 때만 flush, 이전 세션 표시 한 번 보고, 이 세션 표시는 무시, 일시 정지 중 변경 무시(force 제외).
 - `src/project/__tests__/project-presence.test.ts`: 같은 프로젝트 두 탭이 서로 감지·닫으면 해제, 다른 프로젝트는 경고 없음·전환 반영, BroadcastChannel 없을 때.
 - `e2e/save-recovery.e2e.ts`: 실제 IndexedDB `put` 실패로 저장 실패 표시→다시 시도→저장됨, 실패 상태에서 탭 닫기→다시 열면 미저장 알림·마지막 저장 상태(텍스트 2개)·한 번만, 두 번째 탭 경고와 닫힘 해제. 저장 오류를 삼키면 실패함을 확인했다.
+
+## MP4/H.264·고해상도·A/V 싱크 (T6.5)
+
+- `e2e/av-sync.e2e.ts`(약 2분): `fixtures/av-sync-1080p60.webm` + `av-sync-beeps.wav`(`bun e2e/fixtures/make-av-sync.ts`)를 0초에 놓고 MP4·WebM으로 출력, 출력 파일을 브라우저에서 프레임 단위로 이동해 흰 프레임 시각을, `decodeAudioData`로 삐 소리 시작을 찾아 1프레임(1/60초) 이내인지 확인. 출력 MP4를 새 프로젝트로 다시 가져와(H.264/AAC 가져오기) 한 번 더 출력·확인. 출력 오디오를 50ms 밀면 실패함을 확인했다.
+- `e2e/high-res.e2e.ts`: 테스트 중 만든 3840×2160 PNG 가져오기, 설정의 사용자 지정 캔버스 3840×2160, 1초 MP4 출력이 4K로 디코딩되고 좌우 색 유지. 출력 시간은 로그(`EXPORT4K_MS`).

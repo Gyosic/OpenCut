@@ -15,10 +15,10 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 영상·이미지·오디오 가져오기 | PARTIAL | 영상(WebM VP8)과 오디오(WAV) 가져오기는 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 이미지, MP4/H.264, 대용량은 미검증 |
+| 영상·이미지·오디오 가져오기 | PARTIAL | 영상(WebM VP8)과 오디오(WAV) 가져오기는 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). T6.5: H.264/AAC MP4(앱이 출력한 1080p60 파일) 가져오기·크기·fps·오디오 인식(`av-sync.e2e.ts`), 4K PNG(`high-res.e2e.ts`), 1440p 영상 프록시(T6.3). 실제 카메라·휴대폰 원본(HEVC, 가변 프레임레이트)과 긴 4K 영상은 UNVERIFIED(K-056) |
 | 멀티트랙 타임라인 | PARTIAL | `timeline/` (main/overlay/audio 트랙, 5개 트랙 타입). T6.2: 보이는 범위 근처 클립만 마운트, 600 클립 편집 왕복 19ms(`test:perf`), 스크롤·화면 밖 선택 유지 E2E(`timeline-windowing.e2e.ts`). 트랙 추가/순서 변경 UI 전체는 별도 E2E 없음 |
 | 자르기(트림)·분할 | IMPLEMENTED | S키 분할은 `manual-editing.e2e.ts`, 양쪽 트림 핸들·소스 시작 오프셋·undo/redo는 `export-playback.e2e.ts`로 검증. 배속/VFR 조합은 별도 미검증 |
-| 미리보기 재생·정지 | IMPLEMENTED | `export-playback.e2e.ts`: Space 재생/일시정지, 끝에서 정지, 끝에서 다시 시작. T6.1: 15fps WebM 프레임 단위 이동·출력에서 모든 원본 프레임이 한 번씩(`frame-accuracy.e2e.ts`), 10분 영상 재생 15fps·이동 p95 71ms(`test:perf`). A/V 싱크 정밀도는 미검증 |
+| 미리보기 재생·정지 | IMPLEMENTED | `export-playback.e2e.ts`: Space 재생/일시정지, 끝에서 정지, 끝에서 다시 시작. T6.1: 15fps WebM 프레임 단위 이동·출력에서 모든 원본 프레임이 한 번씩(`frame-accuracy.e2e.ts`), 10분 영상 재생 15fps·이동 p95 71ms(`test:perf`). 출력 A/V 싱크 1프레임 이내(0.8–1.5ms, `av-sync.e2e.ts`). 미리보기 재생 중 A/V 싱크는 측정 방법이 없어 UNVERIFIED |
 | 영상 병합 | MISSING | 인접 클립 결합 명령 없음 |
 | 구간 삭제 | PARTIAL | 요소 단위 삭제만 가능(`DeleteElementsCommand`). 시간 범위 삭제는 분할 2회 + 삭제로 조합해야 함 |
 | Ripple Delete | UNVERIFIED | `ripple/`, `CommandManager.isRippleEnabled` |
