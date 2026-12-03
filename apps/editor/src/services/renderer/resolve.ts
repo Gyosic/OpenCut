@@ -248,7 +248,9 @@ async function resolveVideoNode({
 	const frame = await videoCache.getFrameAt({
 		mediaId: node.params.mediaId,
 		file: node.params.file,
-		time: mediaTimeToSeconds({ time: roundMediaTime({ time: sourceTimeTicks }) }),
+		time: mediaTimeToSeconds({
+			time: roundMediaTime({ time: sourceTimeTicks }),
+		}),
 	});
 	if (!frame) {
 		return null;
@@ -269,6 +271,7 @@ async function resolveVideoNode({
 		source: frame.canvas,
 		sourceWidth: frame.canvas.width,
 		sourceHeight: frame.canvas.height,
+		frameKey: videoFrameKey({ mediaId: node.params.mediaId, frame }),
 	};
 }
 
@@ -423,6 +426,17 @@ function resolveTextNode({
 	};
 }
 
+/** Decoded frames share a small canvas pool, so key them by media and time. */
+function videoFrameKey({
+	mediaId,
+	frame,
+}: {
+	mediaId: string;
+	frame: { timestamp: number };
+}): string {
+	return `${mediaId}@${frame.timestamp}`;
+}
+
 async function resolveBlurBackgroundNode({
 	node,
 	context,
@@ -474,7 +488,9 @@ async function resolveBackdropSource({
 		const frame = await videoCache.getFrameAt({
 			mediaId: node.params.mediaId,
 			file: node.params.file,
-			time: mediaTimeToSeconds({ time: roundMediaTime({ time: sourceTimeTicks }) }),
+			time: mediaTimeToSeconds({
+				time: roundMediaTime({ time: sourceTimeTicks }),
+			}),
 		});
 		if (!frame) {
 			return null;
@@ -484,6 +500,7 @@ async function resolveBackdropSource({
 			source: frame.canvas,
 			width: frame.canvas.width,
 			height: frame.canvas.height,
+			frameKey: videoFrameKey({ mediaId: node.params.mediaId, frame }),
 		};
 	}
 

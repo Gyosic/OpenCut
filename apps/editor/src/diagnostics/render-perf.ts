@@ -3,6 +3,7 @@
  *
  * Toggle at runtime from the devtools console:
  *   window.__renderPerf = true
+ * The latest summary is also on window.__renderPerfSummary.
  *
  * Every FLUSH_EVERY frames the aggregator dumps:
  *   - per-span timing summary (count / mean / p50 / p95 / max, in ms)
@@ -30,10 +31,24 @@ const counters = new Map<string, CounterStats>();
 const pendingCountersThisFrame = new Map<string, number>();
 
 let framesSinceFlush = 0;
+let windowStart = 0;
+
+export type RenderPerfSummary = {
+	frames: number;
+	/** Wall time the summarised frames span. */
+	windowMs: number;
+	spans: Array<Record<string, number | string>>;
+	counters: Array<Record<string, number | string>>;
+};
 
 declare global {
 	interface Window {
 		__renderPerf?: boolean;
+		/**
+		 * Last summary, also kept here because production builds strip
+		 * console output (next.config removeConsole). Read by the perf suite.
+		 */
+		__renderPerfSummary?: RenderPerfSummary;
 	}
 }
 
@@ -133,6 +148,7 @@ export function onRenderPerfFrameComplete(): void {
 	}
 	pendingCountersThisFrame.clear();
 
+	if (framesSinceFlush === 0) windowStart = performance.now();
 	framesSinceFlush += 1;
 	if (framesSinceFlush >= FLUSH_EVERY) {
 		flush();
@@ -169,6 +185,12 @@ function flush(): void {
 	}
 	counterRows.sort((a, b) => Number(b.perFrame) - Number(a.perFrame));
 
+	window.__renderPerfSummary = {
+		frames: framesSinceFlush,
+		windowMs: Math.round(performance.now() - windowStart),
+		spans: spanRows,
+		counters: counterRows,
+	};
 	console.groupCollapsed(
 		`[render-perf] summary over ${framesSinceFlush} frames`,
 	);

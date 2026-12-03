@@ -99,6 +99,8 @@ export class CanvasRenderer {
 			name: "renderFrame",
 			fn: () => wasmCompositor.render(frame),
 		});
+		// Counted here so preview frames (render only) are included too.
+		onRenderPerfFrameComplete();
 	}
 
 	async renderToCanvas({
@@ -128,6 +130,5 @@ export class CanvasRenderer {
 					targetCanvas.height,
 				),
 		});
-		onRenderPerfFrameComplete();
 	}
 }

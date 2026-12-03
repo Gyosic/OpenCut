@@ -56,6 +56,11 @@ export type ExternalTextureDescriptor = {
 	source: CanvasImageSource;
 	width: number;
 	height: number;
+	/**
+	 * What the source currently shows, for sources whose object is reused
+	 * with new pixels (decoder canvas pools). Undefined = identity is enough.
+	 */
+	version?: string;
 };
 
 /**

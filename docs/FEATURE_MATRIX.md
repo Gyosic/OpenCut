@@ -18,7 +18,7 @@
 | 영상·이미지·오디오 가져오기 | PARTIAL | 영상(WebM VP8)과 오디오(WAV) 가져오기는 E2E `e2e/manual-editing.e2e.ts` 통과(2026-12-01). 이미지, MP4/H.264, 대용량은 미검증 |
 | 멀티트랙 타임라인 | UNVERIFIED | `timeline/` (main/overlay/audio 트랙, 5개 트랙 타입) |
 | 자르기(트림)·분할 | IMPLEMENTED | S키 분할은 `manual-editing.e2e.ts`, 양쪽 트림 핸들·소스 시작 오프셋·undo/redo는 `export-playback.e2e.ts`로 검증. 배속/VFR 조합은 별도 미검증 |
-| 미리보기 재생·정지 | IMPLEMENTED | `export-playback.e2e.ts`: Space 재생/일시정지, 끝에서 정지, 끝에서 다시 시작. A/V 싱크 정밀도는 미검증 |
+| 미리보기 재생·정지 | IMPLEMENTED | `export-playback.e2e.ts`: Space 재생/일시정지, 끝에서 정지, 끝에서 다시 시작. T6.1: 15fps WebM 프레임 단위 이동·출력에서 모든 원본 프레임이 한 번씩(`frame-accuracy.e2e.ts`), 10분 영상 재생 15fps·이동 p95 71ms(`test:perf`). A/V 싱크 정밀도는 미검증 |
 | 영상 병합 | MISSING | 인접 클립 결합 명령 없음 |
 | 구간 삭제 | PARTIAL | 요소 단위 삭제만 가능(`DeleteElementsCommand`). 시간 범위 삭제는 분할 2회 + 삭제로 조합해야 함 |
 | Ripple Delete | UNVERIFIED | `ripple/`, `CommandManager.isRippleEnabled` |
@@ -149,5 +149,6 @@
 |---|---|---|
 | 자동 저장 | IMPLEMENTED | SaveManager 디바운스 후 새로고침 유지(`manual-editing.e2e.ts`). 강제 종료 복구는 별도 미검증. 프로젝트 파일 백업/복원은 T1.5에서 제공 |
 | 비정상 종료 복구 | PARTIAL | IndexedDB 자동 저장에 의존. 명시적 복구 흐름 없음 |
-| 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음 |
+| 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
+| 프록시·GPU 가속 검증·백그라운드 작업 큐 | MISSING / UNVERIFIED | WebGPU 컴포지터 있음. 프록시는 T6.3, GPU 검증은 T6.6 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

@@ -21,6 +21,7 @@ then the docs below, before changing anything.
 | `docs/FEATURE_MATRIX.md` | per-requirement status (IMPLEMENTED/PARTIAL/MISSING/BROKEN/UNVERIFIED) |
 | `docs/ARCHITECTURE.md`, `docs/AI_AGENT_DESIGN.md`, `docs/EDITING_COMMANDS.md`, `docs/DATA_MODEL.md` | design |
 | `docs/PROJECT_BACKUP.md` | project and media backup/restore usage, file format, limitations |
+| `docs/PERFORMANCE.md` | performance baseline, how to run `bun run test:perf`, measurement method |
 | `docs/MCP_SETUP.md` | connecting Claude Desktop/Code or Codex to the editor over MCP (no API key) |
 | `docs/DECISIONS.md` | why things are the way they are; add an entry for every significant decision |
 | `docs/KNOWN_ISSUES.md`, `docs/TEST_PLAN.md`, `docs/PRD.md`, `docs/REPOSITORY_AUDIT.md` | issues, verification, requirements, audit |
@@ -36,6 +37,7 @@ bun install
 bun run typecheck      # tsc
 bun test               # unit + headless EditorCore integration tests
 bun run test:e2e       # Playwright E2E in system Chrome (builds and starts the app)
+bun run test:perf      # opt-in performance baseline (long media, many clips), docs/PERFORMANCE.md
 bunx biome lint src    # lint (0 errors required)
 bun run build          # must pass with NO env vars set (local-first)
 bun run dev            # http://localhost:3000

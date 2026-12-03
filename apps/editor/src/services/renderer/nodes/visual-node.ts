@@ -42,6 +42,11 @@ export interface ResolvedVisualSourceNodeState extends ResolvedVisualNodeState {
 	source: CanvasImageSource;
 	sourceWidth: number;
 	sourceHeight: number;
+	/**
+	 * Identifies the pixels when `source` is a pooled canvas that the decoder
+	 * redraws (video frames, D-042): the same object can hold another frame.
+	 */
+	frameKey?: string;
 }
 
 export abstract class VisualNode<

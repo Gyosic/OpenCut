@@ -19,6 +19,8 @@ export type BackdropSource = {
 	source: CanvasImageSource;
 	width: number;
 	height: number;
+	/** See ResolvedVisualSourceNodeState.frameKey. */
+	frameKey?: string;
 };
 
 export interface ResolvedBlurBackgroundNodeState {

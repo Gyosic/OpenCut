@@ -44,6 +44,21 @@ export type SceneExporterEvents = {
 	cancelled: [];
 };
 
+/**
+ * Every frame that starts before the end is exported. Media lengths are
+ * rarely whole frames (a 30-frame WebM probes as 1.99967 s), and flooring
+ * dropped the final frame of such timelines (D-042).
+ */
+export function exportFrameCount({
+	durationTicks,
+	ticksPerFrame,
+}: {
+	durationTicks: number;
+	ticksPerFrame: number;
+}): number {
+	return Math.max(0, Math.ceil(durationTicks / ticksPerFrame));
+}
+
 export class SceneExporter extends EventEmitter<SceneExporterEvents> {
 	private renderer: CanvasRenderer;
 	private format: ExportFormat;
@@ -89,7 +104,10 @@ export class SceneExporter extends EventEmitter<SceneExporterEvents> {
 		const ticksPerFrame = Math.round(
 			(TICKS_PER_SECOND * fps.denominator) / fps.numerator,
 		);
-		const frameCount = Math.floor(rootNode.duration / ticksPerFrame);
+		const frameCount = exportFrameCount({
+			durationTicks: rootNode.duration,
+			ticksPerFrame,
+		});
 
 		const outputFormat =
 			this.format === "webm" ? new WebMOutputFormat() : new Mp4OutputFormat();

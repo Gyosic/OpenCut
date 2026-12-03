@@ -17,6 +17,15 @@ interface VideoSinkData {
 	prefetchPromise: Promise<void> | null;
 }
 
+/**
+ * Containers store timestamps rounded to their timebase (WebM: 1 ms), so a
+ * frame that starts at exactly k/fps may be stamped up to half a unit later.
+ * Looking up a hair after the requested time picks that frame instead of
+ * holding the previous one (which skipped every third frame of 15/30 fps
+ * WebM in preview and export, D-042).
+ */
+export const FRAME_LOOKUP_TOLERANCE_SECONDS = 0.001;
+
 export class VideoCache {
 	private sinks = new Map<string, VideoSinkData>();
 	private initPromises = new Map<string, Promise<void>>();
@@ -26,13 +35,14 @@ export class VideoCache {
 	async getFrameAt({
 		mediaId,
 		file,
-		time,
+		time: requestedTime,
 	}: {
 		mediaId: string;
 		file: File;
 		time: number;
 	}): Promise<WrappedCanvas | null> {
 		await this.ensureSink({ mediaId, file });
+		const time = requestedTime + FRAME_LOOKUP_TOLERANCE_SECONDS;
 
 		const sinkData = this.sinks.get(mediaId);
 		if (!sinkData) return null;

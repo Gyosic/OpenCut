@@ -20,13 +20,13 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 | E2E | Playwright 1.65.1 + 시스템 Chrome (`bun run test:e2e`, `moon run editor:test-e2e`) | **50개 통과·실모델 1개 선택 skip**(T5.2 scenes: UI 공유/철회·실제 stdio MCP image·내장 API 채팅 이미지 전달/철회 후 재전송 차단. T5.1 scenes: 실제 RGB 3컷 WebM의 로컬 감지/대표 이미지·분할/undo, MCP 배속 매핑/stale/no-op. T4.8 tracking: 모의 감지+실제 프레임 디코딩/움직이는 모자이크. T4.7 `narration`: 테스트 서버의 `TTS_COMMAND` 가짜 엔진으로 패널 생성·undo/redo, AI generate_narration 3초 삽입, 엔진 실패 시 클립 미추가, WebM 출력에 두 나레이션 구간만 소리. T4.6 `sound-effects`: 기본 효과음 탭 검색·미리 듣기·추가, 미디어 등록, undo/redo, AI add_sound_effect, WebM 출력에서 효과음 구간만 소리가 남. T4.5 `ducking`: 생성한 내레이션·음악 WAV, 오디오 탭 덕킹, undo/redo, AI 재실행 CONFLICT, 내레이션 음소거 후 WebM 출력 RMS가 내레이션 구간에서 0.18~0.33배(-12 dB). T4.2 `drawing`: 펜 두 획·형광펜 누적, undo, 지우개, 완료 후 획 클릭 선택, 출력 프레임에 남은 획만 있음. T4.4 `transitions`: 패널 크로스페이드·타임라인 표시·AI 길이 변경·미리보기 혼합 비율·undo/redo, 출력 MP4 컷 전후 프레임으로 크로스페이드·딥 확인. T4.3 `effects`: 패널 모자이크·undo/redo·AI 흑백 보정의 미리보기 픽셀, 효과 패널이 미리보기를 가로채지 않는지 회귀, 출력 MP4 프레임 무채색 확인. T4.1 `graphics`: AI 화살표 미리보기 픽셀·색 변경·Ctrl+Z, 도형 패널 말풍선 삽입·꼬리/채움 변경. T3.7 `audio-dynamics`: 속성 패널 페이드·정규화·undo/redo, 출력 WebM 디코딩으로 페이드 엔벨로프 확인): 수동 편집·MCP·상태·트림/재생/출력·ko/en·프로젝트 백업·채팅/중지·편집 계획·CLI/resume·계정 인증·모델 선택. 프로덕션 빌드 포함. 인증/모델은 모의 CLI/서버를 사용하고 실제 타임라인·Command·undo를 검증한다. 최종 실행 결과는 PROGRESS.md |
 | Regression | 위 단위 테스트 + E2E 시나리오 | E2E 구축 후 |
 | Rendering | 실제 다운로드 파일 파싱 + Chrome 디코딩 | `export-playback.e2e.ts`: 길이·해상도·코덱·오디오 유무, 서로 다른 시각의 비검정 프레임, WebM 오디오 신호 RMS 검증. 편집 전후 모든 프레임 비교와 정밀 A/V 싱크는 미검증 |
-| Performance | 장시간·대용량 샘플 | 미구축 |
+| Performance | `bun run test:perf`(선택형, Playwright) | T6.1: 10분 영상+WAV 생성·캐시, 가져오기·이동·재생·600 클립·출력·메모리 측정, 큰 퇴행만 단언. 기준선 docs/PERFORMANCE.md |
 
 ## 3. 필수 시나리오 추적 (프롬프트 §12)
 
 | # | 시나리오 | 검증 방법 | 상태 |
 |---|---|---|---|
-| 1 | 영상 불러와 수동 편집 후 출력 | E2E | 불러오기·분할·삭제 및 트림 후 MP4(무음)/WebM(오디오 포함) 출력 검증. 프레임 정확도·장시간 A/V 싱크는 미검증 |
+| 1 | 영상 불러와 수동 편집 후 출력 | E2E | 불러오기·분할·삭제 및 트림 후 MP4(무음)/WebM(오디오 포함) 출력 검증. 프레임 정확도는 `frame-accuracy.e2e.ts`(15fps WebM 30프레임, 미리보기·출력). 장시간 A/V 싱크는 미검증 |
 | 2 | AI 명령으로 분할·삭제 | 통합 테스트 (`split_clip`, `remove_time_range`, `delete_clips`) + 러너 테스트 | 도구·루프 통과(모의 모델). 실제 LLM 응답은 미검증(K-013) |
 | 3 | AI 수정 결과가 타임라인에 반영 | 통합 테스트 + E2E `mcp-bridge` | 통과 (타임라인 UI에 표시됨) |
 | 4 | AI 결과를 사용자가 직접 수정 | 통합 테스트 "undo reverts the last AI edit; manual edits…" | 통과 |
@@ -153,3 +153,11 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - 변이 4종(텍스트 폭만 비율, PiP도 cover, 왼쪽부터 자르기, 열기 확인 생략)이 모두 잡힌다.
 - `src/services/video-cache/__tests__/service.test.ts`: 첫 프레임 전 동시 요청이 모두 프레임을 받는다(수정 전 실패), 밀린 요청은 현재 프레임.
 - `e2e/shorts.e2e.ts`: 실제 WebM + 화면 설명 하이라이트 → 패널에서 쇼츠 복사본 → URL·캔버스 1080×1920·길이 1.5초·"(Short)" 이름·자막 0초 이동 → 미리보기 상단 흐린 배경 픽셀 → MP4 출력 9:16·상단 흐린 배경 픽셀 → 원본 프로젝트 캔버스/길이/이름 무변경.
+
+## 성능·프레임 정확도 (T6.1)
+
+- `e2e/perf.e2e.ts` + `e2e/perf/long-media.ts`: `bun run test:perf`. 일반 실행에서는 skip.
+- `e2e/frame-accuracy.e2e.ts`(일반): 30프레임 15fps WebM(`fixtures/make-frames.ts`, 프레임마다 다른 색) → 프로젝트 15fps → 미리보기에서 Home 후 → 키로 0~29 순서대로, MP4 출력의 각 프레임 중간 시각에서 0~29, 길이 2초. 수정 전에는 미리보기가 `[0,0,2,3,3,…]`, 출력은 29프레임이었다.
+- `src/services/video-cache/__tests__/service.test.ts`: 1ms 반올림 15/30fps 타임스탬프에서 모든 프레임(허용 오차 0이면 실패), 첫 프레임 전 동시 요청, 밀린 요청.
+- `src/services/renderer/compositor/__tests__/wasm-compositor.test.ts`: 같은 풀 캔버스에 다른 프레임 버전이면 다시 업로드(버전 비교를 지우면 실패), 버전 없는 원본은 동일성 캐시.
+- `src/services/renderer/__tests__/scene-exporter.test.ts`: 출력 프레임 수 올림.

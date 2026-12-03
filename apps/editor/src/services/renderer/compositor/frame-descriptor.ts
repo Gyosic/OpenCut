@@ -142,7 +142,7 @@ async function collectNode({
 		// Backdrop pixels come from a decoded video/image frame whose identity
 		// already changes when it changes. Hashing the source reference is
 		// enough to let us skip redraws on frozen frames.
-		const contentHash = `blur:${identityKey(backdropSource.source)}:${backdropSource.width}x${backdropSource.height}:${width}x${height}`;
+		const contentHash = `blur:${identityKey(backdropSource.source)}:${backdropSource.frameKey ?? ""}:${backdropSource.width}x${backdropSource.height}:${width}x${height}`;
 		textures.set(textureId, {
 			kind: "rendered",
 			id: textureId,
@@ -242,10 +242,14 @@ async function collectVisualSourceNode({
 
 	const textureId = `${path}:source`;
 	const { canvasEffects } = node.resolved;
+	const frameKey =
+		node instanceof GraphicNode
+			? undefined
+			: (node.resolved as ResolvedVisualSourceNodeState).frameKey;
 	if (canvasEffects.length > 0) {
 		// Canvas effects rewrite the clip's own pixels (D-029). The hash covers
 		// the frame identity, the clip time and the effect/shape params.
-		const contentHash = `fx:${identityKey(source)}:${node.resolved.localTime}:${sourceWidth}x${sourceHeight}:${JSON.stringify(canvasEffects)}:${
+		const contentHash = `fx:${identityKey(source)}:${frameKey ?? ""}:${node.resolved.localTime}:${sourceWidth}x${sourceHeight}:${JSON.stringify(canvasEffects)}:${
 			node instanceof GraphicNode
 				? JSON.stringify(node.resolved.resolvedParams)
 				: ""
@@ -273,6 +277,7 @@ async function collectVisualSourceNode({
 			source,
 			width: sourceWidth,
 			height: sourceHeight,
+			version: frameKey,
 		});
 	}
 
