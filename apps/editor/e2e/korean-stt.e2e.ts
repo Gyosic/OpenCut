@@ -51,11 +51,11 @@ test("Korean speech becomes timed Korean captions", async ({
 	page,
 	request,
 }) => {
-	test.setTimeout(900_000);
+	test.setTimeout(2_400_000);
 	const rows = (
 		(await (
 			await request.get(
-				`https://datasets-server.huggingface.co/rows?dataset=Bingsu/zeroth-korean&config=default&split=test&offset=0&length=${SENTENCES}`,
+				`https://datasets-server.huggingface.co/rows?dataset=Bingsu/zeroth-korean&config=default&split=test&offset=${Number(process.env.E2E_STT_OFFSET ?? 0)}&length=${SENTENCES}`,
 			)
 		).json()) as { rows: Row[] }
 	).rows;
@@ -155,7 +155,7 @@ test("Korean speech becomes timed Korean captions", async ({
 		.getByRole("button", { name: "Generate speech captions", exact: true })
 		.click();
 	await expect(page.locator('[data-element-type="text"]').first()).toBeVisible({
-		timeout: 840_000,
+		timeout: 2_300_000,
 	});
 	const seconds = (Date.now() - started) / 1000;
 

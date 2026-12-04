@@ -19,6 +19,7 @@ import {
 	SectionTitle,
 } from "@/components/section";
 import { BackgroundContent } from "./background";
+import { RenderCheckView } from "@/diagnostics/components/render-check-view";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
@@ -33,7 +34,7 @@ import { OcSquarePlusIcon } from "@/components/icons";
 import type { TCanvasSize } from "@/project/types";
 import { useI18n } from "@/i18n/provider";
 
-type SettingsView = "project-info" | "background";
+type SettingsView = "project-info" | "background" | "diagnostics";
 
 const PRESET_LABELS: Record<string, string> = {
 	"1:1": "1:1",
@@ -219,6 +220,7 @@ export function SettingsView() {
 					<TabsList>
 						<TabsTrigger value="project-info">{t("projectInfo")}</TabsTrigger>
 						<TabsTrigger value="background">{t("background")}</TabsTrigger>
+						<TabsTrigger value="diagnostics">{t("renderCheck")}</TabsTrigger>
 					</TabsList>
 				</Tabs>
 			}
@@ -314,6 +316,7 @@ export function SettingsView() {
 				</div>
 			)}
 			{view === "background" && <BackgroundContent />}
+			{view === "diagnostics" && <RenderCheckView />}
 		</PanelView>
 	);
 }

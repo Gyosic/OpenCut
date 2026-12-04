@@ -9,10 +9,7 @@ import type {
 	TranscriptionSegment,
 	TranscriptionWord,
 } from "@/transcription/types";
-import {
-	DEFAULT_CHUNK_LENGTH_SECONDS,
-	DEFAULT_STRIDE_SECONDS,
-} from "@/transcription/audio";
+import { splitAudioAtPauses } from "@/transcription/speech-activity";
 
 export type WorkerMessage =
 	| { type: "init"; modelId: string }
@@ -140,24 +137,49 @@ async function handleTranscribe({
 	cancelled = false;
 
 	try {
-		const rawResult = await transcriber(audio, {
-			chunk_length_s: DEFAULT_CHUNK_LENGTH_SECONDS,
-			stride_length_s: DEFAULT_STRIDE_SECONDS,
-			language: language === "auto" ? undefined : language,
-			return_timestamps: "word",
-		});
-
-		if (cancelled) return;
-
-		const result: AutomaticSpeechRecognitionOutput = Array.isArray(rawResult)
-			? rawResult[0]
-			: rawResult;
+		const rate = DEFAULT_TRANSCRIPTION_SAMPLE_RATE;
+		// Pieces cut at pauses, each within one Whisper window (D-049).
+		const pieces = splitAudioAtPauses({ samples: audio, sampleRate: rate });
+		const chunks: Array<{
+			text: string;
+			timestamp: [number | null, number | null];
+		}> = [];
+		const texts: string[] = [];
+		for (const [index, piece] of pieces.entries()) {
+			const slice = audio.subarray(
+				Math.round(piece.start * rate),
+				Math.round(piece.end * rate),
+			);
+			const rawResult = await transcriber(slice, {
+				language: language === "auto" ? undefined : language,
+				return_timestamps: "word",
+			});
+			if (cancelled) return;
+			const result: AutomaticSpeechRecognitionOutput = Array.isArray(rawResult)
+				? rawResult[0]
+				: rawResult;
+			texts.push(result.text.trim());
+			for (const chunk of result.chunks ?? []) {
+				const [from, to] = chunk.timestamp;
+				chunks.push({
+					text: chunk.text,
+					timestamp: [
+						typeof from === "number" ? from + piece.start : null,
+						typeof to === "number" ? to + piece.start : null,
+					],
+				});
+			}
+			self.postMessage({
+				type: "transcribe-progress",
+				progress: Math.round(((index + 1) / pieces.length) * 100),
+			} satisfies WorkerResponse);
+		}
 
 		const normalized = normalizeWordTimestamps({
-			text: result.text,
-			chunks: result.chunks,
-			duration: audio.length / DEFAULT_TRANSCRIPTION_SAMPLE_RATE,
-			audio: { samples: audio, sampleRate: DEFAULT_TRANSCRIPTION_SAMPLE_RATE },
+			text: texts.filter(Boolean).join(" "),
+			chunks,
+			duration: audio.length / rate,
+			audio: { samples: audio, sampleRate: rate },
 		});
 		self.postMessage({
 			type: "transcribe-complete",

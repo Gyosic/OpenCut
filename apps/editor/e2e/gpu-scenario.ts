@@ -29,6 +29,34 @@ async function sampleColumn(page: Page, png: Buffer, at: number) {
 const previewPng = (page: Page) =>
 	page.getByTestId("preview-canvas").locator("canvas").screenshot();
 
+/** Hides WebGPU and WebGL from the page: the editor sees no GPU at all. */
+export async function hideGpu(page: Page) {
+	await page.addInitScript(() => {
+		Object.defineProperty(Navigator.prototype, "gpu", {
+			get: () => undefined,
+		});
+		const block = <T extends { getContext: (...args: never[]) => unknown }>(
+			proto: T,
+		) => {
+			const original = proto.getContext;
+			proto.getContext = function (
+				this: unknown,
+				type: string,
+				...rest: unknown[]
+			) {
+				if (type.startsWith("webgl") || type === "webgpu") return null;
+				return (original as (...args: unknown[]) => unknown).call(
+					this,
+					type,
+					...rest,
+				);
+			} as T["getContext"];
+		};
+		block(HTMLCanvasElement.prototype);
+		block(OffscreenCanvas.prototype);
+	});
+}
+
 /**
  * One pass over the GPU-dependent parts of the editor (T6.6, D-046): open a
  * project, check which renderer is in use, preview a 1440p red/blue clip,
@@ -50,31 +78,7 @@ export async function gpuScenario({
 	/** Whether the toolbar should flag software rendering. */
 	software: boolean;
 }) {
-	if (blockGpu)
-		await page.addInitScript(() => {
-			Object.defineProperty(Navigator.prototype, "gpu", {
-				get: () => undefined,
-			});
-			const block = <T extends { getContext: (...args: never[]) => unknown }>(
-				proto: T,
-			) => {
-				const original = proto.getContext;
-				proto.getContext = function (
-					this: unknown,
-					type: string,
-					...rest: unknown[]
-				) {
-					if (type.startsWith("webgl") || type === "webgpu") return null;
-					return (original as (...args: unknown[]) => unknown).call(
-						this,
-						type,
-						...rest,
-					);
-				} as T["getContext"];
-			};
-			block(HTMLCanvasElement.prototype);
-			block(OffscreenCanvas.prototype);
-		});
+	if (blockGpu) await hideGpu(page);
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(String(error)));
 	await openNewProject({ page, request });

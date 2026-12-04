@@ -1,3 +1,4 @@
+import { ACTIVITY_FRAME_SECONDS, speechActivity } from "./speech-activity";
 import type { TranscriptionSegment, TranscriptionWord } from "./types";
 
 /** Normalize Whisper's word chunks in timeline-audio seconds. No equal-time guesses. */
@@ -41,7 +42,7 @@ export function normalizeWordTimestamps({
 		if (end <= start) continue;
 		words.push({ text: chunk.text, start, end });
 	}
-	const aligned = audio ? alignWordStartsToSpeech({ words, ...audio }) : words;
+	const aligned = audio ? alignWordsToSpeech({ words, ...audio }) : words;
 	return {
 		text,
 		words: aligned,
@@ -49,21 +50,22 @@ export function normalizeWordTimestamps({
 	};
 }
 
-const FRAME_SECONDS = 0.02;
-/** Leading silence inside a word longer than this is treated as a timing error. */
-const MIN_LEADING_SILENCE = 0.15;
-/** Keep a little lead-in before the detected onset. */
+/** Silence inside a word longer than this is treated as a timing error. */
+const MIN_SILENCE = 0.15;
+/** Keep a little lead-in before the onset and tail after the sound. */
 const ONSET_LEAD = 0.05;
+const OFFSET_TAIL = 0.1;
 
 /**
- * Whisper's word timestamps pull the first word after a pause back to the
- * end of the previous word, so a caption can appear seconds before anyone
- * speaks (measured on Korean speech, K-031). When a word starts with more
- * than MIN_LEADING_SILENCE of silence (20 ms RMS below a level relative to
- * the loud parts of the audio), its start moves to the sound onset. Words
- * with no sound at all keep their times; ends are left alone.
+ * Whisper's word timestamps run across pauses: the first word after a
+ * pause starts at the previous word's end, and a word's end can reach into
+ * the following pause (measured on Korean speech, K-031). Captions then
+ * appear seconds early or merge two sentences. When a word starts or ends
+ * with more than MIN_SILENCE of silence (speechActivity), the start moves
+ * to the sound onset and the end to just after the sound. Words with no
+ * sound at all keep their times (D-047).
  */
-export function alignWordStartsToSpeech({
+export function alignWordsToSpeech({
 	words,
 	samples,
 	sampleRate,
@@ -72,34 +74,31 @@ export function alignWordStartsToSpeech({
 	samples: Float32Array;
 	sampleRate: number;
 }): TranscriptionWord[] {
-	const frame = Math.max(1, Math.round(sampleRate * FRAME_SECONDS));
-	const frames = Math.floor(samples.length / frame);
-	if (frames === 0 || words.length === 0) return words;
-	const rms = new Float32Array(frames);
-	for (let f = 0; f < frames; f++) {
-		let sum = 0;
-		for (let i = f * frame; i < (f + 1) * frame; i++) sum += samples[i] ** 2;
-		rms[f] = Math.sqrt(sum / frame);
-	}
-	const sorted = Array.from(rms).sort((a, b) => a - b);
-	const loud = sorted[Math.floor((sorted.length - 1) * 0.95)];
-	// 30 dB under the loud parts, never below about -50 dBFS.
-	const threshold = Math.max(0.003, loud * 0.03);
-	if (loud <= threshold) return words;
-
+	const { rms, threshold } = speechActivity({ samples, sampleRate });
+	if (threshold === 0 || words.length === 0) return words;
+	const frames = rms.length;
 	return words.map((word) => {
-		const first = Math.floor(word.start / FRAME_SECONDS);
-		const last = Math.min(frames, Math.ceil(word.end / FRAME_SECONDS));
-		for (let f = Math.max(0, first); f < last; f++) {
+		const first = Math.max(0, Math.floor(word.start / ACTIVITY_FRAME_SECONDS));
+		const last = Math.min(frames, Math.ceil(word.end / ACTIVITY_FRAME_SECONDS));
+		let onsetFrame = -1;
+		let offsetFrame = -1;
+		for (let f = first; f < last; f++) {
 			if (rms[f] < threshold) continue;
-			const onset = f * FRAME_SECONDS;
-			if (onset - word.start < MIN_LEADING_SILENCE) return word;
-			const start = Math.min(
-				word.end,
-				Math.max(word.start, onset - ONSET_LEAD),
-			);
-			return { ...word, start };
+			if (onsetFrame < 0) onsetFrame = f;
+			offsetFrame = f;
 		}
-		return word;
+		if (onsetFrame < 0) return word;
+		const onset = onsetFrame * ACTIVITY_FRAME_SECONDS;
+		const offset = (offsetFrame + 1) * ACTIVITY_FRAME_SECONDS;
+		const start =
+			onset - word.start >= MIN_SILENCE
+				? Math.max(word.start, onset - ONSET_LEAD)
+				: word.start;
+		const end =
+			word.end - offset >= MIN_SILENCE
+				? Math.min(word.end, offset + OFFSET_TAIL)
+				: word.end;
+		if (start === word.start && end === word.end) return word;
+		return { ...word, start, end: Math.max(end, start) };
 	});
 }

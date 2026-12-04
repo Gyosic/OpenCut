@@ -152,5 +152,6 @@
 | 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
 | 프록시 미디어 | PARTIAL | `src/media/proxy/`. 1080p 초과 자동·수동 생성, 720p VP8, OPFS 저장·백업 제외, 미리보기 프록시/원본 토글, 출력은 원본(단위 12개, `proxy.e2e.ts` 1440p 실제 브라우저 인코딩). 실제 4K/H.264 생성 시간·용량은 UNVERIFIED(K-054) |
 | GPU 렌더링·폴백 | IMPLEMENTED | wgpu(WebGPU 또는 WebGL2) 컴포지터, GPU를 못 쓰면 Canvas 2D 대체 컴포지터(D-046). WebGL2(소프트웨어) 경로와 GPU 없음 경로를 E2E로 비교(`gpu-fallback.e2e.ts`, 블러 출력 3/255 이내). 경로·소프트웨어 표시. 2026-12-04 RTX 4060 하드웨어 WebGPU 실측(`gpu-hardware.e2e.ts`, `E2E_GPU=1`): 미리보기·블러·출력 정상, 블러 픽셀이 소프트웨어 경로와 1/255 차이, 1440p 출력 0.74초(소프트웨어 7.9초), 4K 출력 1.8초(12.5초), A/V 싱크 유지. 다른 GPU·OS는 미측정(K-057) |
+| 렌더링 진단 | IMPLEMENTED | T6.8(D-048): 설정 → 렌더링 진단. 내장 테스트 화면을 실제 렌더러·출력 경로로 그려 경로/GPU/소프트웨어, 색, 블러(CPU 기준 Δ), 720p 1초 출력 시간을 정상/주의/문제로 표시, 한 줄 복사. 단위 6, E2E `render-check.e2e.ts`(WebGL2 소프트웨어 주의, GPU 없음 주의, `E2E_GPU=1` RTX 4060 정상). 다른 GPU·OS 결과는 아직 없음 |
 | 백그라운드 작업 큐 | PARTIAL | 기능별 작업 관리자(전사·더빙·장면·추적·프록시 등)가 각자 순서대로 처리. 공용 큐는 없음 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |
