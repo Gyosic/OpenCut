@@ -649,3 +649,94 @@ describe("executeEditBatch", () => {
 		expect(spans(tracksOf(editor).main.elements)).toEqual([[0, 10]]);
 	});
 });
+
+describe("placement in text and graphic results", () => {
+	test("results give the real size and flag text that does not fit the frame", () => {
+		const editor = setupEditor({
+			main: [videoClip({ id: "v1", start: 0, duration: 10 })],
+		});
+		const small = okOutput(
+			registry.execute({
+				editor,
+				call: {
+					name: "add_text",
+					input: { text: "TITLE", start: 0, duration: 2, fontSize: 10 },
+				},
+			}),
+		);
+		const canvas = editor.project.getActive().settings.canvasSize;
+		const style = small.style as { fontSizePx: number };
+		expect(style.fontSizePx).toBe(Math.round(10 * (canvas.height / 90)));
+		const box = small.box as {
+			left: number;
+			top: number;
+			width: number;
+			height: number;
+		};
+		expect(box.width).toBeGreaterThan(0);
+		expect(box.left).toBeGreaterThanOrEqual(0);
+		expect(box.left + box.width).toBeLessThanOrEqual(canvas.width);
+		expect(small.visiblePercent).toBeUndefined();
+
+		// fontSize as if it were pixels: far bigger than the frame.
+		const huge = okOutput(
+			registry.execute({
+				editor,
+				call: {
+					name: "add_text",
+					input: {
+						text: "MOTION DESIGN",
+						start: 2,
+						duration: 2,
+						fontSize: 100,
+					},
+				},
+			}),
+		);
+		expect(huge.visiblePercent).toBeLessThan(60);
+
+		const timeline = okOutput(
+			registry.execute({ editor, call: { name: "get_timeline", input: {} } }),
+		) as { tracks: Array<{ clips: Array<Record<string, unknown>> }> };
+		const texts = timeline.tracks
+			.flatMap((track) => track.clips)
+			.filter((clip) => clip.type === "text");
+		expect(texts.map((clip) => clip.visiblePercent)).toEqual([
+			undefined,
+			huge.visiblePercent,
+		]);
+	});
+
+	test("fontSize above 120 is rejected as a likely pixel value", () => {
+		const editor = setupEditor({
+			main: [videoClip({ id: "v1", start: 0, duration: 10 })],
+		});
+		const result = registry.execute({
+			editor,
+			call: {
+				name: "add_text",
+				input: { text: "BIG", start: 0, duration: 1, fontSize: 200 },
+			},
+		});
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.error.code).toBe("INVALID_INPUT");
+	});
+
+	test("graphic scale 1 fills the frame height", () => {
+		const editor = setupEditor({
+			main: [videoClip({ id: "v1", start: 0, duration: 10 })],
+		});
+		const canvas = editor.project.getActive().settings.canvasSize;
+		const shape = okOutput(
+			registry.execute({
+				editor,
+				call: {
+					name: "add_graphic",
+					input: { shape: "rectangle", start: 0, duration: 1, scale: 1 },
+				},
+			}),
+		);
+		expect((shape.box as { height: number }).height).toBe(canvas.height);
+		expect(shape.visiblePercent).toBeUndefined();
+	});
+});

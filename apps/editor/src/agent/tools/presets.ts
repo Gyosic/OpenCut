@@ -10,7 +10,12 @@ import {
 } from "@/presets/style-presets";
 import { generateUUID } from "@/utils/id";
 import { AgentNoChange, AgentToolError } from "../errors";
-import { describeElement, requireElement, requireTracks } from "../state";
+import {
+	canvasSizeOf,
+	describeElement,
+	requireElement,
+	requireTracks,
+} from "../state";
 import { defineEditTool, defineJobTool, defineReadTool } from "../types";
 
 const groups = z
@@ -200,6 +205,7 @@ export const applyStylePresetTool = defineEditTool({
 					...describeElement({
 						element: located.element,
 						trackId: located.track.id,
+						canvasSize: canvasSizeOf({ editor }),
 					}),
 					appliedGroups: applied,
 					changed,

@@ -28,6 +28,7 @@ import {
 import type { MediaTime } from "@/wasm";
 import { AgentNoChange, AgentToolError } from "../errors";
 import {
+	canvasSizeOf,
 	describeElement,
 	elementEnd,
 	findElement,
@@ -503,7 +504,11 @@ export const setClipSpeedTool = defineEditTool({
 				});
 			}
 		}
-		return describeElement({ element: updated.element, trackId: track.id });
+		return describeElement({
+			element: updated.element,
+			trackId: track.id,
+			canvasSize: canvasSizeOf({ editor }),
+		});
 	},
 });
 
@@ -640,12 +645,23 @@ export const setClipPropertiesTool = defineEditTool({
 			tracks: currentTracks({ editor }),
 			clipId: element.id,
 		});
-		return describeElement({ element: updated.element, trackId: track.id });
+		return describeElement({
+			element: updated.element,
+			trackId: track.id,
+			canvasSize: canvasSizeOf({ editor }),
+		});
 	},
 });
 
 const textStyle = {
-	fontSize: z.number().min(1).max(500).optional(),
+	fontSize: z
+		.number()
+		.min(1)
+		.max(120)
+		.optional()
+		.describe(
+			"Relative size, not pixels: glyph height is about fontSize × canvas height ÷ 90 (1080p: 15, the default, is about 180 px). Captions 4–7, titles 8–15, one big word 18–30. The result's style.fontSizePx and box show the real size",
+		),
 	fontFamily: z.string().min(1).optional(),
 	color: hexColor.optional(),
 	fontWeight: z.enum(["normal", "bold"]).optional(),
@@ -776,6 +792,7 @@ export const addTextTool = defineEditTool({
 		return describeElement({
 			element: inserted.element,
 			trackId: inserted.track.id,
+			canvasSize: canvasSizeOf({ editor }),
 		});
 	},
 });

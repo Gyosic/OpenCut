@@ -170,6 +170,38 @@ export function EditPlansSection() {
 	);
 }
 
+/**
+ * Draft plans waiting for a decision, shown in the chat panel so the user can
+ * apply or discard them right where the AI proposed them.
+ */
+export function ChatDraftPlans() {
+	const { t } = useI18n();
+	const plans = useEditPlanStore((state) => state.plans);
+	const [projectId, sceneId] = useEditor((editor) => [
+		editor.project.getActiveOrNull()?.metadata.id,
+		editor.scenes.getActiveSceneOrNull()?.id,
+	]);
+	const drafts = plans.filter(
+		(plan) =>
+			plan.projectId === projectId &&
+			plan.sceneId === sceneId &&
+			plan.status === "draft",
+	);
+	if (drafts.length === 0) return null;
+	return (
+		<section className="space-y-1.5" data-testid="chat-draft-plans">
+			<h3 className="text-muted-foreground text-xs font-medium">
+				{t("chatPendingPlans")}
+			</h3>
+			<ul className="max-h-64 space-y-2 overflow-y-auto">
+				{drafts.map((plan) => (
+					<PlanCard key={plan.id} plan={plan} showToolNames={false} />
+				))}
+			</ul>
+		</section>
+	);
+}
+
 /** Number of draft plans in the open project (for the header badge). */
 export function useDraftPlanCount(): number {
 	const plans = useEditPlanStore((state) => state.plans);

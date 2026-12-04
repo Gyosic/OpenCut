@@ -473,6 +473,7 @@ export const detailKo = {
 	storageFull: "브라우저 저장 공간이 부족합니다",
 	agent: "AI 채팅",
 	chatNew: "새 대화",
+	chatPendingPlans: "적용 대기 중인 편집 계획",
 	chatEmpty: "편집 요청을 입력하세요. 예: \"0~5초에 '안녕하세요' 자막 넣어줘\"",
 	chatNotConfigured:
 		"내장 AI 채팅에는 API 키가 필요합니다. apps/editor/.env.local에 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY와 OPENAI_MODEL을 설정한 뒤 서버를 다시 시작하세요.",
@@ -1066,6 +1067,7 @@ export const detailEn = {
 	storageFull: "Not enough browser storage",
 	agent: "AI chat",
 	chatNew: "New chat",
+	chatPendingPlans: "Edit plans waiting for you",
 	chatEmpty:
 		"Describe an edit. For example: \"Add a 'Hello' caption from 0 to 5 seconds\"",
 	chatNotConfigured:

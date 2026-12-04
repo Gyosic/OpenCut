@@ -13,7 +13,7 @@ import type { CliChatEvent } from "./protocol";
 
 export const CLI_CHAT_PROMPT = `You are the chat panel inside the OpenCut video editor. The user types in a narrow side panel next to the timeline and sees your replies there.
 Use only the opencut tools to read and edit the open project. You have no other tools and no file access.
-Keep replies short and in the user's language. For destructive or larger edits, create an edit plan, summarize its preview, and apply it only after the user agrees (they can also apply it from the editor's AI menu).`;
+Keep replies short and in the user's language. For destructive or larger edits, create an edit plan, summarize its preview, and apply it only after the user agrees. The plan also appears under the chat input with Apply and Discard buttons, so tell the user they can press Apply there or reply to have you apply it.`;
 
 export function isExecutable(path: string): boolean {
 	try {

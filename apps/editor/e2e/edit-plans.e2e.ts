@@ -131,3 +131,34 @@ test("a plan made stale by a later edit must be previewed again before applying"
 	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
 	await expect(card).toHaveAttribute("data-plan-state", "applied");
 });
+
+test("a draft plan can be applied from the chat panel", async ({
+	page,
+	request,
+}) => {
+	await openNewProject({ page, request });
+	const [first] = await addCaptions(request);
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(2);
+	await bridgeTool({
+		request,
+		name: "create_edit_plan",
+		input: {
+			title: "첫 자막 삭제",
+			steps: [
+				{ tool: "delete_clips", input: { clipIds: [first] }, note: "0~2초" },
+			],
+		},
+	});
+
+	// The chat shows the waiting plan under its input, even without a provider.
+	await page.getByRole("button", { name: "AI chat", exact: true }).click();
+	const pending = page.getByTestId("chat-draft-plans");
+	await expect(pending).toContainText("첫 자막 삭제");
+	await expect(pending).toContainText("Removed 1");
+	await pending.getByRole("button", { name: "Apply" }).click();
+
+	await expect(page.locator('[data-element-type="text"]')).toHaveCount(1);
+	// Applied plans leave the chat list; the header popover keeps the history.
+	await expect(pending).toHaveCount(0);
+	await expect(aiButton(page)).toHaveAttribute("data-agent-draft-plans", "0");
+});

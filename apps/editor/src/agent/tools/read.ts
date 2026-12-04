@@ -2,6 +2,7 @@ import { z } from "zod";
 import { calculateTotalDuration } from "@/timeline";
 import { AgentToolError } from "../errors";
 import {
+	canvasSizeOf,
 	describeElement,
 	describeTimeline,
 	findElement,
@@ -58,7 +59,10 @@ export const getTimelineTool = defineReadTool({
 			durationSeconds: frameTimeToSeconds({
 				time: calculateTotalDuration({ tracks }),
 			}),
-			tracks: describeTimeline({ tracks }),
+			tracks: describeTimeline({
+				tracks,
+				canvasSize: canvasSizeOf({ editor }),
+			}),
 		};
 	},
 });
@@ -101,7 +105,11 @@ export const getSelectedClipsTool = defineReadTool({
 			.map(({ elementId }) => findElement({ tracks, clipId: elementId }))
 			.filter((located) => located !== null)
 			.map(({ element, track }) =>
-				describeElement({ element, trackId: track.id }),
+				describeElement({
+					element,
+					trackId: track.id,
+					canvasSize: canvasSizeOf({ editor }),
+				}),
 			);
 		return { clips };
 	},

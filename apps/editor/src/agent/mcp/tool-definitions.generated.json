@@ -1250,9 +1250,10 @@
 					"type": "string"
 				},
 				"fontSize": {
+					"description": "Relative size, not pixels: glyph height is about fontSize × canvas height ÷ 90 (1080p: 15, the default, is about 180 px). Captions 4–7, titles 8–15, one big word 18–30. The result's style.fontSizePx and box show the real size",
 					"type": "number",
 					"minimum": 1,
-					"maximum": 500
+					"maximum": 120
 				},
 				"fontFamily": {
 					"type": "string",
@@ -1342,9 +1343,10 @@
 					"minLength": 1
 				},
 				"fontSize": {
+					"description": "Relative size, not pixels: glyph height is about fontSize × canvas height ÷ 90 (1080p: 15, the default, is about 180 px). Captions 4–7, titles 8–15, one big word 18–30. The result's style.fontSizePx and box show the real size",
 					"type": "number",
 					"minimum": 1,
-					"maximum": 500
+					"maximum": 120
 				},
 				"fontFamily": {
 					"type": "string",
@@ -1476,7 +1478,7 @@
 					]
 				},
 				"scale": {
-					"description": "Uniform scale; the shape is 512 px at scale 1",
+					"description": "Uniform scale; at 1 the shape fills the frame height (a square shape is canvas-height px). The result's box shows the real size",
 					"type": "number",
 					"exclusiveMinimum": 0,
 					"maximum": 20
@@ -1567,7 +1569,7 @@
 					]
 				},
 				"scale": {
-					"description": "Uniform scale; the shape is 512 px at scale 1",
+					"description": "Uniform scale; at 1 the shape fills the frame height (a square shape is canvas-height px). The result's box shows the real size",
 					"type": "number",
 					"exclusiveMinimum": 0,
 					"maximum": 20

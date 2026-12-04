@@ -9,7 +9,12 @@ import type { Effect } from "@/effects/types";
 import type { TimelineElement } from "@/timeline";
 import { isVisualElement } from "@/timeline/element-utils";
 import { AgentNoChange, AgentToolError } from "../errors";
-import { describeElement, requireElement, requireTracks } from "../state";
+import {
+	canvasSizeOf,
+	describeElement,
+	requireElement,
+	requireTracks,
+} from "../state";
 import { defineEditTool } from "../types";
 import { validateParamValues } from "./params";
 
@@ -54,7 +59,11 @@ function describeClips({
 	const tracks = requireTracks({ editor });
 	return ids.map((clipId) => {
 		const { track, element } = requireElement({ tracks, clipId });
-		return describeElement({ element, trackId: track.id });
+		return describeElement({
+			element,
+			trackId: track.id,
+			canvasSize: canvasSizeOf({ editor }),
+		});
 	});
 }
 

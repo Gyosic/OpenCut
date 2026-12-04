@@ -8,6 +8,8 @@ import {
 	type TimelineElement,
 	type TimelineTrack,
 } from "@/timeline";
+import { getElementBounds } from "@/preview/element-bounds";
+import { FONT_SIZE_SCALE_REFERENCE } from "@/text/typography";
 import { AgentToolError } from "./errors";
 import { frameTimeToSeconds } from "./time";
 
@@ -110,12 +112,78 @@ export function elementEnd({ element }: { element: TimelineElement }): number {
 }
 
 /** Compact, model-facing description of a clip. Times are seconds. */
+export type CanvasSize = { width: number; height: number };
+
+/** Canvas size of the open project, for placement in tool results. */
+export function canvasSizeOf({ editor }: { editor: EditorCore }): CanvasSize {
+	const { width, height } = editor.project.getActive().settings.canvasSize;
+	return { width, height };
+}
+
+/**
+ * Where a text or graphic clip lands on the canvas (base transform, axis
+ * aligned, canvas pixels from the top left) and how much of it is inside the
+ * frame. Lets the agent see that its text is too big or off screen.
+ */
+export function describePlacement({
+	element,
+	canvasSize,
+}: {
+	element: TimelineElement;
+	canvasSize: CanvasSize;
+}): { box: Record<string, number>; visiblePercent?: number } | null {
+	if (element.type !== "text" && element.type !== "graphic") return null;
+	let bounds: ReturnType<typeof getElementBounds> = null;
+	try {
+		bounds = getElementBounds({ element, canvasSize, localTime: 0 });
+	} catch {
+		return null;
+	}
+	if (!bounds || bounds.width <= 0 || bounds.height <= 0) return null;
+	const angle = (bounds.rotation * Math.PI) / 180;
+	const halfW =
+		(Math.abs(bounds.width * Math.cos(angle)) +
+			Math.abs(bounds.height * Math.sin(angle))) /
+		2;
+	const halfH =
+		(Math.abs(bounds.width * Math.sin(angle)) +
+			Math.abs(bounds.height * Math.cos(angle))) /
+		2;
+	const left = bounds.cx - halfW;
+	const top = bounds.cy - halfH;
+	const right = bounds.cx + halfW;
+	const bottom = bounds.cy + halfH;
+	const visibleWidth = Math.max(
+		0,
+		Math.min(right, canvasSize.width) - Math.max(left, 0),
+	);
+	const visibleHeight = Math.max(
+		0,
+		Math.min(bottom, canvasSize.height) - Math.max(top, 0),
+	);
+	const visible = Math.floor(
+		((visibleWidth * visibleHeight) / ((right - left) * (bottom - top))) * 100,
+	);
+	return {
+		box: {
+			left: Math.round(left),
+			top: Math.round(top),
+			width: Math.round(right - left),
+			height: Math.round(bottom - top),
+		},
+		...(visible < 100 && { visiblePercent: visible }),
+	};
+}
+
 export function describeElement({
 	element,
 	trackId,
+	canvasSize,
 }: {
 	element: TimelineElement;
 	trackId: string;
+	/** Adds `box`/`visiblePercent` (and text `fontSizePx`) when given. */
+	canvasSize?: CanvasSize;
 }): Record<string, unknown> {
 	const base: Record<string, unknown> = {
 		id: element.id,
@@ -168,11 +236,20 @@ export function describeElement({
 		base.text = element.content;
 		base.style = {
 			fontSize: element.fontSize,
+			...(canvasSize && {
+				fontSizePx: Math.round(
+					element.fontSize * (canvasSize.height / FONT_SIZE_SCALE_REFERENCE),
+				),
+			}),
 			fontFamily: element.fontFamily,
 			color: element.color,
 			fontWeight: element.fontWeight,
 			background: element.background.enabled ? element.background.color : null,
 		};
+	}
+	if (canvasSize) {
+		const placement = describePlacement({ element, canvasSize });
+		if (placement) Object.assign(base, placement);
 	}
 	if ("transitionIn" in element && element.transitionIn) {
 		base.transitionIn = {
@@ -192,8 +269,10 @@ export function describeElement({
 
 export function describeTimeline({
 	tracks,
+	canvasSize,
 }: {
 	tracks: SceneTracks;
+	canvasSize?: CanvasSize;
 }): Array<Record<string, unknown>> {
 	return listTracks({ tracks }).map(({ track, role }) => ({
 		id: track.id,
@@ -204,6 +283,8 @@ export function describeTimeline({
 		...("hidden" in track && track.hidden ? { hidden: true } : {}),
 		clips: [...track.elements]
 			.sort((a, b) => a.startTime - b.startTime)
-			.map((element) => describeElement({ element, trackId: track.id })),
+			.map((element) =>
+				describeElement({ element, trackId: track.id, canvasSize }),
+			),
 	}));
 }

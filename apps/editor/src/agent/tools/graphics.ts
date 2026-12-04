@@ -14,6 +14,7 @@ import type { GraphicElement, TimelineElement } from "@/timeline";
 import { buildGraphicElement } from "@/timeline/element-utils";
 import { AgentNoChange, AgentToolError } from "../errors";
 import {
+	canvasSizeOf,
 	describeElement,
 	elementEnd,
 	findElement,
@@ -46,7 +47,9 @@ const transform = {
 		.positive()
 		.max(20)
 		.optional()
-		.describe("Uniform scale; the shape is 512 px at scale 1"),
+		.describe(
+			"Uniform scale; at 1 the shape fills the frame height (a square shape is canvas-height px). The result's box shows the real size",
+		),
 	scaleX: z.number().positive().max(20).optional(),
 	scaleY: z.number().positive().max(20).optional(),
 	rotation: z
@@ -180,6 +183,7 @@ export const addGraphicTool = defineEditTool({
 		return describeElement({
 			element: inserted.element,
 			trackId: inserted.track.id,
+			canvasSize: canvasSizeOf({ editor }),
 		});
 	},
 });
@@ -241,7 +245,11 @@ export const updateGraphicTool = defineEditTool({
 		return {
 			clips: input.clipIds.map((clipId) => {
 				const { track, element } = requireElement({ tracks: after, clipId });
-				return describeElement({ element, trackId: track.id });
+				return describeElement({
+					element,
+					trackId: track.id,
+					canvasSize: canvasSizeOf({ editor }),
+				});
 			}),
 		};
 	},

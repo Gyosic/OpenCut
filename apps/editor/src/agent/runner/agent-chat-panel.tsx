@@ -7,6 +7,7 @@ import {
 	Delete02Icon,
 	StopIcon,
 } from "@hugeicons/core-free-icons";
+import { ChatDraftPlans } from "@/agent/plans/edit-plans-section";
 import { useAgentConnectionStore } from "./connection-store";
 import { PanelView } from "@/components/editor/panels/assets/views/base-panel";
 import { Button } from "@/components/ui/button";
@@ -379,46 +380,49 @@ export function AgentChatPanel() {
 					</p>
 				)}
 			</div>
-			<div className="bg-background sticky bottom-0 flex items-end gap-2 border-t pb-2 pt-2">
-				<Textarea
-					aria-label={t("chatInput")}
-					placeholder={t("chatPlaceholder")}
-					value={draft}
-					disabled={!available}
-					onChange={(event) => setDraft(event.target.value)}
-					onKeyDown={(event) => {
-						// Enter sends; Shift+Enter adds a line. Ignore Enter that
-						// confirms Korean IME composition.
-						if (
-							event.key === "Enter" &&
-							!event.shiftKey &&
-							!event.nativeEvent.isComposing
-						) {
-							event.preventDefault();
-							submit();
-						}
-					}}
-					className="min-h-[44px]"
-				/>
-				{running ? (
-					<Button
-						size="icon"
-						variant="destructive"
-						onClick={stop}
-						aria-label={t("chatStop")}
-					>
-						<HugeiconsIcon icon={StopIcon} />
-					</Button>
-				) : (
-					<Button
-						size="icon"
-						onClick={submit}
-						disabled={!available || !draft.trim()}
-						aria-label={t("chatSend")}
-					>
-						<HugeiconsIcon icon={ArrowUp02Icon} />
-					</Button>
-				)}
+			<div className="bg-background sticky bottom-0 space-y-2 border-t pb-2 pt-2">
+				<ChatDraftPlans />
+				<div className="flex items-end gap-2">
+					<Textarea
+						aria-label={t("chatInput")}
+						placeholder={t("chatPlaceholder")}
+						value={draft}
+						disabled={!available}
+						onChange={(event) => setDraft(event.target.value)}
+						onKeyDown={(event) => {
+							// Enter sends; Shift+Enter adds a line. Ignore Enter that
+							// confirms Korean IME composition.
+							if (
+								event.key === "Enter" &&
+								!event.shiftKey &&
+								!event.nativeEvent.isComposing
+							) {
+								event.preventDefault();
+								submit();
+							}
+						}}
+						className="min-h-[44px]"
+					/>
+					{running ? (
+						<Button
+							size="icon"
+							variant="destructive"
+							onClick={stop}
+							aria-label={t("chatStop")}
+						>
+							<HugeiconsIcon icon={StopIcon} />
+						</Button>
+					) : (
+						<Button
+							size="icon"
+							onClick={submit}
+							disabled={!available || !draft.trim()}
+							aria-label={t("chatSend")}
+						>
+							<HugeiconsIcon icon={ArrowUp02Icon} />
+						</Button>
+					)}
+				</div>
 			</div>
 		</PanelView>
 	);
