@@ -87,10 +87,10 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 한국어 음성 인식 | PARTIAL | T1.3에서 `ko` 언어 선택을 추가함. 실제 모델 다운로드·한국어 전사는 미검증 |
+| 한국어 음성 인식 | IMPLEMENTED | 2026-12-04 실측(`korean-stt.e2e.ts`, 선택형 `E2E_STT=1`): 공개 한국어 음성(Zeroth-Korean 시험셋 5문장, 53초)을 브라우저 실제 Whisper Small q4로 인식, 글자 오류율 6.3%(숫자 표기 차이 포함), 자막 27개. 인식 99초(CPU)/80초(RTX 4060 WebGPU). Tiny·Medium·Large와 긴 영상은 미측정(K-031) |
 | 다국어 음성 인식 | UNVERIFIED | 10개 언어 + auto |
 | 문장별 타임스탬프 | PARTIAL | T3.1: 단어 시간으로 문장부호·휴지·최대 단어 수에 따라 자막을 묶음. 문장 단위 별도 전사 데이터는 없음 |
-| 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 한국어/다른 모델 실측·브라우저 실제 추론은 K-031 |
+| 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 2026-12-04: 쉼 뒤 첫 단어 시작을 Whisper가 최대 3.8초 앞당기는 문제를 소리 시작으로 보정(D-047), 한국어 5문장 모두 첫 자막이 말 시작 0.05초 전 |
 | 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. T3.4 AI 백그라운드 생성·상태/취소·전사 조회도 MCP E2E 검증 |
 | 자동 줄바꿈 | PARTIAL | `transcription/caption.ts`: 단어 시간·휴지·문장부호 기준 분할, 다음 발화/오디오 끝을 넘기지 않음. 글자 수/줄 수 정책은 후속 |
 | 자막 내용·시간 수정 | IMPLEMENTED | T3.2: 선택한 텍스트 트랙의 내용·시작/끝 시간·삭제·이동 시점 확인, Command·undo/redo·재열기 E2E |
@@ -151,6 +151,6 @@
 | 비정상 종료 복구 | PARTIAL | T6.4: 미저장 상태로 끝난 세션을 다시 열 때 알림(마지막 자동 저장 상태로 열림), 같은 프로젝트 다중 탭 경고(`save-recovery.e2e.ts`). 저장 안 된 변경 내용 자체와 undo 기록은 복구하지 않음(K-055) |
 | 성능 기준선 | IMPLEMENTED | T6.1: `bun run test:perf`(선택형) 10분 영상+WAV, 600 클립, 60초 출력, 메모리. 기준선은 docs/PERFORMANCE.md. 640×360 VP8·headless Chrome 기준, 고해상도·실제 GPU 미측정(K-053) |
 | 프록시 미디어 | PARTIAL | `src/media/proxy/`. 1080p 초과 자동·수동 생성, 720p VP8, OPFS 저장·백업 제외, 미리보기 프록시/원본 토글, 출력은 원본(단위 12개, `proxy.e2e.ts` 1440p 실제 브라우저 인코딩). 실제 4K/H.264 생성 시간·용량은 UNVERIFIED(K-054) |
-| GPU 렌더링·폴백 | PARTIAL | wgpu(WebGPU 또는 WebGL2) 컴포지터, GPU를 못 쓰면 Canvas 2D 대체 컴포지터(D-046). WebGL2(소프트웨어) 경로와 GPU 없음 경로를 E2E로 비교(`gpu-fallback.e2e.ts`, 블러 출력 3/255 이내). 경로·소프트웨어 표시. 하드웨어 WebGPU 경로는 UNVERIFIED(K-057) |
+| GPU 렌더링·폴백 | IMPLEMENTED | wgpu(WebGPU 또는 WebGL2) 컴포지터, GPU를 못 쓰면 Canvas 2D 대체 컴포지터(D-046). WebGL2(소프트웨어) 경로와 GPU 없음 경로를 E2E로 비교(`gpu-fallback.e2e.ts`, 블러 출력 3/255 이내). 경로·소프트웨어 표시. 2026-12-04 RTX 4060 하드웨어 WebGPU 실측(`gpu-hardware.e2e.ts`, `E2E_GPU=1`): 미리보기·블러·출력 정상, 블러 픽셀이 소프트웨어 경로와 1/255 차이, 1440p 출력 0.74초(소프트웨어 7.9초), 4K 출력 1.8초(12.5초), A/V 싱크 유지. 다른 GPU·OS는 미측정(K-057) |
 | 백그라운드 작업 큐 | PARTIAL | 기능별 작업 관리자(전사·더빙·장면·추적·프록시 등)가 각자 순서대로 처리. 공용 큐는 없음 |
 | 데스크톱 설치형 패키징 | 범위 제외 | D-009: 로컬 웹앱으로 실행 |

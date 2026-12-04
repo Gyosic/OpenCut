@@ -4,6 +4,26 @@ import { defineConfig } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 
 /**
+ * E2E_GPU=1: run on the machine's real GPU (K-057). Chrome on Linux only
+ * offers WebGPU with Vulkan, and headless Chrome reads a hardware WebGPU
+ * canvas back as black, so this opens visible Chrome windows (needs a
+ * display).
+ */
+const GPU = process.env.E2E_GPU
+	? {
+			headless: false,
+			launchOptions: {
+				args: [
+					"--enable-unsafe-webgpu",
+					"--enable-features=Vulkan",
+					"--use-angle=vulkan",
+					"--ignore-gpu-blocklist",
+				],
+			},
+		}
+	: {};
+
+/**
  * Browser E2E (T1.2). Runs the production build in the system Chrome; the
  * MCP bridge is a single-tab relay, so tests run serially in one worker.
  * Run: bun run test:e2e
@@ -24,6 +44,7 @@ export default defineConfig({
 		viewport: { width: 1440, height: 900 },
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
+		...GPU,
 	},
 	webServer: {
 		command: `bun run build && bunx next start -p ${PORT}`,

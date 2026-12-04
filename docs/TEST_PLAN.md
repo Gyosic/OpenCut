@@ -188,3 +188,9 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 
 - `src/services/renderer/compositor/__tests__/canvas2d-compositor.test.ts`: 대체 컴포지터의 배치·불투명도, 회전·뒤집기, 마스크·반전, 렌더 텍스처 캐시, GPU 블러 패스→시그마 변환, 경로 판별·소프트웨어 렌더러 인식. `ctx.filter`는 `bun test`의 @napi-rs/canvas에서 무시되므로 블러 픽셀은 E2E로 본다.
 - `e2e/gpu-fallback.e2e.ts`: 같은 시나리오(1440p 빨강/파랑 영상 → 미리보기 → 블러 적용 → MP4 출력)를 GPU 경로(webgl2, 소프트웨어 표시)와 WebGPU·WebGL을 막은 페이지(canvas2d, 배너)에서 실행하고 페이지 오류 없음, 블러된 출력 픽셀이 두 경로에서 3/255 이내로 같은지 확인. 대체 컴포지터를 끄면 실패함을 확인했다.
+
+## 실제 GPU·실제 한국어 인식 (선택형, 2026-12-04)
+
+- `E2E_GPU=1`: `playwright.config.ts`가 화면 있는 Chrome을 Vulkan WebGPU로 연다(헤드리스는 하드웨어 WebGPU 캔버스를 검게 읽는다). `e2e/gpu-hardware.e2e.ts`가 webgpu·하드웨어 표시, 미리보기·블러·MP4 출력, 블러 픽셀이 소프트웨어 경로와 같은지 확인한다. 같은 설정으로 `high-res`·`av-sync`도 실제 GPU에서 돈다. 이때 `gpu-fallback`은 건너뛴다. 공용 시나리오는 `e2e/gpu-scenario.ts`.
+- `E2E_STT=1`(네트워크 필요, 무료): `e2e/korean-stt.e2e.ts`가 Zeroth-Korean 시험셋(CC BY 4.0) 문장을 받아 1초 쉼으로 이은 WAV를 만들고, 자막 패널에서 한국어·실제 Whisper(기본 Small, `E2E_STT_MODEL`)로 자막을 만든다. 한글 포함, 글자 오류율 35% 미만, 문장마다 첫 자막이 실제 말 시작(오디오 RMS)에서 0.3초 이내인지 확인한다. 보정(D-047) 전에는 최대 3.8초 빨라 실패했다.
+- `src/transcription/__tests__/timestamps.test.ts`: 쉼으로 앞당겨진 단어 시작 보정, 짧은 앞 무음·무음 오디오는 그대로.

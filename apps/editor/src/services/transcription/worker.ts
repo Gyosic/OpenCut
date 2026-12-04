@@ -157,6 +157,7 @@ async function handleTranscribe({
 			text: result.text,
 			chunks: result.chunks,
 			duration: audio.length / DEFAULT_TRANSCRIPTION_SAMPLE_RATE,
+			audio: { samples: audio, sampleRate: DEFAULT_TRANSCRIPTION_SAMPLE_RATE },
 		});
 		self.postMessage({
 			type: "transcribe-complete",

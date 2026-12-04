@@ -23,7 +23,10 @@ export class TranscriptionService {
 
 	constructor({
 		createWorker = () =>
-			new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "opencut-transcription" }),
+			new Worker(new URL("./worker.ts", import.meta.url), {
+				type: "module",
+				name: "opencut-transcription",
+			}),
 	}: { createWorker?: () => Worker } = {}) {
 		this.createWorker = createWorker;
 	}

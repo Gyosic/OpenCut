@@ -95,3 +95,57 @@ test("legacy segment-only results remain supported", () => {
 		}),
 	).toEqual([{ text: "one two three", startTime: 1, duration: 3 }]);
 });
+
+/** 16 kHz audio with tone (speech stand-in) between the given seconds. */
+function speechAt(ranges: Array<[number, number]>, seconds: number) {
+	const rate = 16000;
+	const samples = new Float32Array(rate * seconds);
+	for (const [from, to] of ranges)
+		for (let i = Math.round(from * rate); i < Math.round(to * rate); i++)
+			samples[i] = 0.3 * Math.sin((2 * Math.PI * 220 * i) / rate);
+	return { samples, sampleRate: rate };
+}
+
+test("a word start Whisper pulled back into a pause moves to the speech", () => {
+	// Speech 0.0–1.0 and 3.0–4.0; Whisper says the second word starts at 1.0.
+	const { words } = normalizeWordTimestamps({
+		text: "하나 둘",
+		duration: 5,
+		chunks: [
+			{ text: "하나", timestamp: [0, 1] },
+			{ text: " 둘", timestamp: [1, 4] },
+		],
+		audio: speechAt(
+			[
+				[0, 1],
+				[3, 4],
+			],
+			5,
+		),
+	});
+	expect(words[0]).toEqual({ text: "하나", start: 0, end: 1 });
+	expect(words[1].start).toBeCloseTo(2.95, 5);
+	expect(words[1].end).toBe(4);
+});
+
+test("speech alignment keeps words with no or little leading silence and silent audio", () => {
+	const chunks: Array<{ text: string; timestamp: [number, number] }> = [
+		{ text: "하나", timestamp: [0.9, 2] },
+		{ text: " 둘", timestamp: [2.5, 3] },
+	];
+	// 0.1 s of leading silence is ordinary word timing, not an error.
+	const { words } = normalizeWordTimestamps({
+		text: "하나 둘",
+		duration: 4,
+		chunks,
+		audio: speechAt([[1, 2]], 4),
+	});
+	expect(words.map((word) => word.start)).toEqual([0.9, 2.5]);
+	const silent = normalizeWordTimestamps({
+		text: "하나 둘",
+		duration: 4,
+		chunks,
+		audio: speechAt([], 4),
+	});
+	expect(silent.words.map((word) => word.start)).toEqual([0.9, 2.5]);
+});

@@ -70,4 +70,11 @@ bun e2e/perf/long-media.ts 10          # 긴 미디어만 미리 생성
 
 - 많은 클립(T6.2 완료): 보이는 범위 밖 클립을 그리지 않아 위 표처럼 줄었다. 아주 낮은 줌(전체가 한 화면)에서는 모든 클립이 보이므로 효과가 없다.
 - 고해상도(T6.3/T6.5): 위 기준선은 640×360이다. T6.5에서 출력 시간을 쟀다(같은 기기, headless Chrome, 소프트웨어 H.264): 1920×1080 60fps 4초 MP4(영상+오디오) 31초(실시간의 0.13배, 약 7.7프레임/초), 3840×2160 30fps 1초 정지 이미지 MP4 12.5초(약 2.4프레임/초). 1080p 초과 영상은 720p 프록시로 미리보기한다(D-044). 프록시 생성 시간·용량, 긴 4K 영상 미리보기는 아직 재지 않았다(K-054, K-056).
-- 실제 GPU: 위 수치는 모두 headless Chrome의 WebGL2(SwiftShader, 소프트웨어) 경로다(T6.6에서 확인). 하드웨어 WebGPU/WebGL2에서는 합성이 더 빠를 것으로 보이지만 재지 않았다(K-057). 사용자 환경의 경로는 `window.__opencutRenderer`로 확인할 수 있다.
+- 실제 GPU: 위 수치는 모두 headless Chrome의 WebGL2(SwiftShader, 소프트웨어) 경로다(T6.6에서 확인). 사용자 환경의 경로는 `window.__opencutRenderer`로 확인할 수 있다.
+- 하드웨어 GPU(2026-12-04, RTX 4060 Laptop, Linux, `E2E_GPU=1 bun run test:e2e e2e/gpu-hardware.e2e.ts e2e/high-res.e2e.ts e2e/av-sync.e2e.ts`, 화면 있는 Chrome + Vulkan WebGPU):
+
+  | 항목 | 소프트웨어(WebGL2 SwiftShader) | 하드웨어 WebGPU |
+  |---|---|---|
+  | 1440p 1초 + 블러 MP4 출력 | 7.9초 | 0.74초 |
+  | 4K MP4 출력(`high-res.e2e.ts`) | 12.5초 | 1.8초 |
+  | 한국어 53초 음성 인식(Whisper Small q4, `korean-stt.e2e.ts`) | 99초(CPU) | 80초 |
