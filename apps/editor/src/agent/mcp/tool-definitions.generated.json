@@ -1,0 +1,2252 @@
+[
+	{
+		"name": "detect_scenes",
+		"description": "Detect visual scene-cut candidates in a video clip on this device (no model, upload or API key). Returns a job id immediately; poll get_scene_job. Uses sampled spatial colour changes, not semantic understanding: flashes and motion can cause false cuts, subtle screen actions may be missed. Does not edit the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"interval": {
+					"default": 0.5,
+					"description": "Sample interval in clip seconds; widened for clips needing over 1200 samples",
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 5
+				},
+				"threshold": {
+					"default": 0.45,
+					"type": "number",
+					"minimum": 0.01,
+					"maximum": 1
+				},
+				"minScene": {
+					"default": 0.5,
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 60
+				}
+			},
+			"required": [
+				"clipId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_scene_job",
+		"description": "Read scene analysis progress/status, stale flag and candidates; omit jobId to list recent jobs in this project and scene. Scenes have clip-local start/end, sourceStart/sourceEnd, timelineStart/timelineEnd and representative timestamps. Does not return image bytes or descriptions; Use get_scene_frames only after the user explicitly enables frame sharing to inspect representative images. A stale result must be reanalysed before editing.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_scene_frames",
+		"description": "Get 1–3 representative JPEG images of detected scenes (zero-based indexes) plus source and timeline timestamps. Requires the user to enable AI frame sharing for this specific completed analysis in the Scene analysis panel; an agent cannot grant permission. PERMISSION_DENIED means ask the user to enable it. A still image does not prove the actions between frames. No timeline changes.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"sceneIndexes": {
+					"minItems": 1,
+					"maxItems": 3,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 99
+					}
+				}
+			},
+			"required": [
+				"jobId",
+				"sceneIndexes"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_scene_job",
+		"description": "Cancel scene analysis without changing the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "split_at_scenes",
+		"description": "Split the analysed video clip at its reviewed scene-cut candidates, in ONE undo step. Other tracks, clip positions and total duration are unchanged. Fails STALE_REVISION when the source or clip timing changed. Detection is approximate; review the candidates before requesting this edit.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "save_visual_descriptions",
+		"description": "Save your structured description of what is visible in a video's source, so it is kept with the project (backups included) and can become reviewed subtitles. Describe only what you actually inspected (e.g. via get_scene_frames); still frames do not prove actions between them, so lower confidence accordingly. Segments are SOURCE seconds (sourceStart/sourceEnd from get_scene_job), in order, without overlap. Give your model name. Does not touch the timeline; undoable.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"description": "A clip of the video; or give mediaId",
+					"type": "string",
+					"minLength": 1
+				},
+				"mediaId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"model": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 100
+				},
+				"language": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 35
+				},
+				"sceneJobId": {
+					"description": "Scene analysis the description is based on; must still be current",
+					"type": "string",
+					"minLength": 1
+				},
+				"replaceAnalysisId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"segments": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"sourceStart": {
+								"type": "number",
+								"minimum": 0
+							},
+							"sourceEnd": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"text": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 300
+							},
+							"confidence": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1,
+								"description": "Your own 0–1 certainty that the description is right"
+							}
+						},
+						"required": [
+							"sourceStart",
+							"sourceEnd",
+							"text",
+							"confidence"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"model",
+				"segments"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_visual_descriptions",
+		"description": "List saved visual descriptions (all, or of one media file / analysis), with model, confidence and where each segment is visible on the current timeline. Read-only.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "insert_description_captions",
+		"description": "Put saved visual descriptions on a NEW top text track as subtitles, wherever their source spans are visible on the timeline now (split/trimmed/retimed clips handled). Optionally only some segment indexes or a minimum confidence. ONE undo step. Show the user the descriptions first; they are model output.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"segmentIndexes": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					}
+				},
+				"minConfidence": {
+					"default": 0,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"analysisId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "delete_visual_descriptions",
+		"description": "Delete a saved visual description analysis. Subtitles already inserted stay. Undoable.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"analysisId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"analysisId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "find_edit_suggestions",
+		"description": "Collect reviewable edit suggestions for the whole timeline on this device: silent spans (mixed-audio level, not voice detection), hesitation words (um/uh/음/어) and immediately repeated words from completed transcripts (run transcribe_media first), and highlights = spans whose saved visual descriptions (save_visual_descriptions) mention highlightQuery. Returns a job id; poll get_edit_suggestions. Nothing is edited. Each suggestion has kind, action remove|keep, timeline start/end, reason and score.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"silence": {
+					"default": true,
+					"type": "boolean"
+				},
+				"thresholdDb": {
+					"default": -40,
+					"type": "number",
+					"minimum": -96,
+					"maximum": -1
+				},
+				"minSilence": {
+					"default": 0.5,
+					"type": "number",
+					"minimum": 0.02,
+					"maximum": 60
+				},
+				"padding": {
+					"default": 0.15,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 10
+				},
+				"speech": {
+					"default": true,
+					"description": "Use completed transcripts for hesitations and repeats",
+					"type": "boolean"
+				},
+				"highlightQuery": {
+					"description": "Words describing what to keep, matched against saved visual descriptions",
+					"type": "string",
+					"maxLength": 200
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_edit_suggestions",
+		"description": "Read edit suggestion status and suggestions; omit jobId to list recent ones. stale=true means the timeline changed since: collect again before planning.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_edit_suggestions",
+		"description": "Stop collecting edit suggestions. Nothing is edited.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "list_style_presets",
+		"description": "List the user's saved clip style presets (shared across projects in this browser) with their style groups.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "save_style_preset",
+		"description": "Save a clip's style as a reusable preset (the user's library, not the project; not undoable). Copies style only, never content, media or timing; keyframes are not copied. Saving under an existing name replaces that preset.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 60
+				},
+				"groups": {
+					"description": "text = font/size/colour/background/alignment; look = opacity, blend mode, effects; transform = position/scale/rotation; audio = volume, mute, fades. Default: all the clip has",
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"text",
+							"look",
+							"transform",
+							"audio"
+						]
+					}
+				}
+			},
+			"required": [
+				"clipId",
+				"name"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_style_preset",
+		"description": "Give clips a saved style preset (by id or name) in ONE undo step. Each clip takes only the groups its type supports (text style only on text clips, audio only on video/audio); a clip that can take none of them fails the call with UNSUPPORTED. Replacing effects drops that clip's effect keyframes. Content and timing never change.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"preset": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Preset id or name"
+				},
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 200,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"groups": {
+					"description": "text = font/size/colour/background/alignment; look = opacity, blend mode, effects; transform = position/scale/rotation; audio = volume, mute, fades. Default: all the clip has",
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"text",
+							"look",
+							"transform",
+							"audio"
+						]
+					}
+				}
+			},
+			"required": [
+				"preset",
+				"clipIds"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "delete_style_preset",
+		"description": "Delete a saved style preset (by id or name) from the user's library. Clips styled with it keep their look. Not undoable.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"preset": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"preset"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "make_short_format",
+		"description": "Turn the CURRENT project into a vertical 1080×1920 short in ONE undo step: optional keepRanges cut everything else (all tracks, sync kept), visual clips are reframed (fit contain or cover), text and graphics keep their relative place and width, background blur fills letterboxing. Changes this project; to leave the original alone use create_short, which makes a copy first.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"keepRanges": {
+					"description": "Timeline seconds to keep (e.g. highlight suggestions); everything else is cut on all tracks. Omit to keep the whole timeline",
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"start": {
+								"type": "number",
+								"minimum": 0
+							},
+							"end": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							}
+						},
+						"required": [
+							"start",
+							"end"
+						]
+					}
+				},
+				"fit": {
+					"default": "contain",
+					"description": "contain = whole picture over a blurred copy (safe for screen recordings); cover = fill the frame, cropping the sides",
+					"type": "string",
+					"enum": [
+						"contain",
+						"cover"
+					]
+				},
+				"background": {
+					"default": "blur",
+					"description": "blur = blurred video behind letterboxed media",
+					"type": "string",
+					"enum": [
+						"blur",
+						"keep"
+					]
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "create_short",
+		"description": "Make a vertical short as a NEW COPY of this project (the original is never changed): copies the project and its media, opens the copy in the editor, then applies make_short_format there (one undo step in the copy). Returns a job id; poll get_short_job. Afterwards your tools act on the copy. Take keepRanges from highlight suggestions (find_edit_suggestions with highlightQuery) after the user agrees.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"keepRanges": {
+					"description": "Timeline seconds to keep (e.g. highlight suggestions); everything else is cut on all tracks. Omit to keep the whole timeline",
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"start": {
+								"type": "number",
+								"minimum": 0
+							},
+							"end": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							}
+						},
+						"required": [
+							"start",
+							"end"
+						]
+					}
+				},
+				"fit": {
+					"default": "contain",
+					"description": "contain = whole picture over a blurred copy (safe for screen recordings); cover = fill the frame, cropping the sides",
+					"type": "string",
+					"enum": [
+						"contain",
+						"cover"
+					]
+				},
+				"background": {
+					"default": "blur",
+					"description": "blur = blurred video behind letterboxed media",
+					"type": "string",
+					"enum": [
+						"blur",
+						"keep"
+					]
+				},
+				"name": {
+					"description": "Name of the copy",
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 100
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_short_job",
+		"description": "Status of create_short: running, complete (with the copy's projectId and the reframe/cut summary) or failed. Omit jobId for recent jobs.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "transcribe_media",
+		"description": "Start local source speech recognition or load its cache. Returns a job id immediately; does not edit the timeline. First use downloads a model. Poll get_transcription_job, then read get_transcript. Audio stays on this device. This analyzes speech, not video frames.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Original media id from get_media_assets"
+				},
+				"language": {
+					"default": "auto",
+					"type": "string",
+					"enum": [
+						"auto",
+						"ko",
+						"en",
+						"es",
+						"it",
+						"fr",
+						"de",
+						"pt",
+						"ru",
+						"ja",
+						"zh"
+					]
+				},
+				"modelId": {
+					"default": "whisper-small",
+					"type": "string",
+					"enum": [
+						"whisper-tiny",
+						"whisper-small",
+						"whisper-medium",
+						"whisper-large-v3-turbo"
+					]
+				},
+				"force": {
+					"default": false,
+					"description": "Bypass the local source transcript cache",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"mediaId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "generate_subtitles",
+		"description": "Start a local speech caption job for one original media asset's audible clips on the current timeline. Returns a job id immediately. On completion, adds a text track as ONE undo step only if project, scene and revision are unchanged. Uses source cache and maps trims/speed/repeated clips. Poll get_transcription_job; never claim captions exist until complete. Does not analyze screen actions or video frames.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"mediaId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Original media id from get_media_assets"
+				},
+				"language": {
+					"default": "auto",
+					"type": "string",
+					"enum": [
+						"auto",
+						"ko",
+						"en",
+						"es",
+						"it",
+						"fr",
+						"de",
+						"pt",
+						"ru",
+						"ja",
+						"zh"
+					]
+				},
+				"modelId": {
+					"default": "whisper-small",
+					"type": "string",
+					"enum": [
+						"whisper-tiny",
+						"whisper-small",
+						"whisper-medium",
+						"whisper-large-v3-turbo"
+					]
+				},
+				"force": {
+					"default": false,
+					"description": "Bypass the local source transcript cache",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"mediaId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_transcription_job",
+		"description": "Read a transcription job's running/complete/cancelled/failed state, progress and error. Complete caption jobs include the inserted track id. Without jobId lists recent jobs in the current project/scene. Long jobs may finish after this chat reply; the editor shows progress and cancel controls.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_transcript",
+		"description": "Read a completed job's word transcript (source seconds) with current timeline mappings. Paginated, up to 500 words. Start transcribe_media to load saved data after reopening the editor. Speech recognition does not describe visible screen actions.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"offset": {
+					"default": 0,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 9007199254740991
+				},
+				"limit": {
+					"default": 200,
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 500
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_transcription_job",
+		"description": "Cancel a running local transcription/caption job. No timeline edit is made by cancellation. A completed caption edit can be reverted with undo.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "normalize_loudness",
+		"description": "Start local loudness normalization (EBU R128 / BS.1770 integrated loudness) for audio or video clips. Measures each clip's trimmed source audio on this device, then sets each clip's volumeDb so it reaches targetLufs without its sample peak passing peakCeilingDb. All clips change in ONE undo step, only if the timeline is unchanged when measuring ends. Returns a job id immediately; poll get_loudness_job and never claim the result before it is complete. Typical targets: -14 (online video), -16 (speech/podcast), -23 (broadcast). Clips with volume keyframes or library audio are rejected.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"targetLufs": {
+					"default": -16,
+					"type": "number",
+					"minimum": -40,
+					"maximum": -5
+				},
+				"peakCeilingDb": {
+					"default": -1,
+					"type": "number",
+					"minimum": -12,
+					"maximum": 0
+				}
+			},
+			"required": [
+				"clipIds"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_loudness_job",
+		"description": "Read a loudness normalization job: running/complete/cancelled/failed, progress, and per clip the measured LUFS, sample peak, volumeDb before/after and whether the peak ceiling or volume range limited the gain. A STALE_REVISION failure means the timeline changed while measuring: start again.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_loudness_job",
+		"description": "Cancel a running loudness normalization job. Nothing changes on the timeline when it is cancelled.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "duck_music",
+		"description": "Start BGM ducking: lower music clips while anything else on the timeline makes sound (speech, narration). Mixes down every clip except the given music clips on this device, finds the sound, then writes a volume envelope (volume keyframes: duckDb lower during speech, attack/release ramps) on each music clip in ONE undo step, only if the timeline is unchanged when analysis ends. Returns a job id immediately; poll get_ducking_job. Clips with volume keyframes need replaceKeyframes: true.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 20,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"duckDb": {
+					"default": -12,
+					"type": "number",
+					"minimum": -40,
+					"maximum": -1
+				},
+				"attack": {
+					"default": 0.2,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 3
+				},
+				"release": {
+					"default": 0.5,
+					"type": "number",
+					"minimum": 0,
+					"maximum": 5
+				},
+				"thresholdDb": {
+					"default": -40,
+					"type": "number",
+					"minimum": -70,
+					"maximum": -10
+				},
+				"replaceKeyframes": {
+					"default": false,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"clipIds"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_ducking_job",
+		"description": "Read a ducking job: running/complete/cancelled/failed, the detected sound ranges (seconds) and per music clip how many volume keyframes were written and how many seconds are ducked. STALE_REVISION means the timeline changed while analysing: start again.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_ducking_job",
+		"description": "Cancel a running ducking job. Nothing changes on the timeline when it is cancelled.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_project_state",
+		"description": "Summary of the open project: name, frame rate, canvas size, total duration (seconds), track/clip counts, undo availability and the current revision. Pass the revision back as expectedRevision when editing to detect concurrent changes.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_timeline",
+		"description": "All tracks in display order (overlay tracks top to bottom, then the main video track, then audio tracks) with their clips. Clip times are seconds on the timeline; sourceIn is the offset into the source media. Text clips include their text and style.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_media_assets",
+		"description": "Media files imported into the project library (video, audio, image) with id, name, type, duration (seconds), resolution and fps. Library assets are not on the timeline until inserted.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_selected_clips",
+		"description": "Clips the user currently has selected in the timeline. Use this to resolve requests like 'this clip' or 'the selected part'.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_current_playhead",
+		"description": "Current playhead position in seconds. Use it to resolve 'here' or 'the current position'.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "split_clip",
+		"description": "Split one clip into two at a timeline time (seconds). The time must fall strictly inside the clip. Returns the ids of the left and right parts.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"time": {
+					"type": "number",
+					"minimum": 0,
+					"description": "Timeline time in seconds"
+				}
+			},
+			"required": [
+				"clipId",
+				"time"
+			]
+		}
+	},
+	{
+		"name": "split_at_time",
+		"description": "Split every clip that spans the given timeline time (seconds), optionally limited to some tracks. Like a razor cut across the timeline.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"time": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackIds": {
+					"description": "Limit to these tracks; default all tracks",
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"time"
+			]
+		}
+	},
+	{
+		"name": "delete_clips",
+		"description": "Delete whole clips by id. With ripple=true, later clips on the same track move left to close each gap. To cut a time range instead of whole clips, use remove_time_range.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Clip id from get_timeline"
+					}
+				},
+				"ripple": {
+					"default": false,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"clipIds"
+			]
+		}
+	},
+	{
+		"name": "remove_time_range",
+		"description": "Cut a time range [start, end) (seconds) out of the timeline: clips crossing the range are split at its edges, the parts inside are removed and, with closeGap=true (default), everything after the range moves left so audio and video stay in sync. Applies to all tracks unless trackIds is given. Use for removing silences, mistakes or unwanted sections. Source media is never modified.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"end": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackIds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"closeGap": {
+					"default": true,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"start",
+				"end"
+			]
+		}
+	},
+	{
+		"name": "move_clip",
+		"description": "Move a clip to a new start time (seconds), optionally onto another compatible track. Fails with CONFLICT instead of overlapping another clip. The main track's first clip always starts at 0.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackId": {
+					"description": "Target track; default the current one",
+					"type": "string"
+				}
+			},
+			"required": [
+				"clipId",
+				"start"
+			]
+		}
+	},
+	{
+		"name": "set_clip_speed",
+		"description": "Change playback speed of a video or audio clip (rate 0.01–5; 2 = twice as fast, 0.5 = slow motion). The clip's timeline duration changes accordingly. With ripple=true (default) later clips on the same track move to follow; with ripple=false the call fails if the clip would overlap the next one.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"rate": {
+					"type": "number",
+					"minimum": 0.01,
+					"maximum": 5
+				},
+				"maintainPitch": {
+					"default": true,
+					"type": "boolean"
+				},
+				"ripple": {
+					"default": true,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"clipId",
+				"rate"
+			]
+		}
+	},
+	{
+		"name": "set_clip_properties",
+		"description": "Set visual/audio properties of a clip. Audio (video/audio clips): volumeDb is gain in decibels (0 = original, -6 ≈ half as loud, -60 = silent, max +20; use muted to silence), muted, fadeIn/fadeOut in seconds from the clip's start/end (0 removes the fade). Visual clips: opacity (0–1), hidden, position (canvas pixels from center), scale and rotation (degrees). Only the given fields change. For loudness matching use normalize_loudness.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Clip id from get_timeline"
+				},
+				"volumeDb": {
+					"type": "number",
+					"minimum": -60,
+					"maximum": 20
+				},
+				"muted": {
+					"type": "boolean"
+				},
+				"fadeIn": {
+					"description": "Fade-in length in seconds",
+					"type": "number",
+					"minimum": 0
+				},
+				"fadeOut": {
+					"description": "Fade-out length in seconds",
+					"type": "number",
+					"minimum": 0
+				},
+				"opacity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"hidden": {
+					"type": "boolean"
+				},
+				"position": {
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				},
+				"scale": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				}
+			},
+			"required": [
+				"clipId"
+			]
+		}
+	},
+	{
+		"name": "add_text",
+		"description": "Add a text/caption clip showing `text` from `start` for `duration` seconds. Placed on a free text track (created if needed) unless trackId is given. Returns the new clip.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"minLength": 1
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"duration": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600
+				},
+				"trackId": {
+					"type": "string"
+				},
+				"fontSize": {
+					"description": "Relative size, not pixels: glyph height is about fontSize × canvas height ÷ 90 (1080p: 15, the default, is about 180 px). Captions 4–7, titles 8–15, one big word 18–30. The result's style.fontSizePx and box show the real size",
+					"type": "number",
+					"minimum": 1,
+					"maximum": 120
+				},
+				"fontFamily": {
+					"type": "string",
+					"minLength": 1
+				},
+				"color": {
+					"type": "string",
+					"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+				},
+				"fontWeight": {
+					"type": "string",
+					"enum": [
+						"normal",
+						"bold"
+					]
+				},
+				"fontStyle": {
+					"type": "string",
+					"enum": [
+						"normal",
+						"italic"
+					]
+				},
+				"textAlign": {
+					"type": "string",
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
+				},
+				"backgroundColor": {
+					"description": "Box behind the text; null removes it",
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				}
+			},
+			"required": [
+				"text",
+				"start",
+				"duration"
+			]
+		}
+	},
+	{
+		"name": "update_text",
+		"description": "Change the text and/or style of existing text clips. Pass several clipIds to restyle many captions at once (e.g. all subtitles white with a black box). Changing text never cuts video.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Clip id from get_timeline"
+					}
+				},
+				"text": {
+					"type": "string",
+					"minLength": 1
+				},
+				"fontSize": {
+					"description": "Relative size, not pixels: glyph height is about fontSize × canvas height ÷ 90 (1080p: 15, the default, is about 180 px). Captions 4–7, titles 8–15, one big word 18–30. The result's style.fontSizePx and box show the real size",
+					"type": "number",
+					"minimum": 1,
+					"maximum": 120
+				},
+				"fontFamily": {
+					"type": "string",
+					"minLength": 1
+				},
+				"color": {
+					"type": "string",
+					"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+				},
+				"fontWeight": {
+					"type": "string",
+					"enum": [
+						"normal",
+						"bold"
+					]
+				},
+				"fontStyle": {
+					"type": "string",
+					"enum": [
+						"normal",
+						"italic"
+					]
+				},
+				"textAlign": {
+					"type": "string",
+					"enum": [
+						"left",
+						"center",
+						"right"
+					]
+				},
+				"backgroundColor": {
+					"description": "Box behind the text; null removes it",
+					"anyOf": [
+						{
+							"type": "string",
+							"pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				}
+			},
+			"required": [
+				"clipIds"
+			]
+		}
+	},
+	{
+		"name": "add_graphic",
+		"description": "Add an annotation graphic (arrow, line, curved arrow, speech bubble or basic shape) from `start` for `duration` seconds on a graphics track (created if needed). Position/scale/rotation place it on the canvas. Returns the new clip; restyle later with update_graphic, move or fade with set_clip_properties.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"shape": {
+					"type": "string",
+					"enum": [
+						"arrow",
+						"speech-bubble",
+						"rectangle",
+						"ellipse",
+						"polygon",
+						"star"
+					],
+					"description": "arrow: arrow/line/curved arrow pointing right before rotation (params color, thickness 2–80, heads end|both|none, headSize 1.5–6, bend -100–100, dashed). speech-bubble: params style rounded|oval|thought, tail bottom-left|bottom-center|bottom-right|top-left|top-right|none, fill, stroke, strokeWidth 0–40; put an add_text clip on top for the words. rectangle/ellipse/polygon/star: fill, stroke, strokeWidth (polygon sides, star points/depth, rectangle cornerRadius)."
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"duration": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					},
+					"description": "Shape parameters; omitted ones keep their defaults"
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				},
+				"scale": {
+					"description": "Uniform scale; at 1 the shape fills the frame height (a square shape is canvas-height px). The result's box shows the real size",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleX": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleY": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"description": "Degrees clockwise. An arrow points right at 0, down at 90",
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				},
+				"opacity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"trackId": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"shape",
+				"start",
+				"duration"
+			]
+		}
+	},
+	{
+		"name": "update_graphic",
+		"description": "Change shape params (e.g. arrow color/bend/heads, bubble tail/style) and/or position, scale, rotation of existing graphic clips. Several clipIds share the same change. Params are checked against each clip's shape.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					},
+					"description": "Shape parameters; omitted ones keep their defaults"
+				},
+				"position": {
+					"description": "Canvas pixels from the center",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number"
+						},
+						"y": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"x",
+						"y"
+					]
+				},
+				"scale": {
+					"description": "Uniform scale; at 1 the shape fills the frame height (a square shape is canvas-height px). The result's box shows the real size",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleX": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"scaleY": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 20
+				},
+				"rotation": {
+					"description": "Degrees clockwise. An arrow points right at 0, down at 90",
+					"type": "number",
+					"minimum": -3600,
+					"maximum": 3600
+				}
+			},
+			"required": [
+				"clipIds"
+			]
+		}
+	},
+	{
+		"name": "apply_effect",
+		"description": "Apply a visual effect to clips (mosaic/pixelate to hide a face or plate, colour correction, blur). If a clip already has that effect its params are updated, otherwise the effect is added. All clips change in one undoable step; params not given keep their current or default values. To follow a moving subject, split the clip or keyframe the region in the editor.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"effect": {
+					"type": "string",
+					"enum": [
+						"mosaic",
+						"color-correction",
+						"blur"
+					],
+					"description": "mosaic: pixelate the clip or a region (params blockSize 2–200 px at 1920 wide, shape rectangle|ellipse, x, y, width, height in % of the clip; default whole clip). color-correction: brightness, contrast, saturation -100–100 (0 = unchanged, saturation -100 = greyscale), hue -180–180 degrees. blur: intensity."
+				},
+				"params": {
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "string"
+							},
+							{
+								"type": "boolean"
+							}
+						]
+					}
+				}
+			},
+			"required": [
+				"clipIds",
+				"effect"
+			]
+		}
+	},
+	{
+		"name": "remove_effect",
+		"description": "Remove an effect type (mosaic, color-correction, blur) from clips in one undoable step.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"effect": {
+					"type": "string",
+					"enum": [
+						"mosaic",
+						"color-correction",
+						"blur"
+					],
+					"description": "mosaic: pixelate the clip or a region (params blockSize 2–200 px at 1920 wide, shape rectangle|ellipse, x, y, width, height in % of the clip; default whole clip). color-correction: brightness, contrast, saturation -100–100 (0 = unchanged, saturation -100 = greyscale), hue -180–180 degrees. blur: intensity."
+				}
+			},
+			"required": [
+				"clipIds",
+				"effect"
+			]
+		}
+	},
+	{
+		"name": "set_transition",
+		"description": "Set the transition INTO each clip from the clip that ends where it starts on the same track: crossfade (the previous clip dissolves into this one) or dip (fade out to the background and back in), or none to remove it. Clip timing does not change. Works on video and image clips. All clips change in one undoable step.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipIds": {
+					"minItems": 1,
+					"maxItems": 100,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"type": {
+					"type": "string",
+					"enum": [
+						"crossfade",
+						"dip",
+						"none"
+					]
+				},
+				"duration": {
+					"description": "Seconds, default 0.5. Must fit inside the clip",
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 5
+				}
+			},
+			"required": [
+				"clipIds",
+				"type"
+			]
+		}
+	},
+	{
+		"name": "list_sound_effects",
+		"description": "List the built-in sound effects (generated on this device, free to use, no download): id, name, Korean name, category (transition/ui/impact/foley), duration in seconds and keywords. query filters by id, name or keyword (Korean works too).",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"query": {
+					"type": "string",
+					"maxLength": 100
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "add_sound_effect",
+		"description": "Put a built-in sound effect on the timeline at start (seconds) as an audio clip, e.g. whoosh on a cut, pop when a caption appears, ding on a key point. effectId comes from list_sound_effects. Goes on a free audio track unless trackId (an audio track) is given. volumeDb sets the clip volume (0 = as generated, peaks at -3 dBFS).",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"effectId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "One of: whoosh, rise, pop, click, ding, success, error, notification, impact, beep, shutter, typing"
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"volumeDb": {
+					"type": "number",
+					"minimum": -60,
+					"maximum": 20
+				}
+			},
+			"required": [
+				"effectId",
+				"start"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "generate_narration",
+		"description": "Start text-to-speech narration: the editor's local server speaks text with the configured engine (a local engine first; a paid API only if the user configured one) and puts the audio on the timeline at start (seconds) as an audio clip, one undo step. Returns a job id immediately; poll get_narration_job for the clip id and its end time. NO_PROVIDER means no speech engine is set up: tell the user (install espeak-ng, set TTS_COMMAND such as Piper, or TTS_OPENAI_MODEL). provider: command|system|openai to force one; voice is engine-specific; speed 0.5–2.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 4000
+				},
+				"start": {
+					"type": "number",
+					"minimum": 0
+				},
+				"provider": {
+					"type": "string",
+					"enum": [
+						"command",
+						"system",
+						"openai"
+					]
+				},
+				"voice": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"speed": {
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 2
+				},
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"volumeDb": {
+					"type": "number",
+					"minimum": -60,
+					"maximum": 20
+				}
+			},
+			"required": [
+				"text",
+				"start"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_narration_job",
+		"description": "Read a narration job: running/complete/cancelled/failed, which provider spoke, and when complete the new audio clip (id, trackId, start, end in seconds).",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_narration_job",
+		"description": "Cancel a running narration job. Nothing is added to the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "track_objects",
+		"description": "Start face or object tracking on a video or image clip, on this device (models download once, frames never leave the computer). kind face = faces (OpenCV YuNet); kind object = COCO objects such as person, car, dog, laptop, cell phone (YOLOS-tiny), optionally limited by labels. Samples fps frames per second (default 5). With apply: \"mosaic\" it also blurs every tracked subject with a moving mosaic in one undo step (privacy: hide faces or plates). Returns a job id; poll get_tracking_job for tracks (id, label, time range, first box). Use apply_tracked_mosaic to blur only some tracks.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"clipId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"face",
+						"object"
+					]
+				},
+				"labels": {
+					"maxItems": 20,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"fps": {
+					"default": 5,
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 15
+				},
+				"minScore": {
+					"type": "number",
+					"minimum": 0.1,
+					"maximum": 0.99
+				},
+				"apply": {
+					"type": "string",
+					"enum": [
+						"mosaic"
+					]
+				},
+				"blockSize": {
+					"default": 24,
+					"type": "number",
+					"minimum": 2,
+					"maximum": 200
+				},
+				"shape": {
+					"default": "ellipse",
+					"type": "string",
+					"enum": [
+						"ellipse",
+						"rectangle"
+					]
+				},
+				"padding": {
+					"default": 0.2,
+					"description": "Extra margin around each box, as a fraction of its size",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"clipId",
+				"kind"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "get_tracking_job",
+		"description": "Read a tracking job: running/complete/cancelled/failed, progress in frames, and the tracks found (id, label, score, start/end in clip seconds, samples, first box as fractions of the frame), plus applied mosaic effect ids.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "cancel_tracking_job",
+		"description": "Cancel a running tracking job. Nothing changes on the timeline.",
+		"kind": "job",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_tracked_mosaic",
+		"description": "Blur tracks from a finished tracking job with a moving mosaic that follows each subject (all tracks when trackIds is omitted). One mosaic effect per track with keyframed region; outside the time a subject is seen nothing is blurred. Fails with STALE_REVISION if the clip was trimmed or retimed since tracking.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"trackIds": {
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"blockSize": {
+					"default": 24,
+					"type": "number",
+					"minimum": 2,
+					"maximum": 200
+				},
+				"shape": {
+					"default": "ellipse",
+					"type": "string",
+					"enum": [
+						"ellipse",
+						"rectangle"
+					]
+				},
+				"padding": {
+					"default": 0.2,
+					"description": "Extra margin around each box, as a fraction of its size",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "remove_track",
+		"description": "Remove an overlay or audio track together with all its clips. The main video track cannot be removed.",
+		"kind": "edit",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"trackId": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"trackId"
+			]
+		}
+	},
+	{
+		"name": "undo",
+		"description": "Undo the most recent edit (manual or AI). An AI tool call or applied edit plan is a single undo step.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "redo",
+		"description": "Redo the most recently undone edit.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "create_edit_plan",
+		"description": "Propose a multi-step or destructive edit WITHOUT changing the timeline. The steps (edit tool calls, run in order like apply_edit_batch) are dry-run and the result is returned as a preview: clips added, removed and changed, and the duration before/after. Show the user the preview and apply only after they agree. The plan also appears in the editor, where the user can apply or discard it.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 120,
+					"description": "Short name of the change"
+				},
+				"rationale": {
+					"description": "Why these edits, in the user's language",
+					"type": "string",
+					"maxLength": 2000
+				},
+				"steps": {
+					"minItems": 1,
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tool": {
+								"type": "string",
+								"minLength": 1,
+								"description": "Edit tool name, e.g. remove_time_range"
+							},
+							"input": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {}
+							},
+							"note": {
+								"type": "string",
+								"maxLength": 300
+							}
+						},
+						"required": [
+							"tool",
+							"input"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"title",
+				"steps"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "preview_edit_plan",
+		"description": "Dry-run a draft plan again against the current timeline (e.g. after the user edited) and return the fresh preview. apply_edit_plan requires the timeline to be unchanged since the last preview.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": [
+				"planId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "list_edit_plans",
+		"description": "Edit plans of the open project (drafts, applied, rolled back), newest last, with their history state.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {},
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "apply_edit_plan",
+		"description": "Apply a draft plan as ONE transaction and ONE undo step. Fails with STALE_REVISION if the timeline changed since the plan was previewed (call preview_edit_plan, show the new preview, then apply). If any step fails nothing is changed.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": [
+				"planId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "rollback_edit_plan",
+		"description": "Revert an applied plan. Allowed only while the plan is still the latest edit in undo history; otherwise returns CONFLICT (later edits would be lost) and the user should undo step by step.",
+		"kind": "history",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": [
+				"planId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "discard_edit_plan",
+		"description": "Delete a draft plan the user rejected. Does not touch the timeline.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"planId": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Id from create_edit_plan"
+				}
+			},
+			"required": [
+				"planId"
+			],
+			"additionalProperties": false
+		}
+	},
+	{
+		"name": "plan_edit_suggestions",
+		"description": "Turn chosen edit suggestions into an edit plan (dry-run preview, nothing applied): mode \"remove\" cuts the chosen remove suggestions (default all of them); mode \"keep\" cuts everything outside the chosen highlights (a condensed cut). Cuts close gaps on all tracks so sync is kept. Show the preview, then apply_edit_plan only after the user agrees; rollback_edit_plan undoes it. Max 50 cuts.",
+		"kind": "read",
+		"inputSchema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"jobId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"mode": {
+					"default": "remove",
+					"type": "string",
+					"enum": [
+						"remove",
+						"keep"
+					]
+				},
+				"suggestionIds": {
+					"minItems": 1,
+					"maxItems": 500,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 120
+				}
+			},
+			"required": [
+				"jobId"
+			],
+			"additionalProperties": false
+		}
+	}
+]

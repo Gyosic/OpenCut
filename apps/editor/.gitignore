@@ -1,0 +1,20 @@
+# Turborepo
+.turbo
+
+# Env vars
+.env*
+!.env.example
+
+.next/
+
+.font-cache/
+
+next-env.d.ts
+
+*.tsbuildinfo
+# content-collections build output
+.content-collections
+
+# Playwright
+/test-results/
+/playwright-report/

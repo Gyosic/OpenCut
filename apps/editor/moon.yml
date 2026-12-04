@@ -1,0 +1,53 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# AI-native editor, restored from the OpenCut classic web editor (d6622dc6).
+language: 'typescript'
+layer: 'application'
+
+tasks:
+  dev:
+    command: 'bun run dev'
+    options:
+      runInCI: false
+
+  typecheck:
+    command: 'bun run typecheck'
+    inputs:
+      - 'src/**/*'
+      - 'test/**/*'
+      - 'tsconfig.json'
+      - 'package.json'
+
+  lint:
+    command: 'bunx biome lint src scripts e2e playwright.config.ts'
+    inputs:
+      - 'src/**/*'
+      - 'scripts/**/*'
+      - 'e2e/**/*'
+      - 'biome.json'
+
+  test:
+    command: 'bun test'
+    inputs:
+      - 'src/**/*'
+      - 'test/**/*'
+      - 'bunfig.toml'
+      - 'package.json'
+
+  test-e2e:
+    command: 'bun run test:e2e'
+    options:
+      cache: false
+      runInCI: false
+
+  build:
+    command: 'bun run build'
+    inputs:
+      - 'src/**/*'
+      - 'public/**/*'
+      - 'content-collections.ts'
+      - 'next.config.ts'
+      - 'tsconfig.json'
+      - 'package.json'
+    outputs:
+      - '.next'
