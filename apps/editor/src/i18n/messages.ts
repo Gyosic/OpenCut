@@ -26,6 +26,10 @@ const shellKo = {
 	export: "내보내기",
 	exportProject: "프로젝트 내보내기",
 	exporting: "프로젝트 내보내는 중",
+	exportProgress: "내보내는 중 {percent}%",
+	closeExportPanel: "내보내기 창 닫기",
+	exportBackgroundHint:
+		"이 창을 닫아도 내보내기는 계속되며 완료되면 자동으로 다운로드됩니다. 브라우저 탭은 열어 두세요.",
 	format: "형식",
 	quality: "품질",
 	audio: "오디오",
@@ -124,6 +128,10 @@ const shellEn = {
 	export: "Export",
 	exportProject: "Export project",
 	exporting: "Exporting project",
+	exportProgress: "Exporting {percent}%",
+	closeExportPanel: "Close export panel",
+	exportBackgroundHint:
+		"Export continues when this panel is closed and downloads automatically when ready. Keep this browser tab open.",
 	format: "Format",
 	quality: "Quality",
 	audio: "Audio",

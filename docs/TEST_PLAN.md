@@ -201,3 +201,10 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 - `e2e/render-check.e2e.ts`: 설정 → 렌더링 진단 실행. headless는 webgl2·소프트웨어 "주의", GPU를 숨기면 canvas2d "주의", `E2E_GPU=1`이면 webgpu "정상". 색·블러는 모두 정상이어야 한다.
 - `src/transcription/__tests__/speech-activity.test.ts`: 쉼에서 자르기(가장 긴 쉼의 가운데, 말 중간에서 자르지 않음, 쉼 없는 소리도 28초 이내), 무음 조각 제외, 쉼으로 번진 단어 끝 보정.
 - `e2e/transcription.e2e.ts`: 모델을 바꾸면 한국어 기준 안내가 바뀐다.
+
+
+## 내보내기 창 닫기 회귀 (T6.11)
+
+- `e2e/export-background.e2e.ts`: 실제 인코더 capability probe만 잠깐 보류해 작업 도중 창을 확실히 닫는다. Escape·바깥 클릭·명시적 닫기 3경로에서 헤더 진행률·재열기·창이 닫힌 상태의 자동 다운로드를 확인하고 받은 MP4의 코덱/길이를 파싱한다. 가짜 export 결과를 반환하지 않는다.
+- 재열기 후 명시적 취소는 다운로드하지 않고 다음 내보내기를 허용하는지 확인한다. 인코더 오류는 헤더 실패 표시·창을 닫은 후에도 보존·재시도로 정상 다운로드되는지 확인한다.
+- 관련 foreground MP4/WebM·재생·트림·ko/en E2E도 함께 실행한다. 탭 자체 종료/브라우저 종료 후 작업 지속은 지원 범위 밖(K-059).
