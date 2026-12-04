@@ -38,7 +38,10 @@ export function parseVtt({ input }: { input: string }): ParseSubtitleResult {
 	const normalized = input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 	const blocks = normalized.split(/\n[\t ]*\n+/);
 	const header = blocks.shift() ?? "";
-	if (!/^WEBVTT(?:[\t ].*)?(?:\n[\s\S]*)?$/.test(header) || header.includes("-->"))
+	if (
+		!/^WEBVTT(?:[\t ].*)?(?:\n[\s\S]*)?$/.test(header) ||
+		header.includes("-->")
+	)
 		throw new Error("Invalid WebVTT header");
 	const result: ParseSubtitleResult = {
 		captions: [],

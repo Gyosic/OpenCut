@@ -94,6 +94,14 @@ function processingReducer(
 	}
 }
 
+/** Korean measurements per model (T6.9, docs/PERFORMANCE.md). */
+const STT_MODEL_HINTS = {
+	"whisper-tiny": "sttModelHintTiny",
+	"whisper-small": "sttModelHintSmall",
+	"whisper-medium": "sttModelHintMedium",
+	"whisper-large-v3-turbo": "sttModelHintLarge",
+} as const satisfies Record<TranscriptionModelId, string>;
+
 export function Captions() {
 	const { t } = useI18n();
 	const [selectedLanguage, setSelectedLanguage] =
@@ -367,6 +375,12 @@ export function Captions() {
 									</option>
 								))}
 							</select>
+							<p
+								className="text-muted-foreground mt-1 text-xs"
+								data-testid="stt-model-hint"
+							>
+								{t(STT_MODEL_HINTS[modelId])}
+							</p>
 						</SectionField>
 					</SectionFields>
 					<p className="text-muted-foreground text-xs">{t("sttLocalHint")}</p>

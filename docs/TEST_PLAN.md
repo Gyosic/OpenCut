@@ -192,5 +192,12 @@ bun run build            # Next 프로덕션 빌드 (env 없이 통과해야 함
 ## 실제 GPU·실제 한국어 인식 (선택형, 2026-12-04)
 
 - `E2E_GPU=1`: `playwright.config.ts`가 화면 있는 Chrome을 Vulkan WebGPU로 연다(헤드리스는 하드웨어 WebGPU 캔버스를 검게 읽는다). `e2e/gpu-hardware.e2e.ts`가 webgpu·하드웨어 표시, 미리보기·블러·MP4 출력, 블러 픽셀이 소프트웨어 경로와 같은지 확인한다. 같은 설정으로 `high-res`·`av-sync`도 실제 GPU에서 돈다. 이때 `gpu-fallback`은 건너뛴다. 공용 시나리오는 `e2e/gpu-scenario.ts`.
-- `E2E_STT=1`(네트워크 필요, 무료): `e2e/korean-stt.e2e.ts`가 Zeroth-Korean 시험셋(CC BY 4.0) 문장을 받아 1초 쉼으로 이은 WAV를 만들고, 자막 패널에서 한국어·실제 Whisper(기본 Small, `E2E_STT_MODEL`)로 자막을 만든다. 한글 포함, 글자 오류율 35% 미만, 문장마다 첫 자막이 실제 말 시작(오디오 RMS)에서 0.3초 이내인지 확인한다. 보정(D-047) 전에는 최대 3.8초 빨라 실패했다.
+- `E2E_STT=1`(네트워크 필요, 무료): `e2e/korean-stt.e2e.ts`가 Zeroth-Korean 시험셋(CC BY 4.0) 문장을 받아 1초 쉼으로 이은 WAV를 만들고, 자막 패널에서 한국어·실제 Whisper(기본 Small, `E2E_STT_MODEL`)로 자막을 만든다. 한글 포함, 글자 오류율 35% 미만, 문장마다 첫 자막이 실제 말 시작(오디오 RMS)보다 0.3초 넘게 이르지 않고 0.75초 넘게 늦지 않은지 확인한다. `E2E_STT_OFFSET`/`E2E_STT_SENTENCES`로 문장을 고를 수 있다. 보정(D-047) 전에는 최대 3.8초 빨라 실패했다.
 - `src/transcription/__tests__/timestamps.test.ts`: 쉼으로 앞당겨진 단어 시작 보정, 짧은 앞 무음·무음 오디오는 그대로.
+
+## 렌더링 진단·조각 인식 (T6.8, T6.9)
+
+- `src/diagnostics/__tests__/render-check.test.ts`: 판정(정상/주의/문제/확인 불가), 요약 한 줄, 브라우저·OS 판별.
+- `e2e/render-check.e2e.ts`: 설정 → 렌더링 진단 실행. headless는 webgl2·소프트웨어 "주의", GPU를 숨기면 canvas2d "주의", `E2E_GPU=1`이면 webgpu "정상". 색·블러는 모두 정상이어야 한다.
+- `src/transcription/__tests__/speech-activity.test.ts`: 쉼에서 자르기(가장 긴 쉼의 가운데, 말 중간에서 자르지 않음, 쉼 없는 소리도 28초 이내), 무음 조각 제외, 쉼으로 번진 단어 끝 보정.
+- `e2e/transcription.e2e.ts`: 모델을 바꾸면 한국어 기준 안내가 바뀐다.

@@ -102,9 +102,13 @@ test("speech captions use word timing, preserve pauses and undo in one step", as
 }) => {
 	await mockRecognition({ page });
 	await prepare({ page, request });
+	const hint = page.getByTestId("stt-model-hint");
+	await expect(hint).toContainText("Default.");
 	await page
 		.getByRole("combobox", { name: "Speech recognition model" })
 		.selectOption("whisper-tiny");
+	// Korean measurements per model (T6.9).
+	await expect(hint).toContainText("inaccurate for Korean");
 	await page
 		.getByRole("button", { name: "Generate speech captions", exact: true })
 		.click();

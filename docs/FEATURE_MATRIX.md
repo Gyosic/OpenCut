@@ -87,10 +87,10 @@
 
 | 기능 | 상태 | 근거 / 비고 |
 |---|---|---|
-| 한국어 음성 인식 | IMPLEMENTED | 2026-12-04 실측(`korean-stt.e2e.ts`, 선택형 `E2E_STT=1`): 공개 한국어 음성(Zeroth-Korean 시험셋 5문장, 53초)을 브라우저 실제 Whisper Small q4로 인식, 글자 오류율 6.3%(숫자 표기 차이 포함), 자막 27개. 인식 99초(CPU)/80초(RTX 4060 WebGPU). Tiny·Medium·Large와 긴 영상은 미측정(K-031) |
+| 한국어 음성 인식 | IMPLEMENTED | 실측(`korean-stt.e2e.ts`, 선택형 `E2E_STT=1`): 공개 한국어 음성(Zeroth-Korean 5문장, 53초), 쉼에서 자른 조각별 인식(D-049) 후 글자 오류율 Tiny 24.8%, Small 7.2%, Medium 5.4%, Large v3 Turbo 15.8%(문장 하나 누락). 모델 선택 아래에 한국어 기준 정확도·속도·크기 안내(T6.9). 긴 영상·다른 화자/소음 환경은 미측정(K-031) |
 | 다국어 음성 인식 | UNVERIFIED | 10개 언어 + auto |
 | 문장별 타임스탬프 | PARTIAL | T3.1: 단어 시간으로 문장부호·휴지·최대 단어 수에 따라 자막을 묶음. 문장 단위 별도 전사 데이터는 없음 |
-| 단어별 타임스탬프 | PARTIAL | T3.1: timestamped Whisper + `return_timestamps: "word"`, 시간 정규화·실제 Tiny CPU 영어 22단어 확인. 2026-12-04: 쉼 뒤 첫 단어 시작을 Whisper가 최대 3.8초 앞당기는 문제를 소리 시작으로 보정(D-047), 한국어 5문장 모두 첫 자막이 말 시작 0.05초 전 |
+| 단어별 타임스탬프 | IMPLEMENTED | T3.1 timestamped Whisper 단어 시간. D-047/D-049: 쉼 쪽으로 번진 단어 시작·끝을 소리 기준으로 보정. 한국어 Small 5문장 모두 첫 자막이 말 시작 0.05초 전, Medium은 한 문장 0.64초 늦음(늦는 쪽은 보정하지 않음) |
 | 자동 자막 생성 | PARTIAL | T3.1: 모델 선택·진행 단계·취소, 실제 단어 시간 기반 생성·한 번 undo·오래된 결과 보호. E2E는 모의 Worker + 실제 오디오 추출/타임라인. T3.4 AI 백그라운드 생성·상태/취소·전사 조회도 MCP E2E 검증 |
 | 자동 줄바꿈 | PARTIAL | `transcription/caption.ts`: 단어 시간·휴지·문장부호 기준 분할, 다음 발화/오디오 끝을 넘기지 않음. 글자 수/줄 수 정책은 후속 |
 | 자막 내용·시간 수정 | IMPLEMENTED | T3.2: 선택한 텍스트 트랙의 내용·시작/끝 시간·삭제·이동 시점 확인, Command·undo/redo·재열기 E2E |

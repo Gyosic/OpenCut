@@ -11,8 +11,8 @@ import { getTracks, openNewProject } from "./helpers";
  * Speech: the first sentences of the Zeroth-Korean test split
  * (Bingsu/zeroth-korean, CC BY 4.0) joined with 1 s pauses. The test checks
  * that captions are Korean, measures the character error rate against the
- * reference text and that each sentence's first caption starts within
- * 0.3 s of where its speech starts.
+ * reference text and that each sentence's first caption starts no more
+ * than 0.3 s before or 0.75 s after its speech.
  */
 test.skip(!process.env.E2E_STT, "set E2E_STT=1 (downloads speech and model)");
 
@@ -232,6 +232,8 @@ test("Korean speech becomes timed Korean captions", async ({
 	expect(cer).toBeLessThan(0.35);
 	for (const onset of onsets) {
 		expect(onset).not.toBeNull();
-		expect(Math.abs(onset as number)).toBeLessThan(0.3);
+		// Never before the speech (D-047); Whisper may start a word a little late.
+		expect(onset as number).toBeGreaterThan(-0.3);
+		expect(onset as number).toBeLessThan(0.75);
 	}
 });

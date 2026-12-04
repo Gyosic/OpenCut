@@ -5,25 +5,25 @@ export const TRANSCRIPTION_MODELS: TranscriptionModel[] = [
 		id: "whisper-tiny",
 		name: "Tiny",
 		huggingFaceId: "onnx-community/whisper-tiny_timestamped",
-		description: "Fastest, lower accuracy",
+		description: "Fastest; inaccurate for Korean (~25% CER in T6.9)",
 	},
 	{
 		id: "whisper-small",
 		name: "Small",
 		huggingFaceId: "onnx-community/whisper-small_timestamped",
-		description: "Good balance of speed and accuracy",
+		description: "Balanced default (~7% Korean CER)",
 	},
 	{
 		id: "whisper-medium",
 		name: "Medium",
 		huggingFaceId: "onnx-community/whisper-medium_timestamped",
-		description: "Higher accuracy, slower",
+		description: "Most accurate for Korean (~5% CER), slowest",
 	},
 	{
 		id: "whisper-large-v3-turbo",
 		name: "Large v3 Turbo",
 		huggingFaceId: "onnx-community/whisper-large-v3-turbo_timestamped",
-		description: "Best accuracy, requires WebGPU for good performance",
+		description: "Fast on WebGPU; skipped a Korean sentence in T6.9",
 	},
 ];
 

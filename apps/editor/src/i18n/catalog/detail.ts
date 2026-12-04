@@ -180,6 +180,14 @@ export const detailKo = {
 	subtitleSkipped: "잘못된 자막 {count}개를 건너뛰었습니다.",
 
 	sttModel: "음성 인식 모델",
+	sttModelHintTiny:
+		"가장 빠르지만 한국어는 부정확합니다(시험 음성 글자 오류 약 25%). 다운로드 약 100MB.",
+	sttModelHintSmall:
+		"기본값. 한국어 글자 오류 약 7%, 1분 음성에 약 1.5분. 다운로드 약 300MB.",
+	sttModelHintMedium:
+		"한국어가 가장 정확합니다(글자 오류 약 5%). 1분 음성에 GPU 약 3분, CPU 약 5분. 다운로드 약 680MB.",
+	sttModelHintLarge:
+		"GPU에서는 빠르지만 한국어 시험에서 문장 하나를 빠뜨리고 문장부호를 붙이지 않았습니다. CPU에서는 1분 음성에 약 5분. 다운로드 약 760MB.",
 	sttGenerate: "음성에서 자막 생성",
 	sttCancel: "자막 생성 취소",
 	sttLocalHint:
@@ -762,6 +770,14 @@ export const detailEn = {
 	subtitleSkipped: "Skipped {count} malformed captions.",
 
 	sttModel: "Speech recognition model",
+	sttModelHintTiny:
+		"Fastest, but inaccurate for Korean (about 25% character errors on test speech). About 100 MB download.",
+	sttModelHintSmall:
+		"Default. About 7% character errors on Korean, about 1.5 min per minute of speech. About 300 MB download.",
+	sttModelHintMedium:
+		"Most accurate for Korean (about 5% character errors). Per minute of speech about 3 min on GPU, 5 min on CPU. About 680 MB download.",
+	sttModelHintLarge:
+		"Fast on a GPU, but in the Korean test it skipped a sentence and added no punctuation. About 5 min per minute of speech on CPU. About 760 MB download.",
 	sttGenerate: "Generate speech captions",
 	sttCancel: "Cancel caption generation",
 	sttLocalHint:
